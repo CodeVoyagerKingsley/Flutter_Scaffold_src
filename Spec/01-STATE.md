@@ -53,6 +53,8 @@
 8. `ProjectConfig` 字段 `org` 与 `organization` 不匹配 → 向导返回前做 `org` → `organization` 映射
 9. `utils/icons.py` 缺少 `import json` → 已补全
 10. 根目录 `Flutter_Scaffold.py` 旧单文件整合版 → **已删除**，以 `src/flutter_scaffold/` 模块化版为准
+11. Banner 改用 `cfonts`（block 字体）渲染，修复逐行居中导致字形错位，统一左偏移居中；新增 `BANNER_SHIFT` 视觉微调开关
+12. `run_interactive_mode()` 主菜单、create 向导、patch 向导三处加 `try/except KeyboardInterrupt`，Ctrl+C 时正常退出不再抛出异常
 
 ## 下一步计划
 

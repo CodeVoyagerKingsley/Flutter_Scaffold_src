@@ -3,3 +3,4 @@ InquirerPy>=0.3.0
 pyyaml>=6.0
 pillow>=9.0.0
 jinja2>=3.1.0
+cfonts>=1.5.0

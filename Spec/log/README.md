@@ -12,6 +12,10 @@
 - 修复模板 `pubspec_deps.yaml` 中 `ffigen ^16.0.0` → `^23.0.0`
 - 修复模板路径解析（`src/templates` → 项目根 `templates`）
 - 修复 `flutter create` Windows 下 PATH 与 `.bat` 执行问题
+- Banner 改用 `cfonts`（block 字体）渲染，修复逐行居中导致字形错位（每行共用统一左偏移）
+- Banner 宽度改为按 `console.width - 6` 自行计算，避免奇数终端宽度下半格偏移；新增 `BANNER_SHIFT` 视觉微调开关
+- `run_interactive_mode()` 主菜单、create 向导、patch 向导三处加 `try/except KeyboardInterrupt`，Ctrl+C 时正常退出不再抛出异常
+- `pyproject.toml` / `requirements.txt` 增加 `cfonts>=1.5.0` 依赖
 
 ---
 

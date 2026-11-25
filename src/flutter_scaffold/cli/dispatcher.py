@@ -83,15 +83,19 @@ def run_interactive_mode() -> int:
     console.clear()
     print_banner()
     
-    # 主菜单选择
-    action = inquirer.select(
-        message="请选择操作",
-        choices=[
-            Choice("create", "1. 创建新项目"),
-            Choice("patch", "2. 修改现有项目"),
-        ],
-        default="create",
-    ).execute()
+    try:
+        # 主菜单选择
+        action = inquirer.select(
+            message="请选择操作",
+            choices=[
+                Choice("create", "1. 创建新项目"),
+                Choice("patch", "2. 修改现有项目"),
+            ],
+            default="create",
+        ).execute()
+    except KeyboardInterrupt:
+        console.print("\n[yellow]已取消[/yellow]")
+        return 0
     
     # __file__ = src/flutter_scaffold/cli/dispatcher.py
     # Need 4 parents to reach project root: cli -> flutter_scaffold -> src -> project_root
@@ -101,7 +105,11 @@ def run_interactive_mode() -> int:
     if action == "create":
         from ..wizards.create import CreateWizard
         wizard = CreateWizard(console, template_manager)
-        config = wizard.run()
+        try:
+            config = wizard.run()
+        except KeyboardInterrupt:
+            console.print("\n[yellow]已取消[/yellow]")
+            return 0
         
         if config:
             from ..creators.project import ProjectCreator
@@ -110,7 +118,11 @@ def run_interactive_mode() -> int:
             return 0 if success else 1
     elif action == "patch":
         wizard = PatchWizard(console)
-        success = wizard.run(str(Path.cwd()))
+        try:
+            success = wizard.run(str(Path.cwd()))
+        except KeyboardInterrupt:
+            console.print("\n[yellow]已取消[/yellow]")
+            return 0
         return 0 if success else 1
     
     return 0
