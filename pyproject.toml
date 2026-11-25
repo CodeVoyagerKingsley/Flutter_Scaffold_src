@@ -1,0 +1,97 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flutter_scaffold"
+version = "1.0.0"
+description = "Flutter 专用脚手架生成器 - 从零到可跑的 MVVM 项目一条龙"
+readme = "README.md"
+authors = [
+    {name = "Kingsley|Kaixin9611", email = "1312144+KingsleyQi@user.noreply.gitee.com"},
+]
+license = {text = "MIT"}
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Topic :: Software Development :: Code Generators",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: OS Independent",
+]
+requires-python = ">=3.8"
+dependencies = [
+    "rich>=13.0.0",
+    "InquirerPy>=0.3.0",
+    "pyyaml>=6.0",
+    "pillow>=9.0.0",
+]
+keywords = ["flutter", "scaffold", "mvvm", "code-generator", "scaffolding"]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "black>=23.0.0",
+    "ruff>=0.1.0",
+    "mypy>=1.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/Kingsley/Flutter_Scaffold"
+Repository = "https://github.com/Kingsley/Flutter_Scaffold"
+Issues = "https://github.com/Kingsley/Flutter_Scaffold/issues"
+
+[project.scripts]
+flutter_scaffold = "flutter_scaffold:main"
+fsc = "flutter_scaffold:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["flutter_scaffold*"]
+
+[tool.setuptools.package-data]
+"flutter_scaffold" = ["templates/**/*"]
+
+[tool.black]
+line-length = 100
+target-version = ['py38', 'py39', 'py310', 'py311', 'py312']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | _build
+  | buck-out
+  | build
+  | dist
+)/
+'''
+
+[tool.ruff]
+line-length = 100
+target-version = "py38"
+select = ["E", "F", "I", "W", "UP", "B", "C4", "T20"]
+ignore = ["E501", "B008"]
+per-file-ignores = { "tests/*" = ["S101"] }
+
+[tool.mypy]
+python_version = "3.8"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --strict-markers --strict-config"

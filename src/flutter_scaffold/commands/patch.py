@@ -1,0 +1,82 @@
+# 补丁命令
+
+import sys
+from pathlib import Path
+from argparse import ArgumentParser, Namespace
+
+from .base import BaseCommand
+from ..patchers.project import ProjectPatcher
+from ..wizards.patch import PatchWizard
+
+
+class PatchCommand(BaseCommand):
+    """修改现有项目命令"""
+    
+    name = "patch"
+    description = "修改现有项目"
+    aliases = ["p", "modify"]
+    
+    def _create_parser(self) -> ArgumentParser:
+        parser = ArgumentParser(prog=f"{self.name}", description=self.description, add_help=False)
+        
+        parser.add_argument("--project", type=str, required=True, help="项目路径")
+        parser.add_argument("--org", type=str, help="新组织标识符")
+        parser.add_argument("--display-name", type=str, help="新显示名称")
+        parser.add_argument("--version", type=str, help="新版本号")
+        parser.add_argument("--uac-level", choices=["asInvoker", "highestAvailable", "requireAdministrator"], help="UAC 级别")
+        parser.add_argument("--windows-company-name", type=str, help="Windows 公司名")
+        parser.add_argument("--windows-legal-copyright", type=str, help="Windows 版权声明")
+        parser.add_argument("--icon", type=str, help="新图标路径")
+        parser.add_argument("--add-deps", type=str, help="添加依赖 (逗号分隔)")
+        parser.add_argument("--remove-deps", type=str, help="移除依赖 (逗号分隔)")
+        parser.add_argument("--verify-analyze", action="store_true", default=True, help="完成后 analyze")
+        parser.add_argument("--interactive", action="store_true", help="交互式修改")
+        
+        self.add_common_args(parser)
+        return parser
+    
+    def execute(self, args) -> int:
+        project_path = Path(args.project)
+        if not project_path.exists():
+            self.print_error(f"项目不存在: {project_path}")
+            return 1
+        
+        if args.interactive:
+            from ..wizards.patch import PatchWizard
+            wizard = PatchWizard(self.console)
+            success = wizard.run(str(project_path))
+            return 0 if success else 1
+        
+        # 非交互模式
+        updates = {}
+        if args.org:
+            updates["organization"] = args.org
+        if args.display_name:
+            updates["display_name"] = args.display_name
+        if args.version:
+            updates["version"] = args.version
+        if args.uac_level:
+            updates["uac_level"] = args.uac_level
+        if args.windows_company_name:
+            updates["windows_company_name"] = args.windows_company_name
+        if args.windows_legal_copyright:
+            updates["windows_legal_copyright"] = args.windows_legal_copyright
+        if args.icon:
+            updates["icon_path"] = args.icon
+        if args.add_deps:
+            updates["add_deps"] = [d.strip() for d in args.add_deps.split(",")]
+        if args.remove_deps:
+            updates["remove_deps"] = [d.strip() for d in args.remove_deps.split(",")]
+        
+        if not updates:
+            print("[yellow]未提供任何修改项[/yellow]")
+            return 1
+        
+        patcher = ProjectPatcher(str(project_path), self.console)
+        success = patcher.patch(updates)
+        
+        if success and args.verify_analyze:
+            from ..commands.verify import run_verify
+            run_verify(str(project_path), strict=True)
+        
+        return 0 if success else 1

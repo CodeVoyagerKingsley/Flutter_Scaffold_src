@@ -1,0 +1,14 @@
+name: "base_mvvm"
+version: "1.0.0"
+description: "通用 MVVM 基础模板，仅提供目录结构与基础设施注入，零业务代码"
+author: "Kingsley|Kaixin9611"
+min_flutter_version: "3.50.0"
+min_dart_version: "3.14.0"
+platforms:
+  - windows
+  - linux
+  - macos
+  - ios
+  - android
+  - web
+modules: []

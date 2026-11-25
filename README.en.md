@@ -1,0 +1,235 @@
+# Flutter_Scaffold
+
+> 🌐 **Language:** English | [中文](README.md)
+
+<div align="center">
+  <img src="https://img.shields.io/badge/Flutter_Scaffold-v1.0.0-blue?style=for-the-badge&logo=flutter" alt="Flutter Scaffold">
+  <img src="https://img.shields.io/badge/Python-3.8%2B-green?style=for-the-badge&logo=python" alt="Python">
+  <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="License">
+</div>
+
+**Flutter Scaffolding Generator** - From zero to a runnable MVVM project, all in one go
+
+## ✨ Features
+
+- 🚀 **One-click generation** - Interactive wizard + CLI direct mode
+- 🏗️ **Standard MVVM architecture** - Production-grade architecture refined from MVVM practice
+- 🎨 **Rich CLI experience** - Gradient banner, interactive menus, progress bars, table output
+- 🔧 **Dual entry points** - `create`/`patch`/`verify`/`doctor` subcommands
+- 📦 **Templated architecture** - Supports multiple templates, modular selection, custom template extension
+
+## 🚀 Quick Start
+
+### Installation
+
+```bash
+# Install from source (development mode)
+cd Flutter_Scaffold_src
+pip install -e .
+
+# Or run source directly (bypass old entry point in Scripts/)
+python -m flutter_scaffold
+```
+
+### Usage
+
+```bash
+# Interactive creation (recommended for beginners)
+flutter_scaffold
+# or
+fsc
+
+# Non-interactive creation (suitable for CI/CD)
+flutter_scaffold create \
+  --name my_app \
+  --org com.mycompany \
+  --platforms windows,linux,macos,web \
+  --template base_mvvm \
+  --auto-deps \
+  --verify-analyze
+
+# Modify existing project
+flutter_scaffold patch \
+  --project ./my_app \
+  --icon ./assets/new_icon.png \
+  --uac-level requireAdministrator \
+  --add-deps flutter_background_service
+
+# Acceptance check
+flutter_scaffold verify --project ./my_app --strict
+
+# Environment doctor
+flutter_scaffold doctor --verbose
+```
+
+## 🎯 Interactive Demo
+
+```
+$ flutter_scaffold
+
+╭────────────────────────────────────────────────────────────────────╮
+│  ███████╗███████╗██████╗ ██╗   ██╗███████╗██████╗  ██████╗ ██╗  ██╗ ██████╗ ███████╗ │
+│  ██╔════╝██╔════╝██══██╗██║   ██║██╔════╝██╔══██╗██╔═══██╗╚██╗██╔╝╚██╗ ██╔╝ ██╔════╝ │
+│  ███████╗███████╗██████╔╝██║   ██║███████╗██████╔╝██║   ██║ ╚██╔╝  ╚██╗ ██╔╝  ███████╗ │
+│  ██╔════╝██╔════╝██══██╗██║   ██║██╔════╝██╔══██╗██╔═══██╗╚██╗██╔╝╚██╗ ██╔╝   ╚════██║ │
+│  ██║     ██║     ██║  ██║╚██████╔╝███████╗██║  ██║╚██████╔╝██╔╝ ██╗  ██║    ███████║ │
+│  ╚═╝     ╚═╝     ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═════╝ ╚═╝  ╚═════╝ ╚═╝  ╚══════╝ │
+│                                                                       │
+│  flutter_scaffold v1.0.0  by Kingsley|Kaixin9611  •  Python 3.12.3  │
+╰────────────────────────────────────────────────────────────────────╯
+
+┌──────────────────────────────────────────────┐
+│  Select operation mode                       │
+├──────────────────────────────────────────────┤
+│  1. 🚀 Create new project (create)           │
+│  2. 🔧 Modify existing project (patch)       │
+│  3. ✅ Acceptance check (verify)             │
+│  4. 🩺 Environment doctor (doctor)           │
+│  5. ❓ View help (help)                       │
+│  6. 🚪 Exit                                   │
+└──────────────────────────────────────────────┘
+```
+
+## 🏗️ Generated Project Structure
+
+The scaffolding tool generates a standard MVVM project based on the `base_mvvm` template:
+
+```
+my_app/
+├── lib/
+│   ├── main.dart                              # App entry point
+│   ├── core/                                  # Core layer
+│   │   ├── constants/                         # Constants (colors, themes, icons)
+│   │   ├── utils/                             # Utility classes
+│   │   └── widgets/                           # Common widgets
+│   ├── models/                                # Data models
+│   ├── viewmodels/                            # View models
+│   ├── views/                                 # View layer
+│   └── packages/                              # Reusable folder components
+├── Spec/                                      # Documentation system
+│   ├── 00-INDEX.md                            # Project index
+│   ├── 01-STATE.md                            # Single source of truth
+│   ├── 02-DECISIONS.md                        # Architecture decision records
+│   ├── 03-NEVER-RETRY.md                      # Anti-pattern blacklist
+│   ├── AI_SESSION_BOOTSTRAP.md                # AI session bootstrap
+│   ├── plans/                                 # Project plans
+│   └── log/                                   # Daily logs
+├── windows/                                   # Windows native layer
+│   └── runner/
+│       ├── Runner.rc                          # Version resources
+│       ├── runner.exe.manifest                # UAC configuration
+│       └── CMakeLists.txt                     # CMake configuration
+├── pubspec.yaml
+├── .analysis_options.yaml
+└── README.md
+```
+
+## 🎨 Core Technology Stack
+
+| Layer | Selection | Key Constraints |
+|-------|-----------|-----------------|
+| UI Framework | `CupertinoApp` | Follows Cupertino design guidelines |
+| State Management | `Provider` + `ChangeNotifier` | Recommended ViewModel layering |
+| Icons/SVG | `flutter_svg` | Generic SVG icon support |
+| Window Control | `window_manager` | Cross-platform window behavior control |
+| Fonts | System default fonts | No special font dependencies |
+
+## 📦 Built-in Templates
+
+| Template | Description | Use Case |
+|----------|-------------|----------|
+| `base_mvvm` | **Default** - General MVVM architecture template | Enterprise apps, admin panels, general tools |
+| `clean_architecture` | Clean architecture - Layered decoupling, dependency inversion | Enterprise apps, team collaboration |
+| `minimal_counter` | Minimal counter - Core scaffolding only | Learning, prototyping, micro tools |
+
+## 🔧 Custom Templates
+
+```bash
+# Create custom template
+flutter_scaffold create --template ./my_custom_template.yaml
+
+# Template structure
+my_template/
+├── manifest.yaml          # Metadata
+├── structure.yaml         # Directory tree
+├── pubspec_deps.yaml      # Dependency list
+├── skel/                  # Skeleton files (with {{project_name}} placeholders)
+│   ├── lib/
+│   ├── test/
+│   └── windows/
+└── modules.yaml           # Module definitions
+```
+
+## 🛠️ Development Guide
+
+### Environment Requirements
+- Python 3.8+
+- Flutter SDK 3.50+
+- Dart 3.14+
+- Windows 10/11 (development) / Linux / macOS / Web (target platforms)
+
+### Dependency Installation
+```bash
+pip install -r requirements.txt
+# or
+pip install -e ".[dev]"
+```
+
+### Code Standards
+```bash
+# Format
+black src/
+ruff check src/
+
+# Type checking
+mypy src/
+
+# Tests
+pytest tests/
+```
+
+## 📚 Documentation System (Spec/)
+
+This tool itself follows the Spec specification it generates for projects. All documentation is archived under `Spec/`:
+
+```
+Spec/
+├── 00-INDEX.md            # Project index (get the full picture in 30 seconds)
+├── 01-STATE.md            # Single source of truth (architecture, modules, key files, known issues)
+├── 02-DECISIONS.md        # Architecture Decision Records (modular layout, flutter.bat full path, encoding, etc.)
+├── 03-NEVER-RETRY.md      # Anti-pattern blacklist (P0~P3, prohibit single-file version, prohibit relying on system PATH, etc.)
+├── AI_SESSION_BOOTSTRAP.md # AI session bootstrap (meta-process, must-read for handover)
+├── plans/                 # Project plans (append-only new builds)
+└── log/                   # Daily logs (append-only, no edits)
+```
+
+Quick links:
+- Handover → [`Spec/AI_SESSION_BOOTSTRAP.md`](Spec/AI_SESSION_BOOTSTRAP.md)
+- Current state → [`Spec/01-STATE.md`](Spec/01-STATE.md)
+- Design decisions → [`Spec/02-DECISIONS.md`](Spec/02-DECISIONS.md)
+- Prohibitions → [`Spec/03-NEVER-RETRY.md`](Spec/03-NEVER-RETRY.md)
+
+## 🤝 Contributing Guide
+
+1. Fork this repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## 📄 License
+
+MIT License - see [LICENSE](LICENSE)
+
+## 👨‍💻 Author
+
+**Kingsley|Kaixin9611**
+
+- Gitee: [@KingsleyQi](https://gitee.com/KingsleyQi)
+- Email: 1312144+KingsleyQi@user.noreply.gitee.com
+
+---
+
+<div align="center">
+  <sub>Built with ❤️ using Flutter_Scaffold v1.0.0</sub>
+</div>

@@ -1,0 +1,393 @@
+# 项目创建器
+
+import os
+import json
+import shutil
+import subprocess
+from datetime import datetime
+from pathlib import Path
+from typing import Dict, Any, Optional
+
+from rich.progress import Progress, SpinnerColumn, BarColumn, TextColumn, TimeElapsedColumn
+from rich.tree import Tree
+
+from ..core import ProjectConfig, TemplateEngine
+from ..utils.console import console, print_success, print_error, print_warning
+from ..utils.filesystem import ensure_dir, pick_folder_gui
+from ..utils.icons import IconGenerator
+from ..templates.manager import TemplateManager
+
+
+class ProjectCreator:
+    """项目创建核心类"""
+    
+    def __init__(self, config: 'ProjectConfig', console_instance=None):
+        self.config = config
+        self.console = console
+        self.template_engine = TemplateEngine(config)
+        self.icon_generator = IconGenerator(console)
+        self.stats = {"dirs": 0, "files": 0, "bytes": 0, "time": 0}
+        self._flutter_path = None
+    
+    def _find_flutter(self) -> Optional[str]:
+        """查找 flutter 命令的完整路径"""
+        # 1. 尝试从 PATH 中查找
+        flutter_path = shutil.which("flutter")
+        if flutter_path:
+            return flutter_path
+        
+        # 2. 常见安装路径
+        common_paths = [
+            r"I:\FlutterProjects\flutter\bin\flutter.bat",
+            r"C:\flutter\bin\flutter.bat",
+            r"C:\flutter\bin\flutter",
+            os.path.expanduser(r"~\flutter\bin\flutter.bat"),
+            os.path.expanduser(r"~\flutter\bin\flutter"),
+            os.path.join(os.environ.get("LOCALAPPDATA", ""), r"Flutter\bin\flutter.bat"),
+            os.path.join(os.environ.get("USERPROFILE", ""), r"flutter\bin\flutter.bat"),
+        ]
+        
+        for path in common_paths:
+            if os.path.exists(path):
+                return path
+        
+        # 3. 从环境变量查找
+        for path_dir in os.environ.get("PATH", "").split(os.pathsep):
+            flutter_path = os.path.join(path_dir, "flutter.bat")
+            if os.path.exists(flutter_path):
+                return flutter_path
+            flutter_path = os.path.join(path_dir, "flutter")
+            if os.path.exists(flutter_path):
+                return flutter_path
+        
+        return None
+    
+    def create(self) -> bool:
+        """执行创建流程"""
+        start_time = datetime.now()
+        
+        if self.config.dry_run:
+            self._show_dry_run_tree()
+            return True
+        
+        # 1. 检查目标目录
+        target_dir = Path(self.config.project_root)
+        if target_dir.exists():
+            if not self.config.no_interaction:
+                from ..utils.prompts import confirm_overwrite
+                if not confirm_overwrite(str(target_dir)):
+                    self.console.print("[yellow]已取消[/yellow]")
+                    return False
+            shutil.rmtree(target_dir)
+        
+        target_dir.mkdir(parents=True, exist_ok=True)
+        
+        # 2. 执行 flutter create --empty
+        if not self._run_flutter_create():
+            return False
+        
+        # 3. 渲染模板文件
+        if not self._render_templates():
+            return False
+        
+        # 4. 生成图标
+        if self.config.icon_path:
+            self.icon_generator.generate(self.config.icon_path, Path(self.config.project_root), self.config.name)
+        
+        # 5. 写入 pubspec.yaml 依赖
+        self._write_pubspec()
+        
+        # 6. flutter pub get
+        if self.config.auto_deps and not self._flutter_pub_get():
+            return False
+        
+        # 7. flutter analyze 验收
+        if self.config.verify_analyze and not self._flutter_analyze():
+            return False
+        
+        # 8. 写入元数据
+        self._write_metadata()
+        
+        self.stats["time"] = (datetime.now() - start_time).total_seconds()
+        self._show_summary()
+        return True
+    
+    def _run_flutter_create(self) -> bool:
+        """执行 flutter create --empty"""
+        c = self.config
+        platforms_arg = ",".join(c.platforms)
+        
+        # 尝试查找 flutter 命令的完整路径
+        flutter_path = self._find_flutter()
+        if not flutter_path:
+            print_error("未找到 flutter 命令，请确保 Flutter SDK 已安装并添加到 PATH")
+            return False
+        
+        # 统一设置环境变量
+        env = os.environ.copy()
+        flutter_bin = os.path.dirname(flutter_path)
+        if flutter_bin and flutter_bin not in os.environ.get("PATH", ""):
+            env["PATH"] = flutter_bin + os.pathsep + os.environ.get("PATH", "")
+        
+        # 使用 flutter 的完整路径，避免 PATH 查找问题
+        cmd = [
+            flutter_path, "create",
+            "--project-name", c.name,
+            "--org", c.organization,
+            "--platforms", platforms_arg,
+            "--empty",
+            c.name
+        ]
+        
+        import sys
+        is_windows = sys.platform == "win32"
+        
+        if is_windows:
+            # Windows 下直接运行 .bat 文件完整路径，不需要 shell=True
+            self.console.print("[cyan]flutter create 正在生成项目...[/cyan]")
+            
+            try:
+                result = subprocess.run(
+                    cmd, cwd=c.path, capture_output=True, text=True, encoding='utf-8', errors='ignore', check=False, env=env
+                )
+            except FileNotFoundError:
+                print_error("未找到 flutter 命令，请确保 Flutter SDK 已安装并添加到 PATH")
+                return False
+            
+            if result.returncode != 0:
+                print_error("flutter create 失败")
+                console.print(result.stderr)
+                return False
+            
+            print_success("flutter create 完成")
+            return True
+        
+        # 非 Windows 系统使用 Progress 显示进度
+        with Progress(
+            SpinnerColumn("dots12"),
+            TextColumn("[bold cyan]flutter create 正在生成项目...[/bold cyan]"),
+            TimeElapsedColumn(),
+            console=self.console,
+        ) as progress:
+            task = progress.add_task("flutter create", total=None)
+            
+            try:
+                result = subprocess.run(
+                    cmd, cwd=c.path, capture_output=True, text=True, encoding='utf-8', errors='ignore', check=False, env=env
+                )
+            except FileNotFoundError:
+                print_error("未找到 flutter 命令，请确保 Flutter SDK 已安装并添加到 PATH")
+                return False
+            
+            if result.returncode != 0:
+                print_error("flutter create 失败")
+                console.print(result.stderr)
+                return False
+            
+            print_success("flutter create 完成")
+            return True
+    
+    def _render_templates(self) -> bool:
+        """渲染模板文件"""
+        # 获取模板路径（项目根目录下的 templates 文件夹）
+        script_dir = Path(__file__).parent.parent.parent.parent
+        template_dir = Path(__file__).parent.parent.parent.parent / "templates" / self.config.template
+        
+        if not template_dir.exists():
+            print_error(f"模板不存在: {self.config.template}")
+            return False
+        
+        skel_dir = template_dir / "skel"
+        if not skel_dir.exists():
+            print_warning(f"模板无 skel 目录，跳过渲染")
+            return True
+        
+        # 收集所有骨架文件
+        skel_files = list(skel_dir.rglob("*"))
+        skel_files = [f for f in skel_files if f.is_file()]
+        
+        template_engine = TemplateEngine(self.config)
+        
+        with Progress(
+            TextColumn("[bold cyan]渲染模板: {task.description}[/bold cyan]"),
+            BarColumn(),
+            TextColumn("{task.completed}/{task.total}"),
+            TimeElapsedColumn(),
+            console=self.console,
+        ) as progress:
+            task = progress.add_task("render", total=len(skel_files))
+            
+            for src in skel_files:
+                rel = src.relative_to(skel_dir)
+                # 渲染目标路径
+                dst_rel_str = self.template_engine.render_string(str(rel))
+                dst = Path(self.config.project_root) / dst_rel_str
+                
+                # 移除 .skel 后缀
+                if dst.suffix == ".skel":
+                    dst = dst.with_suffix("")
+                
+                self.template_engine.render_file(src, dst)
+                
+                self.stats["files"] += 1
+                self.stats["bytes"] += dst.stat().st_size
+                progress.update(task, advance=1, description=rel.name)
+        
+        print_success(f"模板渲染完成 ({self.stats['files']} 文件)")
+        return True
+    
+    def _write_pubspec(self):
+        """写入 pubspec.yaml 依赖"""
+        template_dir = Path(__file__).parent.parent.parent.parent / "templates" / self.config.template
+        pubspec_deps_file = template_dir / "pubspec_deps.yaml"
+        
+        if not pubspec_deps_file.exists():
+            return
+        
+        import yaml
+        with open(pubspec_deps_file, 'r', encoding='utf-8') as f:
+            deps = yaml.safe_load(f)
+        
+        pubspec_path = Path(self.config.project_root) / "pubspec.yaml"
+        existing = {}
+        if pubspec_path.exists():
+            with open(pubspec_path, 'r', encoding='utf-8') as f:
+                existing = yaml.safe_load(f) or {}
+        
+        # 合并依赖
+        if "dependencies" in deps:
+            existing.setdefault("dependencies", {}).update(deps["dependencies"])
+        if "dev_dependencies" in deps:
+            existing.setdefault("dev_dependencies", {}).update(deps["dev_dependencies"])
+        
+        # 写入
+        with open(pubspec_path, 'w', encoding='utf-8') as f:
+            yaml.dump(existing, f, allow_unicode=True, sort_keys=False)
+    
+    def _flutter_pub_get(self) -> bool:
+        flutter_path = self._find_flutter()
+        if not flutter_path:
+            print_error("未找到 flutter 命令")
+            return False
+        
+        env = os.environ.copy()
+        flutter_bin = os.path.dirname(flutter_path)
+        if flutter_bin and flutter_bin not in os.environ.get("PATH", ""):
+            env["PATH"] = flutter_bin + os.pathsep + os.environ.get("PATH", "")
+        
+        with Progress(
+            SpinnerColumn("dots12"),
+            TextColumn("[bold cyan]安装依赖...[/bold cyan]"),
+            TimeElapsedColumn(),
+            console=self.console,
+        ) as progress:
+            task = progress.add_task("pub get", total=None)
+            result = subprocess.run(
+                [flutter_path, "pub", "get"], cwd=self.config.project_root, capture_output=True, text=True, encoding='utf-8', errors='ignore', env=env
+            )
+            progress.update(task, completed=1)
+            
+            if result.returncode != 0:
+                print_error("flutter pub get 失败")
+                console.print(result.stderr)
+                return False
+            print_success("依赖安装完成")
+            return True
+    
+    def _flutter_analyze(self) -> bool:
+        flutter_path = self._find_flutter()
+        if not flutter_path:
+            print_error("未找到 flutter 命令")
+            return False
+        
+        env = os.environ.copy()
+        flutter_bin = os.path.dirname(flutter_path)
+        if flutter_bin and flutter_bin not in os.environ.get("PATH", ""):
+            env["PATH"] = flutter_bin + os.pathsep + os.environ.get("PATH", "")
+        
+        with Progress(
+            SpinnerColumn("dots12"),
+            TextColumn("[bold cyan]flutter analyze...[/bold cyan]"),
+            TimeElapsedColumn(),
+            console=self.console,
+        ) as progress:
+            task = progress.add_task("analyze", total=None)
+            result = subprocess.run(
+                [flutter_path, "analyze"], cwd=self.config.project_root, capture_output=True, text=True, encoding='utf-8', errors='ignore', env=env
+            )
+            progress.update(task, completed=1)
+            
+            if result.returncode != 0:
+                print_error("flutter analyze 发现问题")
+                console.print(result.stdout)
+                return False
+            print_success("验收通过 (0 issues)")
+            return True
+    
+    def _write_metadata(self):
+        """写入创建元数据"""
+        meta = {
+            "tool": "flutter_scaffold",
+            "tool_version": "1.0.0",
+            "author": "Kingsley|Kaixin9611",
+            "created_at": datetime.now().isoformat(),
+            "config": self.config.to_dict(),
+            "stats": self.stats,
+        }
+        meta_file = Path(self.config.project_root) / "create_metadata.json"
+        with open(meta_file, 'w', encoding='utf-8') as f:
+            json.dump(meta, f, indent=2, ensure_ascii=False)
+    
+    def _show_dry_run_tree(self):
+        """显示干运行树"""
+        script_dir = Path(__file__).parent.parent.parent.parent
+        template_dir = Path(__file__).parent.parent.parent.parent / "templates" / self.config.template
+        skel_dir = template_dir / "skel"
+        
+        tree = Tree(f"[bold]{self.config.name}[/bold] (dry run)")
+        if skel_dir.exists():
+            for src in sorted(skel_dir.rglob("*")):
+                if src.is_file():
+                    rel = src.relative_to(skel_dir)
+                    tree.add(f"[dim]{rel}[/dim]")
+        console.print(tree)
+        console.print(f"\n[yellow]预计生成文件: {len(list(skel_dir.rglob('*'))) if skel_dir.exists() else 0}[/yellow]")
+    
+    def _show_summary(self):
+        """显示创建摘要"""
+        from rich.table import Table
+        
+        table = Table(title="创建完成", show_lines=True, border_style="green")
+        table.add_column("指标", style="cyan")
+        table.add_column("值", style="magenta")
+        
+        table.add_row("项目名称", self.config.name)
+        table.add_row("项目路径", self.config.project_root)
+        table.add_row("组织标识", self.config.organization)
+        table.add_row("显示名称", self.config.display_name)
+        table.add_row("版本", self.config.version)
+        table.add_row("平台", ", ".join(self.config.platforms))
+        table.add_row("UAC 级别", self.config.uac_level)
+        table.add_row("模板", self.config.template)
+        table.add_row("模块", ", ".join(self.config.modules) if self.config.modules else "无")
+        table.add_row("文件数", str(self.stats["files"]))
+        table.add_row("耗时", f"{self.stats['time']:.1f}s")
+        
+        console.print(table)
+        
+        # 显示下一步提示
+        from rich.panel import Panel
+        console.print(Panel(
+            f"[bold]下一步:[/bold]\n"
+            f"  cd {self.config.name}\n"
+            f"  flutter run\n\n"
+            f"[dim]Generated by flutter_scaffold v1.0.0 (template: {self.config.template})[/dim]",
+            border_style="green",
+            title="[*] 准备就绪"
+        ))
+
+
+# 为了向后兼容，保留原有导入
+from ..utils.console import console, print_banner, print_error, print_success, print_warning
+from ..utils.icons import IconGenerator
+from ..utils.filesystem import pick_folder_gui, pick_file_gui

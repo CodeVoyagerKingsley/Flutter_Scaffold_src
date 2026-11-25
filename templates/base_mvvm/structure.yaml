@@ -1,0 +1,23 @@
+# base_mvvm 模板目录结构 - 仅目录骨架，无文件
+# 所有目录包含 .gitkeep 占位文件
+
+version: "1.0"
+
+structure:
+  lib:
+    core:
+      constants: []
+      ffi: []
+      utils: []
+      widgets: []
+    data: []
+    models: []
+    packages: []
+    viewmodels: []
+    views: []
+    data: []
+  test: []
+  windows:
+    runner: []
+  Spec: []
+  root_files: []
