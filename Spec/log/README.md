@@ -16,6 +16,9 @@
 - Banner 宽度改为按 `console.width - 6` 自行计算，避免奇数终端宽度下半格偏移；新增 `BANNER_SHIFT` 视觉微调开关
 - `run_interactive_mode()` 主菜单、create 向导、patch 向导三处加 `try/except KeyboardInterrupt`，Ctrl+C 时正常退出不再抛出异常
 - `pyproject.toml` / `requirements.txt` 增加 `cfonts>=1.5.0` 依赖
+- 交互主菜单从 2 项扩充为 6 项（create / patch / verify / doctor / help / exit），与 README 对齐；verify 复用 `VerifyCommand`，doctor 复用 `DoctorCommand`
+- `utils/icons.py` Windows .ico 不再枚举 16/32/48/256/512 多个尺寸，只生成一个尺寸条目；源图最大边 >512 按比例缩到最长边 512；<=512 保持 1:1 原图尺寸，不放大；Windows 按需自行递减
+- `creators/project.py` / `patchers/project.py` UAC 级别从修改 `windows/runner/runner.exe.manifest` 改为修改 `windows/runner/CMakeLists.txt` 的 `/MANIFESTUAC` 链接标志；支持取消注释默认块、替换已激活块、或末尾追加新块
 
 ---
 

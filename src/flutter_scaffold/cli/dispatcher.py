@@ -88,8 +88,12 @@ def run_interactive_mode() -> int:
         action = inquirer.select(
             message="请选择操作",
             choices=[
-                Choice("create", "1. 创建新项目"),
-                Choice("patch", "2. 修改现有项目"),
+                Choice("create", "1. 🚀 创建新项目 (create)"),
+                Choice("patch", "2. 🔧 修改现有项目 (patch)"),
+                Choice("verify", "3. ✅ 验收检查 (verify)"),
+                Choice("doctor", "4. 🩺 环境体检 (doctor)"),
+                Choice("help", "5. ❓ 查看帮助 (help)"),
+                Choice("exit", "6. 🚪 退出"),
             ],
             default="create",
         ).execute()
@@ -124,6 +128,39 @@ def run_interactive_mode() -> int:
             console.print("\n[yellow]已取消[/yellow]")
             return 0
         return 0 if success else 1
+    elif action == "verify":
+        from ..commands.verify import VerifyCommand
+        try:
+            project_path = inquirer.text(
+                message="请输入项目路径:",
+                default=str(Path.cwd()),
+            ).execute()
+        except KeyboardInterrupt:
+            console.print("\n[yellow]已取消[/yellow]")
+            return 0
+        
+        cmd = VerifyCommand(console)
+        try:
+            return cmd.run([f"--project={project_path}", "--strict"])
+        except KeyboardInterrupt:
+            console.print("\n[yellow]已取消[/yellow]")
+            return 0
+    elif action == "doctor":
+        from ..commands.doctor import DoctorCommand
+        cmd = DoctorCommand(console)
+        try:
+            return cmd.run([])
+        except KeyboardInterrupt:
+            console.print("\n[yellow]已取消[/yellow]")
+            return 0
+    elif action == "help":
+        from .parser import build_parser_v2
+        parser = build_parser_v2()
+        parser.print_help()
+        return 0
+    elif action == "exit":
+        console.print("[yellow]再见[/yellow]")
+        return 0
     
     return 0
 

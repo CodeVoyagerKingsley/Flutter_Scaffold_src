@@ -55,6 +55,9 @@
 10. 根目录 `Flutter_Scaffold.py` 旧单文件整合版 → **已删除**，以 `src/flutter_scaffold/` 模块化版为准
 11. Banner 改用 `cfonts`（block 字体）渲染，修复逐行居中导致字形错位，统一左偏移居中；新增 `BANNER_SHIFT` 视觉微调开关
 12. `run_interactive_mode()` 主菜单、create 向导、patch 向导三处加 `try/except KeyboardInterrupt`，Ctrl+C 时正常退出不再抛出异常
+13. 交互主菜单从 2 项扩充为 6 项（create / patch / verify / doctor / help / exit），与 README 对齐；verify 复用 `VerifyCommand`，doctor 复用 `DoctorCommand`
+14. `utils/icons.py` Windows .ico 不再枚举 16/32/48/256/512 多个尺寸，只生成一个尺寸条目；源图最大边 >512 按比例缩到最长边 512；<=512 保持 1:1 原图尺寸，不放大
+15. `creators/project.py` / `patchers/project.py` UAC 级别从修改 `windows/runner/runner.exe.manifest` 改为修改 `windows/runner/CMakeLists.txt` 的 `/MANIFESTUAC` 链接标志
 
 ## 下一步计划
 

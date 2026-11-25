@@ -134,13 +134,47 @@ class ProjectPatcher:
         return self._replace_in_files(files)
     
     def _patch_uac_level(self, uac_level: str) -> bool:
-        manifest = self.project_path / "windows/runner/runner.exe.manifest"
-        if not manifest.exists():
+        cmake_file = self.project_path / "windows/runner/CMakeLists.txt"
+        if not cmake_file.exists():
             return False
-        content = manifest.read_text(encoding="utf-8")
-        new_content = re.sub(r'level="[^"]+"', f'level="{uac_level}"', content)
-        manifest.write_text(new_content, encoding="utf-8")
-        return True
+        try:
+            content = cmake_file.read_text(encoding="utf-8")
+            uac_value = f"level='{uac_level}' uiAccess='false'"
+            link_flags = f'LINK_FLAGS "/MANIFESTUAC:\\"{uac_value}\\""'
+
+            lines = content.splitlines(keepends=True)
+            new_lines = []
+            in_commented_block = False
+            has_active_block = False
+
+            for line in lines:
+                stripped = line.strip()
+                core = stripped.lstrip('#').strip()
+                if core.startswith('set_target_properties(${BINARY_NAME} PROPERTIES'):
+                    in_commented_block = True
+                    new_lines.append(line.replace('#set_target_properties', 'set_target_properties', 1))
+                    continue
+                if in_commented_block and core.startswith('LINK_FLAGS'):
+                    indent = line[:len(line) - len(line.lstrip())]
+                    new_lines.append(f'{indent}{link_flags}\n')
+                    in_commented_block = False
+                    continue
+                if in_commented_block and core.startswith(')'):
+                    in_commented_block = False
+                    continue
+                if stripped.startswith('set_target_properties(${BINARY_NAME} PROPERTIES'):
+                    has_active_block = True
+                new_lines.append(line)
+
+            if not has_active_block and not any(l.strip().startswith('set_target_properties(${BINARY_NAME} PROPERTIES') for l in new_lines):
+                if new_lines and not new_lines[-1].endswith('\n'):
+                    new_lines[-1] += '\n'
+                new_lines.append(f'\nset_target_properties(${{BINARY_NAME}} PROPERTIES\n        {link_flags})\n')
+
+            cmake_file.write_text(''.join(new_lines), encoding="utf-8")
+            return True
+        except Exception:
+            return False
     
     def _patch_windows_rc(self, key: str, value: str) -> bool:
         rc_file = self.project_path / "windows/runner/Runner.rc"

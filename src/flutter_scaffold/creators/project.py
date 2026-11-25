@@ -2,6 +2,7 @@
 
 import os
 import json
+import re
 import shutil
 import subprocess
 from datetime import datetime
@@ -88,6 +89,10 @@ class ProjectCreator:
         
         # 3. 渲染模板文件
         if not self._render_templates():
+            return False
+        
+        # 3.5. 应用 UAC 级别到 windows/runner/runner.exe.manifest
+        if not self._apply_uac_level():
             return False
         
         # 4. 生成图标
@@ -235,7 +240,60 @@ class ProjectCreator:
         
         print_success(f"模板渲染完成 ({self.stats['files']} 文件)")
         return True
-    
+
+    def _apply_uac_level(self) -> bool:
+        """将配置的 UAC 级别写入 windows/runner/CMakeLists.txt"""
+        cmake_file = Path(self.config.project_root) / "windows" / "runner" / "CMakeLists.txt"
+        if not cmake_file.exists():
+            print_warning(f"未找到 CMakeLists.txt 文件，跳过 UAC 级别设置: {cmake_file}")
+            return True
+        try:
+            content = cmake_file.read_text(encoding="utf-8")
+            uac_value = f"level='{self.config.uac_level}' uiAccess='false'"
+            link_flags = f'LINK_FLAGS "/MANIFESTUAC:\\"{uac_value}\\""'
+
+            lines = content.splitlines(keepends=True)
+            new_lines = []
+            in_commented_block = False
+            has_active_block = False
+
+            for line in lines:
+                stripped = line.strip()
+                # 去掉行首的 # 和空白，用于判断被注释的行
+                core = stripped.lstrip('#').strip()
+                # 检测被注释的 set_target_properties 开始行
+                if core.startswith('set_target_properties(${BINARY_NAME} PROPERTIES'):
+                    in_commented_block = True
+                    new_lines.append(line.replace('#set_target_properties', 'set_target_properties', 1))
+                    continue
+                # 检测被注释的 LINK_FLAGS 行，替换为新的（不带注释）
+                if in_commented_block and core.startswith('LINK_FLAGS'):
+                    indent = line[:len(line) - len(line.lstrip())]
+                    new_lines.append(f'{indent}{link_flags}\n')
+                    in_commented_block = False
+                    continue
+                # 检测被注释的结束括号行，跳过（新块已包含右括号）
+                if in_commented_block and core.startswith(')'):
+                    in_commented_block = False
+                    continue
+                # 检测已激活的 set_target_properties 块
+                if stripped.startswith('set_target_properties(${BINARY_NAME} PROPERTIES'):
+                    has_active_block = True
+                new_lines.append(line)
+
+            # 如果既没有激活块也没有被注释块，在文件末尾添加新块
+            if not has_active_block and not any(l.strip().startswith('set_target_properties(${BINARY_NAME} PROPERTIES') for l in new_lines):
+                if new_lines and not new_lines[-1].endswith('\n'):
+                    new_lines[-1] += '\n'
+                new_lines.append(f'\nset_target_properties(${{BINARY_NAME}} PROPERTIES\n        {link_flags})\n')
+
+            cmake_file.write_text(''.join(new_lines), encoding="utf-8")
+            print_success(f"UAC 级别已设置为: {self.config.uac_level}")
+            return True
+        except Exception as e:
+            print_error(f"设置 UAC 级别失败: {e}")
+            return False
+
     def _write_pubspec(self):
         """写入 pubspec.yaml 依赖"""
         template_dir = Path(__file__).parent.parent.parent.parent / "templates" / self.config.template

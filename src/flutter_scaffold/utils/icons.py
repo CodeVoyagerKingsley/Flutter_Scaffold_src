@@ -65,15 +65,25 @@ class IconGenerator:
                 progress.update(task_ios, advance=len(ios_sizes))
                 
                 # Windows .ico
-                ico_sizes = [(16,16), (32,32), (48,48), (256,256)]
-                task_windows = progress.add_task("Windows .ico", total=len(ico_sizes))
-                ico_images = []
-                for size in ico_sizes:
-                    ico_images.append(img.resize(size, Image.LANCZOS))
+                # 只生成一个尺寸条目，不再枚举 16/32/48/256/512：
+                #   - 源图最大边 > 512：按比例缩放到最长边 512（512×512 的源图得到 512×512）
+                #   - 源图最大边 <= 512：保持 1:1 原图尺寸，不放大
+                # Windows 会按需自行递减显示，不需要预先生成多个尺寸。
+                src_w, src_h = img.size
+                max_edge = max(src_w, src_h)
+                if max_edge > 512:
+                    scale = 512.0 / max_edge
+                    target_w = max(1, round(src_w * scale))
+                    target_h = max(1, round(src_h * scale))
+                else:
+                    target_w, target_h = src_w, src_h
+
+                task_windows = progress.add_task("Windows .ico", total=1)
+                ico_img = img.resize((target_w, target_h), Image.LANCZOS)
                 ico_path = Path(output_root) / "windows/runner/resources/app_icon.ico"
                 ico_path.parent.mkdir(parents=True, exist_ok=True)
-                ico_images[0].save(ico_path, format="ICO", sizes=ico_sizes, append_images=ico_images[1:])
-                progress.update(task_windows, advance=len(ico_sizes))
+                ico_img.save(ico_path, format="ICO")
+                progress.update(task_windows, advance=1)
             
             console.print("[green]成功: 图标生成完成[/green]")
             return True
