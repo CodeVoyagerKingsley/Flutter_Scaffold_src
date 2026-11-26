@@ -13,6 +13,8 @@ from InquirerPy.base.control import Choice
 from ..utils.console import console, print_banner
 from ..patchers.project import ProjectPatcher
 from ..core.constants import L, UAC_LEVELS
+from ..core.exceptions import ScaffoldError
+from ..utils.filesystem import pick_file_gui, pick_folder_gui
 
 
 class PatchWizard:
@@ -25,10 +27,21 @@ class PatchWizard:
         self.console.clear()
         from ..utils.console import print_banner
         print_banner()
-        
-        from ..patchers.project import ProjectPatcher
-        patcher = ProjectPatcher(project_path, self.console)
-        
+
+        # 降级处理：若初始路径不是有效 Flutter 项目，进入路径选择循环
+        project_path = self._ensure_flutter_project(project_path)
+        if project_path is None:
+            # 用户选择了返回/退出
+            console.print("[yellow]已取消[/yellow]")
+            return False
+
+        # 严格校验：必须是有效的 Flutter 项目
+        try:
+            patcher = ProjectPatcher(project_path, self.console)
+        except ScaffoldError as e:
+            self.console.print(f"[red]{e}[/red]")
+            return False
+
         self.console.print(Panel(f"[bold]当前项目:[/bold] {patcher.meta['display_name']} ({patcher.meta['organization']}.{patcher.meta['project_name']})", border_style="cyan"))
         
         # 选择要修改的类别
@@ -91,7 +104,6 @@ class PatchWizard:
             )
         
         if "icon" in categories:
-            from ..utils.filesystem import pick_file_gui
             icon_path = pick_file_gui("选择新应用图标")
             if icon_path:
                 updates["icon_path"] = icon_path
@@ -119,7 +131,7 @@ class PatchWizard:
             console.print("[yellow]已取消[/yellow]")
             return False
         
-        # 执行
+        # 执行（再次实例化，确保拿到最新元数据）
         patcher = ProjectPatcher(project_path, self.console)
         success = patcher.patch(updates)
         
@@ -128,8 +140,60 @@ class PatchWizard:
             run_verify(project_path, strict=True)
         
         return success
-    
-    def _show_patch_summary(self, updates: Dict):
+
+    def _ensure_flutter_project(self, project_path: str) -> Optional[str]:
+        """确保给定路径是有效的 Flutter 项目。
+
+        降级处理：若不是，提示用户并提供选项：
+        1. 手动输入项目路径
+        2. GUI 选择项目路径
+        3. 返回上一步（取消）
+
+        返回有效的项目路径字符串，或 None 表示用户取消。
+        """
+        from ..core.exceptions import ScaffoldError
+
+        while True:
+            try:
+                patcher = ProjectPatcher(project_path, self.console)
+                if patcher.is_flutter_project():
+                    return project_path
+            except ScaffoldError:
+                pass
+
+            # 不是有效 Flutter 项目，进入降级选项
+            self.console.print(f"\n[red]目录不是有效的 Flutter 项目:[/red] {project_path}")
+            self.console.print("[yellow]缺少 pubspec.yaml 或 pubspec.yaml 内容无效（无 name 字段）。[/yellow]\n")
+
+            action = inquirer.select(
+                message="请选择操作",
+                choices=[
+                    Choice("manual", "1. 手动输入项目路径"),
+                    Choice("gui", "2. GUI 选择项目路径"),
+                    Choice("back", "3. 返回上一步"),
+                ],
+                default="manual",
+            ).execute()
+
+            if action == "manual":
+                new_path = Prompt.ask("请输入 Flutter 项目路径").strip()
+                if new_path:
+                    project_path = new_path
+                    continue
+                # 用户输入为空，继续循环重新提示
+                continue
+            elif action == "gui":
+                gui_path = pick_folder_gui("选择 Flutter 项目目录")
+                if gui_path:
+                    project_path = gui_path
+                    continue
+                # 用户取消 GUI，继续循环
+                continue
+            elif action == "back":
+                return None
+            else:
+                # 意外选项，继续循环
+                continue
         self.console.clear()
         from ..utils.console import print_banner
         print_banner()

@@ -7,6 +7,7 @@ from argparse import ArgumentParser, Namespace
 from .base import BaseCommand
 from ..patchers.project import ProjectPatcher
 from ..wizards.patch import PatchWizard
+from ..core.exceptions import ScaffoldError
 
 
 class PatchCommand(BaseCommand):
@@ -40,13 +41,34 @@ class PatchCommand(BaseCommand):
         if not project_path.exists():
             self.print_error(f"项目不存在: {project_path}")
             return 1
-        
+
+        # 严格校验：必须是有效的 Flutter 项目，否则拒绝操作
+        try:
+            patcher_probe = ProjectPatcher(str(project_path), self.console)
+            if not patcher_probe.is_flutter_project():
+                self.print_error(
+                    f"目录不是有效的 Flutter 项目: {project_path}\n"
+                    f"  缺少 pubspec.yaml 或 pubspec.yaml 内容无效（无 name 字段）。\n"
+                    f"  建议使用 --interactive 模式重新选择项目路径，或使用 `flutter_scaffold create` 创建新项目。"
+                )
+                return 1
+        except ScaffoldError as e:
+            self.print_error(
+                f"{e}\n"
+                f"  建议使用 --interactive 模式重新选择项目路径。"
+            )
+            return 1
+
         if args.interactive:
             from ..wizards.patch import PatchWizard
             wizard = PatchWizard(self.console)
-            success = wizard.run(str(project_path))
+            try:
+                success = wizard.run(str(project_path))
+            except ScaffoldError as e:
+                self.print_error(str(e))
+                return 1
             return 0 if success else 1
-        
+
         # 非交互模式
         updates = {}
         if args.org:
@@ -67,16 +89,21 @@ class PatchCommand(BaseCommand):
             updates["add_deps"] = [d.strip() for d in args.add_deps.split(",")]
         if args.remove_deps:
             updates["remove_deps"] = [d.strip() for d in args.remove_deps.split(",")]
-        
+
         if not updates:
             print("[yellow]未提供任何修改项[/yellow]")
             return 1
-        
-        patcher = ProjectPatcher(str(project_path), self.console)
+
+        try:
+            patcher = ProjectPatcher(str(project_path), self.console)
+        except ScaffoldError as e:
+            self.print_error(str(e))
+            return 1
+
         success = patcher.patch(updates)
-        
+
         if success and args.verify_analyze:
             from ..commands.verify import run_verify
             run_verify(str(project_path), strict=True)
-        
+
         return 0 if success else 1

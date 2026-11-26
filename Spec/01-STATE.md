@@ -58,6 +58,13 @@
 13. 交互主菜单从 2 项扩充为 6 项（create / patch / verify / doctor / help / exit），与 README 对齐；verify 复用 `VerifyCommand`，doctor 复用 `DoctorCommand`
 14. `utils/icons.py` Windows .ico 不再枚举 16/32/48/256/512 多个尺寸，只生成一个尺寸条目；源图最大边 >512 按比例缩到最长边 512；<=512 保持 1:1 原图尺寸，不放大
 15. `creators/project.py` / `patchers/project.py` UAC 级别从修改 `windows/runner/runner.exe.manifest` 改为修改 `windows/runner/CMakeLists.txt` 的 `/MANIFESTUAC` 链接标志
+16. `patchers/project.py` 增加严格 Flutter 项目校验：`__init__` 中直接调用 `is_flutter_project()`，非 Flutter 目录直接抛 `ScaffoldError`，拒绝误操作
+17. `patchers/project.py` 元数据提取从 `pubspec.yaml` 真实读取 `name`/`version`/`description`，修复之前读了没赋值的 bug
+18. `patchers/project.py` 组织标识符从 `android/app/build.gradle` 或 `ios/.../project.pbxproj` 推断，不再硬编码 `com.example`
+19. `patchers/project.py` 增加平台感知扫描：浅层扫描一级子目录（windows/linux/macos/ios/android/web），不递归
+20. `patchers/project.py` 增加降级处理：`can_compile()` 根据当前操作系统判断平台可编译性，对不可编译平台仍可修改文件但结尾汇报警告
+21. `patchers/project.py` 所有 `_patch_*` 方法幂等化：`re.sub` 目标值已相同则不改变；`_patch_uac_level` 支持激活块替换、注释块取消注释、无块则追加
+22. `wizards/patch.py` 增加路径选择降级：非 Flutter 目录不直接判死刑，提供“手动输入路径 / GUI 选择路径 / 返回上一步”三个选项，避免任意目录右键打开终端时被直接拒绝
 
 ## 下一步计划
 
