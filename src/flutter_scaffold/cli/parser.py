@@ -73,6 +73,7 @@ def build_parser() -> argparse.ArgumentParser:
     doctor_parser = subparsers.add_parser("doctor", help="环境体检", add_help=False)
     doctor_parser.add_argument("-h", "--help", action="help", help="显示帮助并退出")
     doctor_parser.add_argument("--verbose", action="store_true", help="详细输出")
+    doctor_parser.add_argument("--deep-scan", action="store_true", help="深度扫描（需要管理员权限，读取系统环境变量 HKLM、扫描系统级工具）")
     
     # help 子命令
     subparsers.add_parser("help", help="显示帮助", add_help=False)

@@ -23,6 +23,8 @@ def run_cmd(cmd: List[str], cwd: Optional[str] = None, capture: bool = True,
             capture_output=capture, 
             text=True, 
             check=check,
+            encoding='utf-8',
+            errors='ignore',
             env=env_vars,
         )
         return result
@@ -45,6 +47,8 @@ def run_cmd_stream(cmd: List[str], cwd: Optional[str] = None,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
+        encoding='utf-8',
+        errors='ignore',
         bufsize=1,
         env=env_vars,
     )
@@ -53,7 +57,8 @@ def run_cmd_stream(cmd: List[str], cwd: Optional[str] = None,
 def check_tool_installed(tool: str) -> bool:
     """检查工具是否安装"""
     try:
-        subprocess.run([tool, "--version"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, shell=True)
+        subprocess.run([tool, "--version"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, shell=True,
+                       encoding='utf-8', errors='ignore')
         return True
     except FileNotFoundError:
         return False
@@ -62,7 +67,8 @@ def check_tool_installed(tool: str) -> bool:
 def check_flutter_version(min_version: str = "3.50.0") -> bool:
     """检查 Flutter 版本"""
     try:
-        result = subprocess.run(["flutter", "--version"], capture_output=True, text=True, check=True)
+        result = subprocess.run(["flutter", "--version"], capture_output=True, text=True, check=True,
+                                encoding='utf-8', errors='ignore')
         # 解析版本号
         import re
         match = re.search(r'Flutter (\d+\.\d+\.\d+)', result.stdout)

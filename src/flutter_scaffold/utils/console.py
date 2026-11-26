@@ -13,8 +13,49 @@ from cfonts import render as render_font
 
 from ..core.constants import L, CURRENT_LANG, __tool_name__, __version__, __author__
 
+# Rich Console 封装
+
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
+from rich.text import Text
+from rich.progress import Progress, SpinnerColumn, BarColumn, TextColumn, TimeElapsedColumn
+from rich.status import Status
+from rich.tree import Tree
+from rich.prompt import Prompt, Confirm
+
+from cfonts import render as render_font
+
+from ..core.constants import L, CURRENT_LANG, __tool_name__, __version__, __author__
+
 # 全局 Console 实例（支持记录）
-console = Console(record=True)
+# Windows 上强制使用 GBK-safe 编码避免 Unicode 编码问题
+import sys
+import io
+
+if sys.platform == "win32":
+    # Windows 上包装 stdout/stderr 以处理 GBK 编码错误
+    class GBKSafeWriter:
+        def __init__(self, stream):
+            self.stream = stream
+        def write(self, text):
+            if isinstance(text, str):
+                try:
+                    self.stream.write(text)
+                except UnicodeEncodeError:
+                    # 替换无法编码的字符
+                    self.stream.write(text.encode('gbk', errors='replace').decode('gbk'))
+            else:
+                self.stream.write(text)
+        def flush(self):
+            self.stream.flush()
+        def __getattr__(self, name):
+            return getattr(self.stream, name)
+    
+    safe_stdout = GBKSafeWriter(sys.__stdout__)
+    console = Console(record=True, force_terminal=True, legacy_windows=True, safe_box=True, file=safe_stdout)
+else:
+    console = Console(record=True)
 
 # Banner 渲染参数
 BANNER_TEXT = "FSC"
@@ -23,6 +64,11 @@ BANNER_COLORS = ("bold cyan", "bold bright_cyan", "bold blue", "bold bright_blue
 # 视觉微调：正数整体右移、负数左移（单位：字符格），0 = 严格几何居中
 BANNER_SHIFT = 0
 
+# ASCII 安全字符映射（避免 Windows GBK 编码问题）
+CHECK_MARK = "[+]"
+CROSS_MARK = "[-]"
+WARNING_MARK = "[!]"
+INFO_MARK = "[i]"
 
 def print_banner():
     """打印渐变 ASCII Banner（cfonts 出字形，rich 上色并加边框）"""
@@ -62,14 +108,14 @@ def print_error(message: str):
 
 def print_success(message: str):
     """打印成功信息"""
-    console.print(f"[green]成功:[/green] {message}")
+    console.print(f"[green]{CHECK_MARK} 成功:[/green] {message}")
 
 
 def print_warning(message: str):
     """打印警告信息"""
-    console.print(f"[yellow]警告:[/yellow] {message}")
+    console.print(f"[yellow]{WARNING_MARK} 警告:[/yellow] {message}")
 
 
 def print_info(message: str):
     """打印信息"""
-    console.print(f"[cyan]信息:[/cyan] {message}")
+    console.print(f"[cyan]{INFO_MARK} 信息:[/cyan] {message}")

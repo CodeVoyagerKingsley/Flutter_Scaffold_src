@@ -37,9 +37,9 @@
 
 | 问题 | 影响 | 备注 |
 |------|------|------|
-| Windows GBK 控制台下 Rich 库输出 emoji/箭头字符乱码 | 仅显示层，不影响功能 | `_show_summary` 已将 🚀 替换为 `[*]` |
+| Windows GBK 控制台下 Rich 库输出 Unicode 字符（✓、✗、⚠、•）导致崩溃 | **已修复**：全面 ASCII 化、GBK-safe writer、ASCII 盒绘字符 | 已修复：ASCII 状态符号、ASCII 盒绘字符、GBK-safe writer |
 | `flutter pub get` 依赖网络访问 pub.flutter-io.cn | 网络不通时失败 | 可手动运行 `flutter pub get` |
-| 交互模式需 InquirerPy 支持 Windows 终端 | 某些终端可能提示 xterm-256color | 建议使用 PowerShell 或 Windows Terminal |
+| 交互模式需 InquirerPy 支持 Windows 终端 | 某些终端可能提示 xterm-256color | 建议使用 PowerShell 或 Windows Terminal；Git Bash 自动回退简单菜单 |
 
 ## 已修复问题（v1.0.0 后）
 
@@ -65,6 +65,19 @@
 20. `patchers/project.py` 增加降级处理：`can_compile()` 根据当前操作系统判断平台可编译性，对不可编译平台仍可修改文件但结尾汇报警告
 21. `patchers/project.py` 所有 `_patch_*` 方法幂等化：`re.sub` 目标值已相同则不改变；`_patch_uac_level` 支持激活块替换、注释块取消注释、无块则追加
 22. `wizards/patch.py` 增加路径选择降级：非 Flutter 目录不直接判死刑，提供“手动输入路径 / GUI 选择路径 / 返回上一步”三个选项，避免任意目录右键打开终端时被直接拒绝
+23. 修复 Windows GBK 控制台下 Rich 输出 Unicode 字符（✓、✗、⚠、•）导致 `UnicodeEncodeError` 崩溃 → ASCII 状态符号、ASCII 盒绘字符、GBK-safe writer
+24. `console.py` 增加 GBK-safe writer，自动替换不可编码字符，避免 `UnicodeEncodeError` 崩溃
+25. 所有 Table 统一 `box=BOX_ASCII` 强制 ASCII 盒绘字符，Windows/Unix 显示一致
+26. `doctor.py` 状态判断改为“版本优先”：只要能获取版本输出即标记已安装，不再依赖 `returncode`
+27. `doctor.py` 新增 `_find_tool_path()` 跨平台工具路径查找：Windows 用 `where`、Unix 用 `which`
+28. `doctor.py` 新增 `_find_ninja()` 从 MSBuild 同目录/父目录递归查找 `ninja.exe`
+29. `doctor_elevated.py` 高权限子进程：`--deep-scan` 读 HKLM 系统 PATH、扫描系统级工具、扫描 VS 安装
+30. `dispatcher.py` 新增 `--deep-scan`、交互菜单“深度扫描（需管理员权限）”，启动高权限子进程并合并结果
+31. `dispatcher.py` 交互模式回退机制：检测到 `NoConsoleScreenBufferError` 自动回退简单文本菜单
+32. `dispatcher.py` 交互菜单全部增加 `EOFError` 捕获，避免 Git Bash 等环境崩溃
+33. `dart` 路径查找增加 Flutter SDK bin 目录降级查找
+34. `ninja` 检测从 MSBuild 同目录/父目录递归搜索，解决 VS 自带 ninja 检测失败
+35. `console.py` Windows 配置 `legacy_windows=True, safe_box=True` 强制 ASCII 盒绘字符
 
 ## 下一步计划
 

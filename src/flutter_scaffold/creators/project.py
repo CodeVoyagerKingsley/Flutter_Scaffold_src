@@ -414,8 +414,9 @@ class ProjectCreator:
     def _show_summary(self):
         """显示创建摘要"""
         from rich.table import Table
+        from rich.box import ASCII as BOX_ASCII
         
-        table = Table(title="创建完成", show_lines=True, border_style="green")
+        table = Table(title="创建完成", show_lines=True, border_style="green", box=BOX_ASCII)
         table.add_column("指标", style="cyan")
         table.add_column("值", style="magenta")
         

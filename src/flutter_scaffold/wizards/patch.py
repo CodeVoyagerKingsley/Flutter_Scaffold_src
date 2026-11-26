@@ -44,9 +44,9 @@ class PatchWizard:
 
         self.console.print(Panel(f"[bold]当前项目:[/bold] {patcher.meta['display_name']} ({patcher.meta['organization']}.{patcher.meta['project_name']})", border_style="cyan"))
         
-        # 选择要修改的类别
+        # 选择要修改的类别（增加显式“返回上一步”选项）
         categories = inquirer.checkbox(
-            message="选择要修改的配置类别（空格选中，回车确认）：",
+            message="选择要修改的配置类别（空格选中，回车确认；选中“返回上一步”可回到主菜单）：",
             choices=[
                 Choice("identity", f"身份标识 (当前: {patcher.meta['organization']}.{patcher.meta['project_name']})"),
                 Choice("display", f"显示名称 (当前: {patcher.meta['display_name']})"),
@@ -55,8 +55,13 @@ class PatchWizard:
                 Choice("win_rc", f"Windows 版本资源 (公司名/版权/描述)"),
                 Choice("icon", f"应用图标 (当前: {'已设置' if patcher.meta['has_icon'] else '未设置'})"),
                 Choice("deps", "依赖增删 (pub add/remove)"),
+                Choice("back", "↩ 返回上一步"),
             ],
         ).execute()
+        
+        # 用户选中了“返回上一步”，回到主菜单
+        if "back" in categories:
+            return False
         
         if not categories:
             return True
@@ -87,11 +92,15 @@ class PatchWizard:
                 "highestAvailable": "highestAvailable (管理员则提权, 普通则不提)",
                 "requireAdministrator": "requireAdministrator (强制管理员, 启动弹 UAC)",
             }.items()]
-            updates["uac_level"] = inquirer.select(
+            uac_choices_with_back = list(uac_choices) + [Choice("back", "↩ 返回上一步")]
+            uac_result = inquirer.select(
                 message="Windows UAC 权限级别",
-                choices=uac_choices,
+                choices=uac_choices_with_back,
                 default=patcher.meta["uac_level"],
             ).execute()
+            if uac_result == "back":
+                return False
+            updates["uac_level"] = uac_result
         
         if "win_rc" in categories:
             updates["windows_company_name"] = Prompt.ask(
@@ -109,10 +118,17 @@ class PatchWizard:
                 updates["icon_path"] = icon_path
         
         if "deps" in categories:
+            deps_action_choices = [
+                Choice("add", "添加依赖"),
+                Choice("remove", "移除依赖"),
+                Choice("back", "↩ 返回上一步"),
+            ]
             action = inquirer.select(
                 message="操作类型:",
-                choices=[Choice("add", "添加依赖"), Choice("remove", "移除依赖")],
+                choices=deps_action_choices,
             ).execute()
+            if action == "back":
+                return False
             deps = Prompt.ask("依赖包名 (逗号分隔)").strip()
             if deps:
                 dep_list = [d.strip() for d in deps.split(",")]
@@ -199,7 +215,8 @@ class PatchWizard:
         print_banner()
         
         from rich.table import Table
-        table = Table(title="即将应用的变更", show_lines=True, border_style="yellow")
+        from rich.box import ASCII as BOX_ASCII
+        table = Table(title="即将应用的变更", show_lines=True, border_style="yellow", box=BOX_ASCII)
         table.add_column("类别", style="cyan")
         table.add_column("新值", style="white")
         
