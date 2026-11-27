@@ -68,7 +68,6 @@ def main():
             import traceback
             traceback.print_exc()
         else:
-            from flutter_scaffold.utils.console import console
             console.print(f"[red]错误: {e}[/red]")
         sys.exit(1)
 

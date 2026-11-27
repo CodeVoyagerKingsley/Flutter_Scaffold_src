@@ -50,13 +50,14 @@ Issues = "https://github.com/Kingsley/Flutter_Scaffold/issues"
 [project.scripts]
 flutter_scaffold = "flutter_scaffold:main"
 fsc = "flutter_scaffold:main"
+fsc_docs = "scripts.query_docs:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["flutter_scaffold*"]
 
 [tool.setuptools.package-data]
-"flutter_scaffold" = ["templates/**/*"]
+"flutter_scaffold" = ["templates/**/*", "templates/*/skel/**/*", "templates/*/structure.yaml", "templates/*/manifest.yaml", "templates/*/modules.yaml", "templates/*/pubspec_deps.yaml"]
 
 [tool.black]
 line-length = 100
@@ -96,3 +97,17 @@ python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
 addopts = "-v --strict-markers --strict-config"
+
+# 自动生成 API 索引（pre-commit / CI 触发）
+[tool.pre-commit-hooks.gen-api-docs]
+id = "gen-api-docs"
+name = "Generate API Index (spec/docs/api_index.json)"
+entry = "python scripts/gen_api_docs.py"
+language = "system"
+types = ["python"]
+files = "^src/flutter_scaffold/"
+always_run = false
+verbose = true
+
+# 便捷查询命令：python -m flutter_scaffold.docs <module>.<symbol>
+# (已在上方 project.scripts 中定义)

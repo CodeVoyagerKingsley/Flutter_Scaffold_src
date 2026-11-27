@@ -17,6 +17,7 @@
 - 🎨 **Rich CLI 体验** - 渐变 Banner、交互菜单、进度条、表格输出
 - 🔧 **双模式入口** - `create`/`patch`/`verify`/`doctor` 四子命令
 - 📦 **模板化架构** - 支持多模板、模块化勾选、自定义模板扩展
+- 🌐 **多语言支持** - 中英双语界面，配置持久化，交互菜单即时切换
 
 ## 🚀 快速开始
 
@@ -29,6 +30,11 @@ pip install -e .
 
 # 或直接运行源码（绕过 Scripts/ 里的旧入口点）
 python -m flutter_scaffold
+
+# 安装后可用命令：
+flutter_scaffold  # 主命令
+fsc               # 短别名
+fsc_docs          # API 文档查询工具
 ```
 
 ### 使用方法
@@ -60,6 +66,10 @@ flutter_scaffold verify --project ./my_app --strict
 
 # 环境体检
 flutter_scaffold doctor --verbose
+
+# API 文档查询
+fsc_docs flutter_scaffold.cli.dispatcher._show_full_help
+fsc_docs flutter_scaffold.commands.doctor.DoctorCommand execute
 ```
 
 ## 🎯 交互式演示
@@ -87,9 +97,21 @@ $ flutter_scaffold
 │  3. ✅ 验收检查 (verify)                      │
 │  4. 🩺 环境体检 (doctor)                      │
 │  5. ❓ 查看帮助 (help)                        │
-│  6. 🚪 退出                                   │
+│  6. 🌐 语言 / Language                        │
+│  7. 🚪 退出                                   │
+└──────────────────────────────────────────────┘
+
+# 选择 6 → 语言子菜单
+┌──────────────────────────────────────────────┐
+│  请选择语言 / Select Language                │
+├──────────────────────────────────────────────┤
+│  1. 🇨🇳 中文 (简体)                           │
+│  2. 🇺🇸 English                               │
+│  3. 返回上一步                                │
 └──────────────────────────────────────────────┘
 ```
+
+> **语言持久化**：选择后即时生效，配置写入 `~/.flutter_scaffold/config.yaml`，重启自动恢复。
 
 ## 🏗️ 生成的项目结构
 
@@ -135,13 +157,20 @@ my_app/
 | 窗口控制 | `window_manager` | 跨平台窗口行为控制 |
 | 字体 | 系统默认字体 | 无特殊字体依赖 |
 
+## 🌐 语言系统
+
+- **持久化配置**：`~/.flutter_scaffold/config.yaml` 存储 `language: zh|en`
+- **运行时切换**：交互菜单第 6 项即时切换，无需重启
+- **覆盖范围**：交互菜单、Doctor 命令、帮助文本、表格列、状态文案、调试信息、打印前缀
+- **CLI 帮助限制**：`flutter_scaffold --help` 为静态生成，仅交互菜单支持动态切换
+
 ## 📦 内置模板
 
-| 模板 | 说明 | 适用场景 |
-|---|---|---|
-| `base_mvvm` | **默认** - 通用 MVVM 架构模板 | 企业级应用、管理后台、通用工具 |
-| `clean_architecture` | 纯净架构 - 分层解耦、依赖倒置 | 企业级应用、团队协作 |
-| `minimal_counter` | 最小计数器 - 仅核心脚手架 | 学习、原型验证、微型工具 |
+| 模板 | 说明 | 适用场景 | 状态 |
+|---|---|---|---|
+| `base_mvvm` | **默认** - 通用 MVVM 架构模板 | 企业级应用、管理后台、通用工具 | ✅ 可用 |
+| `clean_architecture` | 纯净架构 - 分层解耦、依赖倒置 | 企业级应用、团队协作 | 🚧 规划中 |
+| `minimal_counter` | 最小计数器 - 仅核心脚手架 | 学习、原型验证、微型工具 | 🚧 规划中 |
 
 ## 🔧 自定义模板
 

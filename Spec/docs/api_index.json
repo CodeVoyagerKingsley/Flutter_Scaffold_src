@@ -1,0 +1,622 @@
+{
+  "flutter_scaffold.main": {
+    "main": {
+      "type": "function",
+      "signature": "main()",
+      "docstring": "主入口"
+    }
+  },
+  "flutter_scaffold.cli.dispatcher": {
+    "_clear_screen": {
+      "type": "function",
+      "signature": "_clear_screen()",
+      "docstring": "跨平台真正清屏（不滚动，不闪烁）"
+    },
+    "dispatch": {
+      "type": "function",
+      "signature": "dispatch(args) -> int",
+      "docstring": "分发命令执行"
+    },
+    "_show_full_help": {
+      "type": "function",
+      "signature": "_show_full_help()",
+      "docstring": "显示完整帮助信息，包含主命令和所有子命令详情"
+    },
+    "run_interactive_mode": {
+      "type": "function",
+      "signature": "run_interactive_mode() -> int",
+      "docstring": "运行交互式主菜单（循环，直至用户选择 exit 或按 Ctrl+C）"
+    },
+    "build_parser": {
+      "type": "function",
+      "signature": "build_parser()",
+      "docstring": "构建兼容性解析器（向后兼容）"
+    },
+    "build_parser_v2": {
+      "type": "function",
+      "signature": "build_parser_v2()",
+      "docstring": "构建参数解析器 (v2 - 手动构建子命令)"
+    }
+  },
+  "flutter_scaffold.cli.parser": {
+    "build_parser": {
+      "type": "function",
+      "signature": "build_parser() -> argparse.ArgumentParser",
+      "docstring": "构建主参数解析器 (v2 - 手动构建子命令)"
+    },
+    "build_parser_v2": {
+      "type": "function",
+      "signature": "build_parser_v2() -> argparse.ArgumentParser",
+      "docstring": "构建参数解析器 (v2 - 手动构建子命令)"
+    }
+  },
+  "flutter_scaffold.commands.base": {
+    "BaseCommand": {
+      "type": "class",
+      "signature": "BaseCommand(ABC)",
+      "docstring": "命令基类",
+      "methods": {
+        "execute": {
+          "signature": "execute(self, args: Namespace) -> int",
+          "docstring": "执行命令，返回退出码"
+        },
+        "add_common_args": {
+          "signature": "add_common_args(self, parser: ArgumentParser)",
+          "docstring": "添加通用参数"
+        },
+        "run": {
+          "signature": "run(self, args: List[str]) -> int",
+          "docstring": "运行命令"
+        },
+        "print_error": {
+          "signature": "print_error(self, message: str)",
+          "docstring": ""
+        },
+        "print_success": {
+          "signature": "print_success(self, message: str)",
+          "docstring": ""
+        },
+        "print_warning": {
+          "signature": "print_warning(self, message: str)",
+          "docstring": ""
+        }
+      }
+    }
+  },
+  "flutter_scaffold.commands.create": {
+    "CreateCommand": {
+      "type": "class",
+      "signature": "CreateCommand(BaseCommand)",
+      "docstring": "创建新项目命令",
+      "methods": {
+        "execute": {
+          "signature": "execute(self, args: Namespace) -> int",
+          "docstring": ""
+        }
+      }
+    }
+  },
+  "flutter_scaffold.commands.doctor": {
+    "DoctorCommand": {
+      "type": "class",
+      "signature": "DoctorCommand(BaseCommand)",
+      "docstring": "环境体检命令",
+      "methods": {
+        "execute": {
+          "signature": "execute(self, args) -> int",
+          "docstring": "执行环境体检命令"
+        }
+      }
+    }
+  },
+  "flutter_scaffold.commands.doctor_elevated": {
+    "get_system_path_from_registry": {
+      "type": "function",
+      "signature": "get_system_path_from_registry() -> str",
+      "docstring": "从 HKLM 读取系统 PATH（需要管理员权限）"
+    },
+    "scan_system_tools": {
+      "type": "function",
+      "signature": "scan_system_tools(system_path: str) -> Dict",
+      "docstring": "在系统 PATH 中扫描系统级工具"
+    },
+    "scan_vs_installations": {
+      "type": "function",
+      "signature": "scan_vs_installations() -> List[Dict]",
+      "docstring": "扫描 VS 安装（需要管理员权限访问某些注册表键）"
+    },
+    "main": {
+      "type": "function",
+      "signature": "main()",
+      "docstring": "主入口：执行高权限扫描，输出 JSON"
+    }
+  },
+  "flutter_scaffold.commands.patch": {
+    "PatchCommand": {
+      "type": "class",
+      "signature": "PatchCommand(BaseCommand)",
+      "docstring": "修改现有项目命令",
+      "methods": {
+        "execute": {
+          "signature": "execute(self, args) -> int",
+          "docstring": ""
+        }
+      }
+    }
+  },
+  "flutter_scaffold.commands.verify": {
+    "VerifyCommand": {
+      "type": "class",
+      "signature": "VerifyCommand(BaseCommand)",
+      "docstring": "验收检查命令",
+      "methods": {
+        "execute": {
+          "signature": "execute(self, args) -> int",
+          "docstring": ""
+        }
+      }
+    }
+  },
+  "flutter_scaffold.core.config": {
+    "ProjectConfig": {
+      "type": "class",
+      "signature": "ProjectConfig",
+      "docstring": "项目配置数据类",
+      "methods": {
+        "to_dict": {
+          "signature": "to_dict(self) -> Dict[str, Any]",
+          "docstring": "转换为字典（用于元数据序列化）"
+        },
+        "from_dict": {
+          "signature": "from_dict(cls, data: Dict[str, Any]) -> 'ProjectConfig'",
+          "docstring": "从字典创建配置"
+        }
+      }
+    }
+  },
+  "flutter_scaffold.core.constants": {
+    "detect_language": {
+      "type": "function",
+      "signature": "detect_language() -> str",
+      "docstring": ""
+    },
+    "CURRENT_LANG": {
+      "type": "object",
+      "value": "detect_language()",
+      "docstring": ""
+    },
+    "LANG": {
+      "type": "object",
+      "value": "{'zh': {'banner_author': 'by Kingsley|Kaixin9611', 'select_mode': '请选择操作模式', 'menu_create': '创建新项目',",
+      "docstring": ""
+    },
+    "L": {
+      "type": "object",
+      "value": "LANG[CURRENT_LANG]",
+      "docstring": ""
+    },
+    "PLATFORM_CHOICES": {
+      "type": "object",
+      "value": "[('windows', 'Windows'), ('linux', 'Linux'), ('macos', 'macOS'), ('ios', 'iOS'), ('android', 'Androi",
+      "docstring": ""
+    },
+    "UAC_LEVELS": {
+      "type": "object",
+      "value": "{'asInvoker': 'asInvoker (默认, 不弹 UAC, 普通权限)', 'highestAvailable': 'highestAvailable (管理员则提权, 普通则不提)'",
+      "docstring": ""
+    },
+    "UAC_LEVELS_EN": {
+      "type": "object",
+      "value": "{'asInvoker': 'asInvoker (default, no UAC prompt, standard user)', 'highestAvailable': 'highestAvail",
+      "docstring": ""
+    },
+    "DEFAULT_PLATFORMS": {
+      "type": "object",
+      "value": "['windows', 'linux', 'macos', 'web']",
+      "docstring": ""
+    }
+  },
+  "flutter_scaffold.core.exceptions": {
+    "ScaffoldError": {
+      "type": "class",
+      "signature": "ScaffoldError(Exception)",
+      "docstring": "脚手架基础异常",
+      "methods": {}
+    },
+    "TemplateError": {
+      "type": "class",
+      "signature": "TemplateError(ScaffoldError)",
+      "docstring": "模板相关错误",
+      "methods": {}
+    },
+    "ValidationError": {
+      "type": "class",
+      "signature": "ValidationError(ScaffoldError)",
+      "docstring": "验证错误",
+      "methods": {}
+    },
+    "TemplateNotFoundError": {
+      "type": "class",
+      "signature": "TemplateNotFoundError(TemplateError)",
+      "docstring": "模板未找到",
+      "methods": {}
+    },
+    "TemplateRenderError": {
+      "type": "class",
+      "signature": "TemplateRenderError(TemplateError)",
+      "docstring": "模板渲染错误",
+      "methods": {}
+    },
+    "CommandError": {
+      "type": "class",
+      "signature": "CommandError(ScaffoldError)",
+      "docstring": "命令执行错误",
+      "methods": {}
+    },
+    "DependencyError": {
+      "type": "class",
+      "signature": "DependencyError(ScaffoldError)",
+      "docstring": "依赖错误",
+      "methods": {}
+    },
+    "FilesystemError": {
+      "type": "class",
+      "signature": "FilesystemError(ScaffoldError)",
+      "docstring": "文件系统错误",
+      "methods": {}
+    },
+    "UserCancelledError": {
+      "type": "class",
+      "signature": "UserCancelledError(ScaffoldError)",
+      "docstring": "用户取消操作",
+      "methods": {}
+    }
+  },
+  "flutter_scaffold.core.template_engine": {
+    "TemplateEngine": {
+      "type": "class",
+      "signature": "TemplateEngine",
+      "docstring": "模板渲染引擎 (基于 Jinja2)",
+      "methods": {
+        "render_string": {
+          "signature": "render_string(self, content: str) -> str",
+          "docstring": "渲染字符串模板 (Jinja2 语法: {{ variable }})"
+        },
+        "render_file": {
+          "signature": "render_file(self, src: Path, dst: Path) -> None",
+          "docstring": "渲染文件"
+        }
+      }
+    }
+  },
+  "flutter_scaffold.creators.project": {
+    "ProjectCreator": {
+      "type": "class",
+      "signature": "ProjectCreator",
+      "docstring": "项目创建核心类",
+      "methods": {
+        "create": {
+          "signature": "create(self) -> bool",
+          "docstring": "执行创建流程"
+        }
+      }
+    }
+  },
+  "flutter_scaffold.patchers.project": {
+    "ProjectPatcher": {
+      "type": "class",
+      "signature": "ProjectPatcher",
+      "docstring": "项目补丁修改器",
+      "methods": {
+        "is_flutter_project": {
+          "signature": "is_flutter_project(self) -> bool",
+          "docstring": "严格判断是否为 Flutter 项目。"
+        },
+        "get_app_name": {
+          "signature": "get_app_name(self) -> str",
+          "docstring": "返回真实的应用名称（优先 pubspec.yaml 的 name，其次目录名）。"
+        },
+        "get_organization": {
+          "signature": "get_organization(self) -> str",
+          "docstring": "返回推断的组织标识符。"
+        },
+        "detect_platforms": {
+          "signature": "detect_platforms(self) -> List[str]",
+          "docstring": "返回检测到的平台目录列表（只扫描一级子目录，不递归）。"
+        },
+        "can_compile": {
+          "signature": "can_compile(cls, platform: str) -> bool",
+          "docstring": "当前系统能否编译该平台"
+        },
+        "patch": {
+          "signature": "patch(self, updates: Dict) -> bool",
+          "docstring": "应用补丁。在执行前再次确认项目有效性。"
+        }
+      }
+    }
+  },
+  "flutter_scaffold.templates.loader": {
+    "load_template": {
+      "type": "function",
+      "signature": "load_template(template_name: str, config: 'ProjectConfig', templates_root: str = None) -> Optional['TemplateEngine']",
+      "docstring": "加载模板并返回渲染引擎"
+    }
+  },
+  "flutter_scaffold.templates.manager": {
+    "TemplateManager": {
+      "type": "class",
+      "signature": "TemplateManager",
+      "docstring": "模板管理器",
+      "methods": {
+        "get_template": {
+          "signature": "get_template(self, name: str) -> Optional[Dict]",
+          "docstring": ""
+        },
+        "list_templates": {
+          "signature": "list_templates(self) -> List[Dict]",
+          "docstring": ""
+        }
+      }
+    }
+  },
+  "flutter_scaffold.utils.console": {
+    "BANNER_TEXT": {
+      "type": "object",
+      "value": "'FSC'",
+      "docstring": ""
+    },
+    "BANNER_FONT": {
+      "type": "object",
+      "value": "'block'",
+      "docstring": ""
+    },
+    "BANNER_COLORS": {
+      "type": "object",
+      "value": "('bold cyan', 'bold bright_cyan', 'bold blue', 'bold bright_blue')",
+      "docstring": ""
+    },
+    "BANNER_SHIFT": {
+      "type": "object",
+      "value": "0",
+      "docstring": ""
+    },
+    "CHECK_MARK": {
+      "type": "object",
+      "value": "'[+]'",
+      "docstring": ""
+    },
+    "CROSS_MARK": {
+      "type": "object",
+      "value": "'[-]'",
+      "docstring": ""
+    },
+    "WARNING_MARK": {
+      "type": "object",
+      "value": "'[!]'",
+      "docstring": ""
+    },
+    "INFO_MARK": {
+      "type": "object",
+      "value": "'[i]'",
+      "docstring": ""
+    },
+    "print_banner": {
+      "type": "function",
+      "signature": "print_banner()",
+      "docstring": "打印渐变 ASCII Banner（cfonts 出字形，rich 上色并加边框）"
+    },
+    "print_error": {
+      "type": "function",
+      "signature": "print_error(message: str)",
+      "docstring": "打印错误信息"
+    },
+    "print_success": {
+      "type": "function",
+      "signature": "print_success(message: str)",
+      "docstring": "打印成功信息"
+    },
+    "print_warning": {
+      "type": "function",
+      "signature": "print_warning(message: str)",
+      "docstring": "打印警告信息"
+    },
+    "print_info": {
+      "type": "function",
+      "signature": "print_info(message: str)",
+      "docstring": "打印信息"
+    }
+  },
+  "flutter_scaffold.utils.filesystem": {
+    "ensure_dir": {
+      "type": "function",
+      "signature": "ensure_dir(path: Union[str, Path]) -> Path",
+      "docstring": "确保目录存在"
+    },
+    "copy_dir": {
+      "type": "function",
+      "signature": "copy_dir(src: Union[str, Path], dst: Union[str, Path], ignore_patterns: List[str] = None) -> None",
+      "docstring": "复制目录"
+    },
+    "write_file": {
+      "type": "function",
+      "signature": "write_file(path: Union[str, Path], content: str, encoding: str = 'utf-8') -> None",
+      "docstring": "写入文件"
+    },
+    "read_file": {
+      "type": "function",
+      "signature": "read_file(path: Union[str, Path], encoding: str = 'utf-8') -> str",
+      "docstring": "读取文件"
+    },
+    "find_files": {
+      "type": "function",
+      "signature": "find_files(root: Union[str, Path], pattern: str = '*', recursive: bool = True) -> List[Path]",
+      "docstring": "查找文件"
+    },
+    "pick_folder_gui": {
+      "type": "function",
+      "signature": "pick_folder_gui(title: str, initial_dir: str = '') -> Optional[str]",
+      "docstring": "跨平台 GUI 文件夹选择"
+    },
+    "pick_file_gui": {
+      "type": "function",
+      "signature": "pick_file_gui(title: str, filetypes: List[tuple] = None) -> Optional[str]",
+      "docstring": "跨平台 GUI 文件选择"
+    }
+  },
+  "flutter_scaffold.utils.icons": {
+    "IconGenerator": {
+      "type": "class",
+      "signature": "IconGenerator",
+      "docstring": "应用图标生成器",
+      "methods": {
+        "generate": {
+          "signature": "generate(self, source_path: str, output_root: Path, project_name: str) -> bool",
+          "docstring": ""
+        }
+      }
+    },
+    "generate_icons": {
+      "type": "function",
+      "signature": "generate_icons(source_path: str, output_root: Path, project_name: str) -> bool",
+      "docstring": "生成应用图标（便捷函数）"
+    }
+  },
+  "flutter_scaffold.utils.prompts": {
+    "prompt_input": {
+      "type": "function",
+      "signature": "prompt_input(message: str, default: str = '', validator: Callable[[str], bool] = None, transformer: Callable[[str], Any] = None) -> str",
+      "docstring": "文本输入"
+    },
+    "prompt_password": {
+      "type": "function",
+      "signature": "prompt_password(message: str, default: str = '') -> str",
+      "docstring": "密码输入"
+    },
+    "prompt_select": {
+      "type": "function",
+      "signature": "prompt_select(message: str, choices: List[tuple], default: str = None, instruction: str = None) -> str",
+      "docstring": "单选菜单"
+    },
+    "prompt_checkbox": {
+      "type": "function",
+      "signature": "prompt_checkbox(message: str, choices: List[tuple], default: List[str] = None, instruction: str = None) -> List[str]",
+      "docstring": "多选菜单"
+    },
+    "prompt_confirm": {
+      "type": "function",
+      "signature": "prompt_confirm(message: str, default: bool = True) -> bool",
+      "docstring": "确认对话"
+    },
+    "prompt_path": {
+      "type": "function",
+      "signature": "prompt_path(message: str, default: str = '', only_directories: bool = True) -> str",
+      "docstring": "路径输入（支持 GUI 选择）"
+    },
+    "prompt_file": {
+      "type": "function",
+      "signature": "prompt_file(message: str, filetypes: List[tuple] = None) -> Optional[str]",
+      "docstring": "文件选择（支持 GUI）"
+    },
+    "confirm_overwrite": {
+      "type": "function",
+      "signature": "confirm_overwrite(path: str) -> bool",
+      "docstring": "确认覆盖"
+    }
+  },
+  "flutter_scaffold.utils.subprocess": {
+    "run_cmd": {
+      "type": "function",
+      "signature": "run_cmd(cmd: List[str], cwd: Optional[str] = None, capture: bool = True, check: bool = False, env: dict = None) -> subprocess.CompletedProcess",
+      "docstring": "运行命令，返回 CompletedProcess"
+    },
+    "run_cmd_stream": {
+      "type": "function",
+      "signature": "run_cmd_stream(cmd: List[str], cwd: Optional[str] = None, env: dict = None) -> subprocess.Popen",
+      "docstring": "流式运行命令（实时输出）"
+    },
+    "check_tool_installed": {
+      "type": "function",
+      "signature": "check_tool_installed(tool: str) -> bool",
+      "docstring": "检查工具是否安装"
+    },
+    "check_flutter_version": {
+      "type": "function",
+      "signature": "check_flutter_version(min_version: str = '3.50.0') -> bool",
+      "docstring": "检查 Flutter 版本"
+    }
+  },
+  "flutter_scaffold.utils.validation": {
+    "validate_project_name": {
+      "type": "function",
+      "signature": "validate_project_name(name: str) -> bool",
+      "docstring": "验证项目名称"
+    },
+    "validate_reverse_domain": {
+      "type": "function",
+      "signature": "validate_reverse_domain(domain: str) -> bool",
+      "docstring": "验证反向域名格式"
+    },
+    "validate_version": {
+      "type": "function",
+      "signature": "validate_version(version: str) -> bool",
+      "docstring": "验证版本号格式 (semver + build number)"
+    },
+    "validate_path": {
+      "type": "function",
+      "signature": "validate_path(path: str, must_exist: bool = False, must_be_dir: bool = False) -> bool",
+      "docstring": "验证路径"
+    },
+    "validate_url": {
+      "type": "function",
+      "signature": "validate_url(url: str) -> bool",
+      "docstring": "验证 URL 格式"
+    },
+    "to_pascal_case": {
+      "type": "function",
+      "signature": "to_pascal_case(snake_str: str) -> str",
+      "docstring": "snake_case 转 PascalCase"
+    },
+    "to_snake_case": {
+      "type": "function",
+      "signature": "to_snake_case(pascal_str: str) -> str",
+      "docstring": "PascalCase 转 snake_case"
+    },
+    "validate_version_string": {
+      "type": "function",
+      "signature": "validate_version_string(version: str) -> bool",
+      "docstring": "验证版本字符串"
+    }
+  },
+  "flutter_scaffold.wizards.create": {
+    "WizardAction": {
+      "type": "class",
+      "signature": "WizardAction(Enum)",
+      "docstring": "向导动作",
+      "methods": {}
+    },
+    "CreateWizard": {
+      "type": "class",
+      "signature": "CreateWizard",
+      "docstring": "交互式创建向导",
+      "methods": {
+        "run": {
+          "signature": "run(self) -> Optional['ProjectConfig']",
+          "docstring": "运行向导：进入时清屏并打印一次 banner，之后每个步骤在 banner 下方原地刷新。"
+        }
+      }
+    }
+  },
+  "flutter_scaffold.wizards.patch": {
+    "PatchWizard": {
+      "type": "class",
+      "signature": "PatchWizard",
+      "docstring": "补丁交互向导",
+      "methods": {
+        "run": {
+          "signature": "run(self, project_path: str) -> bool",
+          "docstring": ""
+        }
+      }
+    }
+  }
+}

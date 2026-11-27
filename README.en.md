@@ -17,6 +17,7 @@
 - 🎨 **Rich CLI experience** - Gradient banner, interactive menus, progress bars, table output
 - 🔧 **Dual entry points** - `create`/`patch`/`verify`/`doctor` subcommands
 - 📦 **Templated architecture** - Supports multiple templates, modular selection, custom template extension
+- 🌐 **Multi-language support** - Chinese/English UI, persistent config, instant menu switching
 
 ## 🚀 Quick Start
 
@@ -29,6 +30,11 @@ pip install -e .
 
 # Or run source directly (bypass old entry point in Scripts/)
 python -m flutter_scaffold
+
+# Available commands after install:
+flutter_scaffold  # Main command
+fsc               # Short alias
+fsc_docs          # API docs query tool
 ```
 
 ### Usage
@@ -60,6 +66,10 @@ flutter_scaffold verify --project ./my_app --strict
 
 # Environment doctor
 flutter_scaffold doctor --verbose
+
+# API docs query
+fsc_docs flutter_scaffold.cli.dispatcher._show_full_help
+fsc_docs flutter_scaffold.commands.doctor.DoctorCommand execute
 ```
 
 ## 🎯 Interactive Demo
@@ -87,9 +97,21 @@ $ flutter_scaffold
 │  3. ✅ Acceptance check (verify)             │
 │  4. 🩺 Environment doctor (doctor)           │
 │  5. ❓ View help (help)                       │
-│  6. 🚪 Exit                                   │
+│  6. 🌐 Language / 语言                        │
+│  7. 🚪 Exit                                   │
+└──────────────────────────────────────────────┘
+
+# Select 6 → Language submenu
+┌──────────────────────────────────────────────┐
+│  Select Language / 请选择语言                │
+├──────────────────────────────────────────────┤
+│  1. 🇨🇳 Chinese (Simplified)                 │
+│  2. 🇺🇸 English                              │
+│  3. Back                                     │
 └──────────────────────────────────────────────┘
 ```
+
+> **Language Persistence**: Changes take effect immediately, saved to `~/.flutter_scaffold/config.yaml`, auto-restored on restart.
 
 ## 🏗️ Generated Project Structure
 
@@ -135,13 +157,20 @@ my_app/
 | Window Control | `window_manager` | Cross-platform window behavior control |
 | Fonts | System default fonts | No special font dependencies |
 
+## 🌐 Language System
+
+- **Persistent Config**: `~/.flutter_scaffold/config.yaml` stores `language: zh|en`
+- **Runtime Switching**: Interactive menu item 6 for instant switching, no restart needed
+- **Coverage**: Interactive menus, Doctor command, help text, table columns, status labels, debug info, print prefixes
+- **CLI Help Limitation**: `flutter_scaffold --help` is statically generated; only interactive menu supports dynamic switching
+
 ## 📦 Built-in Templates
 
-| Template | Description | Use Case |
-|----------|-------------|----------|
-| `base_mvvm` | **Default** - General MVVM architecture template | Enterprise apps, admin panels, general tools |
-| `clean_architecture` | Clean architecture - Layered decoupling, dependency inversion | Enterprise apps, team collaboration |
-| `minimal_counter` | Minimal counter - Core scaffolding only | Learning, prototyping, micro tools |
+| Template | Description | Use Case | Status |
+|----------|-------------|----------|--------|
+| `base_mvvm` | **Default** - General MVVM architecture template | Enterprise apps, admin panels, general tools | ✅ Available |
+| `clean_architecture` | Clean architecture - Layered decoupling, dependency inversion | Enterprise apps, team collaboration | 🚧 Planned |
+| `minimal_counter` | Minimal counter - Core scaffolding only | Learning, prototyping, micro tools | 🚧 Planned |
 
 ## 🔧 Custom Templates
 

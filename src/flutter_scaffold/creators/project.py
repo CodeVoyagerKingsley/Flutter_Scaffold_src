@@ -9,6 +9,13 @@ from datetime import datetime
 from pathlib import Path
 from typing import Dict, Any, Optional
 
+try:
+    # Python 3.9+
+    import importlib.resources as pkg_resources
+except ImportError:
+    # Python 3.7-3.8
+    import importlib_resources as pkg_resources
+
 from rich.progress import Progress, SpinnerColumn, BarColumn, TextColumn, TimeElapsedColumn
 from rich.tree import Tree
 
@@ -194,9 +201,29 @@ class ProjectCreator:
     
     def _render_templates(self) -> bool:
         """渲染模板文件"""
-        # 获取模板路径（项目根目录下的 templates 文件夹）
-        script_dir = Path(__file__).parent.parent.parent.parent
-        template_dir = Path(__file__).parent.parent.parent.parent / "templates" / self.config.template
+        # 获取模板路径 - 优先使用 TemplateManager，回退到动态查找
+        template_name = self.config.template
+        
+        # 尝试使用 TemplateManager 获取模板路径
+        try:
+            template_manager = TemplateManager()
+            template = template_manager.get_template(template_name)
+            if template:
+                template_dir = Path(template["skel"]).parent
+            else:
+                raise ValueError(f"TemplateManager 未找到模板: {template_name}")
+        except Exception:
+            # 回退：动态查找模板目录
+            # 尝试从包资源查找
+            import flutter_scaffold
+            package_root = Path(flutter_scaffold.__file__).parent
+            template_dir = package_root / "templates" / self.config.template
+            if not template_dir.exists():
+                # 回退：从源码目录查找（开发模式）
+                import flutter_scaffold.creators.project as pc_module
+                import inspect
+                src_file = inspect.getfile(pc_module.ProjectCreator)
+                template_dir = Path(src_file).parent.parent.parent.parent / "templates" / self.config.template
         
         if not template_dir.exists():
             print_error(f"模板不存在: {self.config.template}")
@@ -204,12 +231,16 @@ class ProjectCreator:
         
         skel_dir = template_dir / "skel"
         if not skel_dir.exists():
-            print_warning(f"模板无 skel 目录，跳过渲染")
+            print_warning(f"模板 {template_name} 无 skel 目录，跳过渲染")
             return True
         
         # 收集所有骨架文件
         skel_files = list(skel_dir.rglob("*"))
         skel_files = [f for f in skel_files if f.is_file()]
+        
+        if not skel_files:
+            print_warning(f"模板 {template_name} skel 目录为空，跳过渲染")
+            return True
         
         template_engine = TemplateEngine(self.config)
         
@@ -232,7 +263,15 @@ class ProjectCreator:
                 if dst.suffix == ".skel":
                     dst = dst.with_suffix("")
                 
-                self.template_engine.render_file(src, dst)
+                # 读取源文件内容并渲染
+                src_content = src.read_text(encoding="utf-8")
+                rendered_content = self.template_engine.render_string(src_content)
+                
+                # 确保目标目录存在
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                
+                # 写入渲染后的内容
+                dst.write_text(rendered_content, encoding="utf-8")
                 
                 self.stats["files"] += 1
                 self.stats["bytes"] += dst.stat().st_size

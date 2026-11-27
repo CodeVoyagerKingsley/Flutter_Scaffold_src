@@ -37,7 +37,6 @@
 
 | 问题 | 影响 | 备注 |
 |------|------|------|
-| Windows GBK 控制台下 Rich 库输出 Unicode 字符（✓、✗、⚠、•）导致崩溃 | **已修复**：全面 ASCII 化、GBK-safe writer、ASCII 盒绘字符 | 已修复：ASCII 状态符号、ASCII 盒绘字符、GBK-safe writer |
 | `flutter pub get` 依赖网络访问 pub.flutter-io.cn | 网络不通时失败 | 可手动运行 `flutter pub get` |
 | 交互模式需 InquirerPy 支持 Windows 终端 | 某些终端可能提示 xterm-256color | 建议使用 PowerShell 或 Windows Terminal；Git Bash 自动回退简单菜单 |
 
@@ -78,6 +77,13 @@
 33. `dart` 路径查找增加 Flutter SDK bin 目录降级查找
 34. `ninja` 检测从 MSBuild 同目录/父目录递归搜索，解决 VS 自带 ninja 检测失败
 35. `console.py` Windows 配置 `legacy_windows=True, safe_box=True` 强制 ASCII 盒绘字符
+36. **修复 `_show_full_help()` 显示不全/乱码**：添加强制 flush、分隔线、每次 print 后双重 flush
+37. **语言系统完善**：配置持久化 (`~/.flutter_scaffold/config.yaml`)、运行时切换、100+ 语言键、工具名称/前缀/前缀本地化
+38. **交互菜单语言切换**：第 6 项「语言」→ 单选子菜单（中文/English/返回）→ 即时生效 + 持久化
+39. **Doctor 命令全面国际化**：100+ 硬编码字符串迁移到语言系统，检查项名称/表格/状态/调试/帮助全覆盖
+40. **`print_success/error/warning/info` 前缀本地化**：使用语言系统前缀键
+41. **修复 `UnboundLocalError: console`**：删除 `main.py` 中多余导入
+42. **Doctor 扫描模式 KeyboardInterrupt 处理**：所有 inquirer/Prompt 调用添加 try/except
 
 ## 下一步计划
 

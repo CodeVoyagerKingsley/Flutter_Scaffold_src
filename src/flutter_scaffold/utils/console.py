@@ -103,19 +103,19 @@ def print_banner():
 
 def print_error(message: str):
     """打印错误信息"""
-    console.print(f"[red]错误:[/red] {message}")
+    console.print(f"[red]{L.get('error_prefix', '错误')}:[/red] {message}")
 
 
 def print_success(message: str):
     """打印成功信息"""
-    console.print(f"[green]{CHECK_MARK} 成功:[/green] {message}")
+    console.print(f"[green]{CHECK_MARK} {L.get('success_prefix', '成功')}:[/green] {message}")
 
 
 def print_warning(message: str):
     """打印警告信息"""
-    console.print(f"[yellow]{WARNING_MARK} 警告:[/yellow] {message}")
+    console.print(f"[yellow]{WARNING_MARK} {L.get('warning_prefix', '警告')}:[/yellow] {message}")
 
 
 def print_info(message: str):
     """打印信息"""
-    console.print(f"[cyan]{INFO_MARK} 信息:[/cyan] {message}")
+    console.print(f"[cyan]{INFO_MARK} {L.get('info_prefix', '信息')}:[/cyan] {message}")

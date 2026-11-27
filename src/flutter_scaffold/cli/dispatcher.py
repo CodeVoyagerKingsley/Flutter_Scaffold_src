@@ -2,6 +2,7 @@
 
 import os
 import sys
+import argparse
 from pathlib import Path
 from typing import Any
 
@@ -9,6 +10,7 @@ from rich.prompt import Prompt
 
 from ..utils.console import console
 from ..core.exceptions import UserCancelledError, ScaffoldError
+from ..core.constants import save_language, get_current_lang
 
 
 def _clear_screen():
@@ -42,9 +44,7 @@ def dispatch(args) -> int:
         return run_interactive_mode()
 
     if args.command == "help":
-        from .parser import build_parser_v2
-        parser = build_parser_v2()
-        parser.print_help()
+        _show_full_help()
         return 0
 
     cmd_class = None
@@ -81,6 +81,65 @@ def dispatch(args) -> int:
         return 1
 
 
+def _show_full_help():
+    """显示完整帮助信息，包含主命令和所有子命令详情"""
+    from .parser import build_parser_v2
+    from rich.panel import Panel
+    from rich.text import Text
+    import sys
+    
+    # 强制刷新所有输出
+    sys.stdout.flush()
+    sys.stderr.flush()
+    
+    parser = build_parser_v2()
+    
+    # 主帮助
+    console.print("\n" + "=" * 80)
+    console.print(Panel("[bold cyan]flutter_scaffold - Flutter 专用脚手架生成器[/bold cyan]", 
+                       subtitle="v1.0.0 | by Kingsley|Kaixin9611", border_style="cyan"))
+    sys.stdout.flush()
+    sys.stderr.flush()
+    
+    # 主命令帮助
+    parser = build_parser_v2()
+    parser.print_help()
+    sys.stdout.flush()
+    sys.stderr.flush()
+    
+    # 子命令详细帮助
+    console.print("[bold cyan]子命令详细帮助:[/bold cyan]")
+    sys.stdout.flush()
+    sys.stderr.flush()
+    
+    # 获取所有子命令解析器
+    subparsers_actions = [
+        action for action in parser._actions 
+        if isinstance(action, argparse._SubParsersAction)
+    ]
+    
+    for subparsers_action in subparsers_actions:
+        for choice_name, subparser in subparsers_action.choices.items():
+            console.print(f"\n[bold yellow]{choice_name}[/bold yellow]")
+            console.print(f"  {subparser.description}")
+            sys.stdout.flush()
+            sys.stderr.flush()
+            subparser.print_help()
+            sys.stdout.flush()
+            sys.stderr.flush()
+    
+    # 使用示例
+    console.print("[bold cyan]使用示例:[/bold cyan]")
+    console.print("  flutter_scaffold create -n my_app -o com.example -p ./my_apps")
+    console.print("  flutter_scaffold patch --project ./my_app --org com.new.org")
+    console.print("  flutter_scaffold verify --project ./my_app --strict")
+    console.print("  flutter_scaffold doctor --deep-scan")
+    console.print("  flutter_scaffold doctor --deep-scan --verbose")
+    console.print()
+    console.print("[dim]提示: 每个子命令支持 -h/--help 查看详细参数[/dim]")
+    sys.stdout.flush()
+    sys.stderr.flush()
+
 def run_interactive_mode() -> int:
     """运行交互式主菜单（循环，直至用户选择 exit 或按 Ctrl+C）
 
@@ -102,10 +161,51 @@ def run_interactive_mode() -> int:
     templates_root = Path(__file__).parent.parent.parent.parent / "templates"
     template_manager = TemplateManager(templates_root)
 
+    def _handle_language_menu():
+        """语言选择子菜单"""
+        from InquirerPy import inquirer
+        from InquirerPy.base.control import Choice
+        from ..core.constants import L, save_language
+        
+        while True:
+            _clear_screen()
+            print_banner()
+            
+            try:
+                lang_action = inquirer.select(
+                    message=L["language_select"],
+                    choices=[
+                        Choice("zh", f"1. {L['language_zh']}"),
+                        Choice("en", f"2. {L['language_en']}"),
+                        Choice("back", f"3. {L['language_back']}"),
+                    ],
+                    default=get_current_lang(),
+                ).execute()
+            except KeyboardInterrupt:
+                return
+            
+            if lang_action == "back" or lang_action is None:
+                return
+            
+            # 保存语言设置
+            if save_language(lang_action):
+                lang_name = "中文" if lang_action == "zh" else "English"
+                console.print(f"\n[green]{L['language_changed'].format(lang=lang_name)}[/green]")
+                sys.stdout.flush()
+                # 短暂停留让用户看到提示
+                import time
+                time.sleep(0.8)
+            else:
+                console.print("\n[red]语言设置保存失败[/red]")
+                sys.stdout.flush()
+                import time
+                time.sleep(1)
+
     def run_with_inquirer():
         """尝试使用 InquirerPy 运行交互菜单"""
         from InquirerPy import inquirer
         from InquirerPy.base.control import Choice
+        from ..core.constants import L
         
         while True:
             _clear_screen()
@@ -113,14 +213,15 @@ def run_interactive_mode() -> int:
 
             try:
                 action = inquirer.select(
-                    message="请选择操作",
+                    message=L["select_mode"],
                     choices=[
-                        Choice("create", "1. 🚀 创建新项目 (create)"),
-                        Choice("patch", "2. 🔧 修改现有项目 (patch)"),
-                        Choice("verify", "3. ✅ 验收检查 (verify)"),
-                        Choice("doctor", "4. 🩺 环境体检 (doctor)"),
-                        Choice("help", "5. ❓ 查看帮助 (help)"),
-                        Choice("exit", "6. 🚪 退出"),
+                        Choice("create", f"1. 🚀 {L['menu_create']} (create)"),
+                        Choice("patch", f"2. 🔧 {L['menu_patch']} (patch)"),
+                        Choice("verify", f"3. ✅ {L['menu_verify']} (verify)"),
+                        Choice("doctor", f"4. 🩺 {L['menu_doctor']} (doctor)"),
+                        Choice("help", f"5. ❓ {L['menu_help']} (help)"),
+                        Choice("language", f"6. 🌐 {L['menu_language']}"),
+                        Choice("exit", f"7. 🚪 {L['menu_exit']}"),
                     ],
                     default="create",
                 ).execute()
@@ -128,7 +229,10 @@ def run_interactive_mode() -> int:
                 console.print("\n[yellow]已取消[/yellow]")
                 return 0
 
-            if action == "create":
+            if action == "language":
+                _handle_language_menu()
+                continue
+            elif action == "create":
                 wizard = CreateWizard(console, template_manager)
                 try:
                     config = wizard.run()
@@ -188,15 +292,19 @@ def run_interactive_mode() -> int:
                     continue
             elif action == "doctor":
                 while True:
-                    scan_action = inquirer.select(
-                        message="请选择扫描模式：",
-                        choices=[
-                            Choice("normal", "1. 普通扫描"),
-                            Choice("deep", "2. 深度扫描（需管理员权限）"),
-                            Choice("back", "3. 返回上一步"),
-                        ],
-                        default="normal",
-                    ).execute()
+                    try:
+                        scan_action = inquirer.select(
+                            message=L["doctor_select_mode"],
+                            choices=[
+                                Choice("normal", f"1. {L['doctor_normal']}"),
+                                Choice("deep", f"2. {L['doctor_deep']}"),
+                                Choice("back", f"3. {L['doctor_back']}"),
+                            ],
+                            default="normal",
+                        ).execute()
+                    except KeyboardInterrupt:
+                        console.print(f"\n[yellow]{L['cancelled']}[/yellow]")
+                        break
 
                     if scan_action is None or scan_action == "back":
                         break
@@ -208,20 +316,24 @@ def run_interactive_mode() -> int:
                         try:
                             cmd.run([])
                         except KeyboardInterrupt:
-                            console.print("\n[yellow]已取消[/yellow]")
+                            console.print(f"\n[yellow]{L['cancelled']}[/yellow]")
                             continue
 
-                        doctor_action = inquirer.select(
-                            message="系统环境体检已完成，请选择后续操作：",
-                            choices=[
-                                Choice("exit", "1. 退出"),
-                                Choice("back", "2. 返回上一步"),
-                            ],
-                            default="back",
-                        ).execute()
+                        try:
+                            doctor_action = inquirer.select(
+                                message=L["doctor_done_normal"],
+                                choices=[
+                                    Choice("exit", f"1. {L['doctor_exit']}"),
+                                    Choice("back", f"2. {L['doctor_back_action']}"),
+                                ],
+                                default="back",
+                            ).execute()
+                        except KeyboardInterrupt:
+                            console.print(f"\n[yellow]{L['cancelled']}[/yellow]")
+                            continue
 
                         if doctor_action is None or doctor_action == "exit":
-                            console.print("[yellow]再见[/yellow]")
+                            console.print(f"[yellow]{L['doctor_bye']}[/yellow]")
                             return 0
                         continue
 
@@ -232,51 +344,100 @@ def run_interactive_mode() -> int:
                         try:
                             cmd.run(["--deep-scan"])
                         except KeyboardInterrupt:
-                            console.print("\n[yellow]已取消[/yellow]")
+                            console.print(f"\n[yellow]{L['cancelled']}[/yellow]")
                             continue
 
-                        doctor_action = inquirer.select(
-                            message="深度扫描已完成，请选择后续操作：",
-                            choices=[
-                                Choice("exit", "1. 退出"),
-                                Choice("back", "2. 返回上一步"),
-                            ],
-                            default="back",
-                        ).execute()
+                        try:
+                            doctor_action = inquirer.select(
+                                message=L["doctor_done_deep"],
+                                choices=[
+                                    Choice("exit", f"1. {L['doctor_exit']}"),
+                                    Choice("back", f"2. {L['doctor_back_action']}"),
+                                ],
+                                default="back",
+                            ).execute()
+                        except KeyboardInterrupt:
+                            console.print(f"\n[yellow]{L['cancelled']}[/yellow]")
+                            continue
 
                         if doctor_action is None or doctor_action == "exit":
-                            console.print("[yellow]再见[/yellow]")
+                            console.print(f"[yellow]{L['doctor_bye']}[/yellow]")
                             return 0
                         continue
             elif action == "help":
-                from .parser import build_parser_v2
-                parser = build_parser_v2()
-                parser.print_help()
+                console.print("\n[bold yellow]=== 正在显示完整帮助 ===[/bold yellow]")
+                sys.stdout.flush()
+                _show_full_help()
+                console.print("\n[bold green]帮助显示完成，按回车键返回主菜单...[/bold green]")
+                sys.stdout.flush()
+                try:
+                    input()
+                except (KeyboardInterrupt, EOFError):
+                    pass
                 continue
             elif action == "exit":
-                console.print("[yellow]再见[/yellow]")
+                console.print(f"[yellow]{L['doctor_bye']}[/yellow]")
                 return 0
     
-    def run_simple_menu():
-        """回退到简单的文本菜单（用于不支持 InquirerPy 的终端）"""
-        from ..utils.console import console
-        from rich.prompt import Prompt
+    def _handle_language_menu_simple():
+        """语言选择子菜单（简单菜单版）"""
+        from ..core.constants import L, save_language
         
         while True:
             _clear_screen()
             print_banner()
             
-            console.print("\n[bold cyan]请选择操作:[/bold cyan]")
-            console.print("  1. 🚀 创建新项目 (create)")
-            console.print("  2. 🔧 修改现有项目 (patch)")
-            console.print("  3. ✅ 验收检查 (verify)")
-            console.print("  4. 🩺 环境体检 (doctor)")
-            console.print("  5. ❓ 查看帮助 (help)")
-            console.print("  6. 🚪 退出")
+            console.print(f"\n[bold cyan]{L['language_select']}:[/bold cyan]")
+            console.print(f"  1. {L['language_zh']}")
+            console.print(f"  2. {L['language_en']}")
+            console.print(f"  3. {L['language_back']}")
             
             try:
-                choice = Prompt.ask("[bold cyan]请输入选项 (1-6)[/bold cyan]", 
-                                  choices=["1", "2", "3", "4", "5", "6"], default="1")
+                lang_choice = Prompt.ask("[bold cyan]请输入选项 (1-3)[/bold cyan]", 
+                                       choices=["1", "2", "3"], default="1")
+            except (KeyboardInterrupt, EOFError):
+                return
+            
+            if lang_choice == "3":
+                return
+            
+            lang_code = "zh" if lang_choice == "1" else "en"
+            
+            # 保存语言设置
+            if save_language(lang_code):
+                lang_name = "中文" if lang_code == "zh" else "English"
+                console.print(f"\n[green]{L['language_changed'].format(lang=lang_name)}[/green]")
+                sys.stdout.flush()
+                import time
+                time.sleep(0.8)
+            else:
+                console.print("\n[red]语言设置保存失败[/red]")
+                sys.stdout.flush()
+                import time
+                time.sleep(1)
+
+    def run_simple_menu():
+        """回退到简单的文本菜单（用于不支持 InquirerPy 的终端）"""
+        from ..utils.console import console
+        from rich.prompt import Prompt
+        from ..core.constants import L
+        
+        while True:
+            _clear_screen()
+            print_banner()
+            
+            console.print(f"\n[bold cyan]{L['select_mode']}:[/bold cyan]")
+            console.print(f"  1. 🚀 {L['menu_create']} (create)")
+            console.print(f"  2. 🔧 {L['menu_patch']} (patch)")
+            console.print(f"  3. ✅ {L['menu_verify']} (verify)")
+            console.print(f"  4. 🩺 {L['menu_doctor']} (doctor)")
+            console.print(f"  5. ❓ {L['menu_help']} (help)")
+            console.print(f"  6. 🌐 {L['menu_language']}")
+            console.print(f"  7. 🚪 {L['menu_exit']}")
+            
+            try:
+                choice = Prompt.ask("[bold cyan]请输入选项 (1-7)[/bold cyan]", 
+                                  choices=["1", "2", "3", "4", "5", "6", "7"], default="1")
             except (KeyboardInterrupt, EOFError):
                 console.print("\n[yellow]已取消[/yellow]")
                 return 0
@@ -316,7 +477,7 @@ def run_interactive_mode() -> int:
                         path_choice = Prompt.ask("[bold cyan]请输入选项 (1-3)[/bold cyan]", 
                                             choices=["1", "2", "3"], default="1")
                     except (KeyboardInterrupt, EOFError):
-                        console.print("\n[yellow]已取消[/yellow]")
+                        console.print(f"\n[yellow]{L['cancelled']}[/yellow]")
                         break
                     
                     if path_choice == "3":
@@ -344,16 +505,16 @@ def run_interactive_mode() -> int:
                     continue
             elif choice == "4":
                 while True:
-                    console.print("\n[bold cyan]请选择扫描模式:[/bold cyan]")
-                    console.print("  1. 普通扫描")
-                    console.print("  2. 深度扫描 (需要管理员权限)")
-                    console.print("  3. 返回上一步")
+                    console.print(f"\n[bold cyan]{L['doctor_select_mode']}[/bold cyan]")
+                    console.print(f"  1. {L['doctor_normal']}")
+                    console.print(f"  2. {L['doctor_deep']}")
+                    console.print(f"  3. {L['doctor_back']}")
                     
                     try:
                         scan_choice = Prompt.ask("[bold cyan]请输入选项 (1-3)[/bold cyan]", 
                                               choices=["1", "2", "3"], default="1")
                     except (KeyboardInterrupt, EOFError):
-                        console.print("\n[yellow]已取消[/yellow]")
+                        console.print(f"\n[yellow]{L['cancelled']}[/yellow]")
                         break
                     
                     if scan_choice == "3":
@@ -366,21 +527,21 @@ def run_interactive_mode() -> int:
                         try:
                             cmd.run([])
                         except KeyboardInterrupt:
-                            console.print("\n[yellow]已取消[/yellow]")
+                            console.print(f"\n[yellow]{L['cancelled']}[/yellow]")
                             continue
 
-                        console.print("\n[bold cyan]请选择后续操作:[/bold cyan]")
-                        console.print("  1. 退出")
-                        console.print("  2. 返回上一步")
+                        console.print(f"\n[bold cyan]{L['doctor_done_normal']}[/bold cyan]")
+                        console.print(f"  1. {L['doctor_exit']}")
+                        console.print(f"  2. {L['doctor_back_action']}")
                         try:
                             doctor_choice = Prompt.ask("[bold cyan]请输入选项 (1-2)[/bold cyan]", 
                                                       choices=["1", "2"], default="2")
                         except (KeyboardInterrupt, EOFError):
-                            console.print("\n[yellow]已取消[/yellow]")
+                            console.print(f"\n[yellow]{L['cancelled']}[/yellow]")
                             continue
                         
                         if doctor_choice == "1":
-                            console.print("[yellow]再见[/yellow]")
+                            console.print(f"[yellow]{L['doctor_bye']}[/yellow]")
                             return 0
                         continue
 
@@ -391,30 +552,39 @@ def run_interactive_mode() -> int:
                         try:
                             cmd.run(["--deep-scan"])
                         except KeyboardInterrupt:
-                            console.print("\n[yellow]已取消[/yellow]")
+                            console.print(f"\n[yellow]{L['cancelled']}[/yellow]")
                             continue
 
-                        console.print("\n[bold cyan]请选择后续操作:[/bold cyan]")
-                        console.print("  1. 退出")
-                        console.print("  2. 返回上一步")
+                        console.print(f"\n[bold cyan]{L['doctor_done_deep']}[/bold cyan]")
+                        console.print(f"  1. {L['doctor_exit']}")
+                        console.print(f"  2. {L['doctor_back_action']}")
                         try:
                             doctor_choice = Prompt.ask("[bold cyan]请输入选项 (1-2)[/bold cyan]", 
                                                       choices=["1", "2"], default="2")
                         except (KeyboardInterrupt, EOFError):
-                            console.print("\n[yellow]已取消[/yellow]")
+                            console.print(f"\n[yellow]{L['cancelled']}[/yellow]")
                             continue
                         
                         if doctor_choice == "1":
-                            console.print("[yellow]再见[/yellow]")
+                            console.print(f"[yellow]{L['doctor_bye']}[/yellow]")
                             return 0
                         continue
             elif choice == "5":
-                from .parser import build_parser_v2
-                parser = build_parser_v2()
-                parser.print_help()
+                console.print("\n[bold yellow]=== 正在显示完整帮助 ===[/bold yellow]")
+                sys.stdout.flush()
+                _show_full_help()
+                console.print("\n[bold green]帮助显示完成，按回车键返回主菜单...[/bold green]")
+                sys.stdout.flush()
+                try:
+                    input()
+                except (KeyboardInterrupt, EOFError):
+                    pass
                 continue
             elif choice == "6":
-                console.print("[yellow]再见[/yellow]")
+                _handle_language_menu_simple()
+                continue
+            elif choice == "7":
+                console.print(f"[yellow]{L['doctor_bye']}[/yellow]")
                 return 0
     
     # 尝试使用 InquirerPy，如果失败则回退到简单菜单

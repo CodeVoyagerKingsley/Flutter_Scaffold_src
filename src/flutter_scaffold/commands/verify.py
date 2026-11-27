@@ -213,3 +213,13 @@ class VerifyCommand(BaseCommand):
         
         console.print(table)
         return 0
+
+
+def run_verify(project_path: str, strict: bool = True) -> int:
+    """运行验收检查（供其他命令调用）"""
+    from .verify import VerifyCommand
+    from argparse import Namespace
+    
+    cmd = VerifyCommand()
+    args = Namespace(project=project_path, strict=strict)
+    return cmd.execute(args)

@@ -11,6 +11,7 @@ from typing import List, Optional
 from .base import BaseCommand
 from ..utils.console import console, print_success, print_error
 from ..utils.subprocess import run_cmd
+from ..core.constants import L
 from rich.panel import Panel
 from rich.table import Table
 from rich.box import ASCII as BOX_ASCII
@@ -211,10 +212,10 @@ def _find_adb() -> Optional[str]:
     # 1. 尝试从 PATH 查找
     adb_path = shutil.which("adb")
     if adb_path:
-        console.print(f"[dim]DEBUG: shutil.which 找到 adb: {adb_path}[/dim]")
+        console.print(f"[dim]DEBUG: shutil.which {L['doctor_found_adb'].format(adb_path)}[/dim]")
         return adb_path
     else:
-        console.print("[dim]DEBUG: shutil.which 未找到 adb[/dim]")
+        console.print(f"[dim]{L['doctor_debug_adb_not_found']}[/dim]")
 
     # 2. 从 ANDROID_HOME 推断
     android_home = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
@@ -224,7 +225,7 @@ def _find_adb() -> Optional[str]:
         if os.path.exists(candidate):
             return candidate
     else:
-        console.print("[dim]DEBUG: 未设置 ANDROID_HOME/ANDROID_SDK_ROOT[/dim]")
+        console.print(f"[dim]{L['doctor_debug_no_android_home']}[/dim]")
 
     # 3. 常见 Android SDK 安装路径
     common_paths = [
@@ -236,28 +237,28 @@ def _find_adb() -> Optional[str]:
 
     for path in common_paths:
         exists = os.path.exists(path)
-        console.print(f"[dim]DEBUG: 常见路径 {path} 存在={exists}[/dim]")
+        console.print(f"[dim]{L['doctor_debug_common_path'].format(path, exists)}[/dim]")
         if exists:
             return path
 
     # 4. 从 PATH 查找（含降级：检测到 SDK 根目录自动尝试 platform-tools）
-    console.print(f"[dim]DEBUG: 开始遍历 PATH 查找 adb...[/dim]")
+    console.print(f"[dim]{L['doctor_debug_scan_path']}[/dim]")
     path_count = 0
     for path_dir in os.environ.get("PATH", "").split(os.pathsep):
         path_count += 1
         if path_count <= 10:  # 只打印前10个避免刷屏
-            console.print(f"[dim]DEBUG: PATH[{path_count}] = {path_dir}[/dim]")
+            console.print(f"[dim]{L['doctor_debug_path_item'].format(path_count, path_dir)}[/dim]")
         
         # 直接找 path_dir/adb.exe
         candidate = os.path.join(path_dir, "adb.exe")
         if os.path.exists(candidate):
-            console.print(f"[dim]DEBUG: 直接命中 {candidate}[/dim]")
+            console.print(f"[dim]{L['doctor_debug_direct_hit'].format(candidate)}[/dim]")
             return candidate
         
         # 降级：检测 path_dir 是否为 Android SDK 根目录
         platform_tools = os.path.join(path_dir, "platform-tools", "adb.exe")
         if os.path.exists(platform_tools):
-            console.print(f"[dim]DEBUG: platform-tools 降级命中 {platform_tools}[/dim]")
+            console.print(f"[dim]{L['doctor_debug_platform_tools_hit'].format(platform_tools)}[/dim]")
             return platform_tools
         
         # 进一步降级：目录名看起来像 SDK 根目录，尝试拼接 platform-tools
@@ -265,10 +266,10 @@ def _find_adb() -> Optional[str]:
         if any(keyword in dir_name for keyword in ("android", "sdk")):
             platform_tools = os.path.join(path_dir, "platform-tools", "adb.exe")
             if os.path.exists(platform_tools):
-                console.print(f"[dim]DEBUG: 目录名推断命中 {platform_tools}[/dim]")
+                console.print(f"[dim]{L['doctor_debug_dir_name_hit'].format(platform_tools)}[/dim]")
                 return platform_tools
 
-    console.print(f"[dim]DEBUG: 遍历完 {path_count} 个 PATH 目录，未找到 adb[/dim]")
+    console.print(f"[dim]{L['doctor_debug_path_done'].format(path_count)}[/dim]")
     return None
 
 
@@ -312,7 +313,7 @@ class DoctorCommand(BaseCommand):
         parser = ArgumentParser(prog=f"{self.name}", description=self.description, add_help=False)
         
         parser.add_argument("--deep-scan", action="store_true",
-                          help="深度扫描（需要管理员权限，读取系统环境变量 HKLM、扫描系统级工具）")
+                          help=L["doctor_arg_deep_scan"])
         
         self.add_common_args(parser)
         return parser
@@ -336,77 +337,81 @@ class DoctorCommand(BaseCommand):
                 return json.loads(result.stdout.strip())
             else:
                 if result.stderr:
-                    console.print(f"[red]深度扫描子进程错误: {result.stderr.strip()}[/red]")
+                    console.print(f"[red]{L['doctor_deep_scan_error'].format(result.stderr.strip())}[/red]")
                 return None
         except subprocess.TimeoutExpired:
-            console.print("[red]深度扫描超时[/red]")
+            console.print(f"[red]{L['doctor_deep_scan_timeout']}[/red]")
             return None
         except Exception as e:
-            console.print(f"[red]深度扫描启动失败: {e}[/red]")
+            console.print(f"[red]{L['doctor_deep_scan_fail'].format(e)}[/red]")
             return None
     
     def _display_deep_scan_results(self, results: dict) -> None:
         """显示深度扫描结果"""
         from rich.table import Table
         
-        console.print("\n[bold cyan]=== 深度扫描结果 (系统级) ===[/bold cyan]")
+        console.print(f"\n[bold cyan]{L['doctor_deep_results_title']}[/bold cyan]")
         
         # 系统 PATH
         if results.get("system_path"):
-            console.print(f"[dim]系统 PATH: {results['system_path'][:100]}...[/dim]" if len(results['system_path']) > 100 else f"[dim]系统 PATH: {results['system_path']}[/dim]")
+            path = results['system_path']
+            if len(path) > 100:
+                console.print(f"[dim]{L['doctor_system_path']}: {path[:100]}...[/dim]")
+            else:
+                console.print(f"[dim]{L['doctor_system_path']}: {path}[/dim]")
         
         # 系统工具
         if results.get("system_tools"):
-            table = Table(title="系统级工具", show_lines=True, box=BOX_ASCII)
-            table.add_column("工具", style="cyan")
-            table.add_column("状态", style="magenta")
-            table.add_column("版本", style="dim")
+            table = Table(title=L["doctor_system_tools_title"], show_lines=True, box=BOX_ASCII)
+            table.add_column(L["doctor_system_tools_cols"][0], style="cyan")
+            table.add_column(L["doctor_system_tools_cols"][1], style="magenta")
+            table.add_column(L["doctor_system_tools_cols"][2], style="dim")
             
             for name, info in results["system_tools"].items():
                 status = info.get("status", "unknown")
                 if status == "found":
-                    status_str = "[green][+] 已安装[/green]"
+                    status_str = f"[green]{L['doctor_system_tool_installed']}[/green]"
                     version = info.get("version", "未知")
                 elif status == "not_found":
-                    status_str = "[red][-] 未找到[/red]"
+                    status_str = f"[red]{L['doctor_system_tool_not_found']}[/red]"
                     version = ""
                 else:
-                    status_str = "[red][-] 错误[/red]"
+                    status_str = f"[red]{L['doctor_system_tool_error']}[/red]"
                     version = info.get("error", "未知错误")
                 table.add_row(name, status_str, version)
             console.print(table)
         
         # VS 安装
         if results.get("vs_installations"):
-            table = Table(title="Visual Studio 安装", show_lines=True, box=BOX_ASCII)
-            table.add_column("版本", style="cyan")
-            table.add_column("路径", style="dim")
-            table.add_column("产品", style="magenta")
+            table = Table(title=L["doctor_vs_installations_title"], show_lines=True, box=BOX_ASCII)
+            table.add_column(L["doctor_vs_cols"][0], style="cyan")
+            table.add_column(L["doctor_vs_cols"][1], style="dim")
+            table.add_column(L["doctor_vs_cols"][2], style="magenta")
             
             for vs in results["vs_installations"]:
-                version = vs.get("installationVersion", "未知")
-                path = vs.get("installationPath", "未知")
-                product = vs.get("productName", "未知")
+                version = vs.get("installationVersion", L["doctor_vs_cols"][0])
+                path = vs.get("installationPath", L["doctor_vs_cols"][1])
+                product = vs.get("productName", L["doctor_vs_cols"][2])
                 table.add_row(version, path, product)
             console.print(table)
         
         # 错误
         if results.get("errors"):
             for err in results["errors"]:
-                console.print(f"[red]错误: {err}[/red]")
+                console.print(f"[red]{L['doctor_errors_title']}: {err}[/red]")
 
     def execute(self, args) -> int:
         """执行环境体检命令"""
-        console.print(Panel("[bold]环境体检[/bold]", border_style="cyan"))
+        console.print(Panel(f"[bold]{L['doctor_panel_title']}[/bold]", border_style="cyan"))
         
         # 深度扫描：启动高权限子进程
         deep_scan_results = None
         if getattr(args, "deep_scan", False):
-            console.print("[yellow]启动深度扫描（需要管理员权限）...[/yellow]")
+            console.print(f"[yellow]{L['doctor_deep_scan_start']}[/yellow]")
             deep_scan_results = self._run_deep_scan()
             if deep_scan_results and deep_scan_results.get("errors"):
                 for err in deep_scan_results["errors"]:
-                    console.print(f"[red]深度扫描警告: {err}[/red]")
+                    console.print(f"[red]{L['doctor_deep_scan_error'].format(err)}[/red]")
         
         # 查找 flutter.bat 全路径，并构造包含 Flutter SDK bin 的环境变量
         flutter_path = _find_flutter()
@@ -429,13 +434,13 @@ class DoctorCommand(BaseCommand):
         
         # 调试：打印关键路径
         if flutter_path:
-            console.print(f"[dim]找到 flutter: {flutter_path}[/dim]")
+            console.print(f"[dim]{L['doctor_found_flutter'].format(flutter_path)}[/dim]")
         if msbuild_path:
-            console.print(f"[dim]找到 msbuild: {msbuild_path}[/dim]")
+            console.print(f"[dim]{L['doctor_found_msbuild'].format(msbuild_path)}[/dim]")
         if adb_path:
-            console.print(f"[dim]找到 adb: {adb_path}[/dim]")
+            console.print(f"[dim]{L['doctor_found_adb'].format(adb_path)}[/dim]")
         if ninja_path:
-            console.print(f"[dim]找到 ninja: {ninja_path}[/dim]")
+            console.print(f"[dim]{L['doctor_found_ninja'].format(ninja_path)}[/dim]")
 
         # 使用通用查找器定位 dart（where/which/shutil.which）
         dart_path = _find_tool_path("dart")
@@ -444,11 +449,11 @@ class DoctorCommand(BaseCommand):
             dart_candidate = os.path.join(os.path.dirname(flutter_path), "dart.bat" if sys.platform == "win32" else "dart")
             if os.path.exists(dart_candidate):
                 dart_path = dart_candidate
-                console.print(f"[dim]找到 dart (Flutter SDK): {dart_path}[/dim]")
+                console.print(f"[dim]{L['doctor_found_dart_flutter'].format(dart_path)}[/dim]")
         if dart_path:
-            console.print(f"[dim]找到 dart: {dart_path}[/dim]")
+            console.print(f"[dim]{L['doctor_found_dart'].format(dart_path)}[/dim]")
         else:
-            console.print("[yellow]未找到 dart，将尝试系统 PATH[/yellow]")
+            console.print(f"[yellow]{L['doctor_dart_not_found']}[/yellow]")
 
         # 合并深度扫描结果到检查项
         deep_tools = {}
@@ -468,25 +473,25 @@ class DoctorCommand(BaseCommand):
         # adb (platform-tools) 检查：明确标识为 adb 而非完整 Android SDK
         # adb 可独立安装 (sdkmanager "platform-tools")，不代表完整 Android SDK 已安装
         checks = [
-            ("Flutter SDK", flutter_path or "flutter", "--version", True, os.environ.copy()),
-            ("Dart SDK", dart_path or "dart", "--version", True, os.environ.copy()),
-            ("Git", "git", "--version", True, os.environ.copy()),
-            ("Pillow (图标生成)", "python", "-c \"import PIL\"", False, os.environ.copy()),
-            ("CMake", "cmake", "--version", True, os.environ.copy()),
-            ("Ninja", ninja_path or "ninja", "--version", not vs_installed, os.environ.copy()),  # VS 自带则可选
-            ("Visual Studio Build Tools", msbuild_path or "msbuild", "/version", True, os.environ.copy()),
-            ("adb (platform-tools)", adb_path or "adb", "--version", True, os.environ.copy()),
+            (L["doctor_tool_flutter"], flutter_path or "flutter", "--version", True, os.environ.copy()),
+            (L["doctor_tool_dart"], dart_path or "dart", "--version", True, os.environ.copy()),
+            (L["doctor_tool_git"], "git", "--version", True, os.environ.copy()),
+            (L["doctor_tool_pillow"], "python", "-c \"import PIL\"", False, os.environ.copy()),
+            (L["doctor_tool_cmake"], "cmake", "--version", True, os.environ.copy()),
+            (L["doctor_tool_ninja"], ninja_path or "ninja", "--version", not vs_installed, os.environ.copy()),  # VS 自带则可选
+            (L["doctor_tool_vs_build"], msbuild_path or "msbuild", "/version", True, os.environ.copy()),
+            (L["doctor_tool_adb"], adb_path or "adb", "--version", True, os.environ.copy()),
         ]
         
         # macOS 才检查 Xcode
         if sys.platform == "darwin":
-            checks.append(("Xcode Command Line Tools", "xcodebuild", "-version", True, os.environ.copy()))
+            checks.append((L["doctor_tool_xcode"], "xcodebuild", "-version", True, os.environ.copy()))
         
-        table = Table(title="环境检查", show_lines=True, box=BOX_ASCII)
-        table.add_column("工具", style="cyan")
-        table.add_column("状态", style="magenta")
-        table.add_column("版本/路径", style="dim")
-        table.add_column("必需", style="yellow")
+        table = Table(title=L["doctor_checks_title"], show_lines=True, box=BOX_ASCII)
+        table.add_column(L["doctor_checks_cols"][0], style="cyan")
+        table.add_column(L["doctor_checks_cols"][1], style="magenta")
+        table.add_column(L["doctor_checks_cols"][2], style="dim")
+        table.add_column(L["doctor_checks_cols"][3], style="yellow")
         
         all_ok = True
         for name, cmd, args, required, env in checks:
@@ -496,16 +501,16 @@ class DoctorCommand(BaseCommand):
                 output = (result.stdout or result.stderr or "").strip()
                 if output:
                     version = output.split('\n')[0]
-                    status = "[green][+] 已安装[/green]"
+                    status = f"[green]{L['doctor_status_installed']}[/green]"
                 else:
                     raise FileNotFoundError
             except Exception:
-                status = "[red][-] 缺失[/red]" if required else "[yellow][!] 可选[/yellow]"
+                status = f"[red]{L['doctor_status_missing']}[/red]" if required else f"[yellow]{L['doctor_status_optional']}[/yellow]"
                 version = ""
                 if required:
                     all_ok = False
             
-            req_str = "是" if required else "否"
+            req_str = L["doctor_req_yes"] if required else L["doctor_req_no"]
             table.add_row(name, status, version, req_str)
         
         console.print(table)
@@ -515,8 +520,8 @@ class DoctorCommand(BaseCommand):
             self._display_deep_scan_results(deep_scan_results)
         
         if all_ok:
-            print_success("所有必需工具已就绪")
+            print_success(L["doctor_all_ok"])
         else:
-            print_error("缺少必需工具，请安装后重试")
+            print_error(L["doctor_missing_tools"])
         
         return 0 if all_ok else 1
