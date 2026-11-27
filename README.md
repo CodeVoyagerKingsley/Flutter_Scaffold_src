@@ -239,6 +239,20 @@ Spec/
 - 了解设计决策 → [`Spec/02-DECISIONS.md`](Spec/02-DECISIONS.md)
 - 了解禁忌 → [`Spec/03-NEVER-RETRY.md`](Spec/03-NEVER-RETRY.md)
 
+## 🙏 致谢
+
+本项目站在巨人的肩膀上。特别感谢以下开源项目：
+
+- **[Rich](https://github.com/Textualize/rich)** (MIT) — 优雅的终端渲染、表格、进度条
+- **[InquirerPy](https://github.com/kazhala/InquirerPy)** (MIT) — 交互式 CLI 提示
+- **[Pillow](https://python-pillow.org/)** (MIT-CMU) — 图标生成图像处理
+- **[cfonts](https://github.com/frostming/python-cfonts)** (MIT) — 炫酷控制台字体
+- **[Pygments](https://pygments.org/)** (BSD-2-Clause) — 语法高亮
+- **[PyYAML](https://pyyaml.org/)** (MIT) — 配置文件解析
+- 所有传递依赖 — 本项目的基石
+
+所有依赖均采用宽松协议，与 MIT 协议完全兼容。
+
 ## 🤝 贡献指南
 
 1. Fork 本仓库

@@ -239,6 +239,20 @@ Quick links:
 - Design decisions → [`Spec/02-DECISIONS.md`](Spec/02-DECISIONS.md)
 - Prohibitions → [`Spec/03-NEVER-RETRY.md`](Spec/03-NEVER-RETRY.md)
 
+## 🙏 Acknowledgments
+
+This project stands on the shoulders of giants. Special thanks to:
+
+- **[Rich](https://github.com/Textualize/rich)** (MIT) — Beautiful terminal rendering, tables, progress bars
+- **[InquirerPy](https://github.com/kazhala/InquirerPy)** (MIT) — Interactive CLI prompts
+- **[Pillow](https://python-pillow.org/)** (MIT-CMU) — Image processing for icon generation
+- **[cfonts](https://github.com/frostming/python-cfonts)** (MIT) — Sexy console fonts
+- **[Pygments](https://pygments.org/)** (BSD-2-Clause) — Syntax highlighting
+- **[PyYAML](https://pyyaml.org/)** (MIT) — Configuration parsing
+- All transitive dependencies — Building blocks of this project
+
+All dependencies are under permissive licenses compatible with MIT.
+
 ## 🤝 Contributing Guide
 
 1. Fork this repository
