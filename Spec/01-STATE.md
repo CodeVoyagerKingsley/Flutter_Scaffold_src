@@ -84,12 +84,23 @@
 40. **`print_success/error/warning/info` 前缀本地化**：使用语言系统前缀键
 41. **修复 `UnboundLocalError: console`**：删除 `main.py` 中多余导入
 42. **Doctor 扫描模式 KeyboardInterrupt 处理**：所有 inquirer/Prompt 调用添加 try/except
+43. **计划文档门禁零报错**：plan_lint_v2.py 全套 4 份 plan 文档 0 FAIL（C1-C9 全通过）
+44. **双 CI 配置**：`.github/workflows/ci.yml` (GitHub Actions) 与 `.workflow/ci.yml` (Gitee Go) 双 CI 并存，各管各平台
+45. **测试体系落地**：`pytest` + `test_plan_lint.py` (17 tests) + `test_local_ci.py` (3 tests)，marker 过滤正确
+46. **本地 CI 硬化**：`argv` 列表、`sys.executable`、空集合保护、stage_smoke 内置 MVVM 结构校验
+47. **MVVM 结构校验**：`assert_mvvm_structure()` 内置检查 lib/views/viewmodels/models、main.dart、provider/riverpod
+47. **Gitee Go CI 配置**：`.workflow/ci.yml` (Gitee Go 语法) 与 `.github/workflows/ci.yml` (GitHub Actions) 双 CI 并存，各管各平台
+48. **双 README 新增「运行测试」小节**：`py -m pytest tests/ -m "not slow" -v`
+48. **Spec/AI_SESSION_BOOTSTRAP.md §3.5 新增执行约束（硬性规则 5 条）**
+49. **临时文件清理**：清理 Spec/plans/checkfiles/ 16 个临时脚本/产物、清空空目录
 
 ## 下一步计划
 
-- 补充 `tests/` 目录与单元测试
-- 完善 `patch` 命令的交互向导
-- 增加更多内置模板（clean_architecture, minimal_counter）
+- 补充 `tests/` 目录与单元测试（P0：`test_never_001~004.py`）
+- 同步更新 `Spec/02-DECISIONS.md`（新增 ADR-017~020，待确认后并入）
+- 同步更新 `Spec/03-NEVER-RETRY.md`（如有新增禁忌）
+- 运行 `python scripts/gen_api_docs.py` 同步 API 索引
+- 用户手动 `git add/commit/push` 归档提交
 
 ---
 

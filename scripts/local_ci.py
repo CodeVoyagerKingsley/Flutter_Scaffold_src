@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
 PLANS = ROOT / "Spec" / "plans"
-CHECK = ROOT / "Spec" / "plans" / "checkfiles" / "plan_lint_v2.py"
+CHECK = ROOT / "scripts" / "plan_lint_v2.py"
 TESTS = ROOT / "tests"
 PY = sys.executable  # 当前解释器，跨平台安全
 
@@ -46,6 +46,35 @@ def stage_test():
     run([PY, "-m", "pytest", "tests/", "-q", "--tb=short"])
 
 
+# MVVM 模板的标准结构（可配置，默认 base_mvvm）
+MVVM_REQUIRED_DIRS = ["lib/views", "lib/viewmodels", "lib/models"]
+MVVM_REQUIRED_FILES = ["lib/main.dart"]
+MVVM_REQUIRED_DEPS = ["provider"]  # 或 riverpod
+
+def assert_mvvm_structure(app_dir: Path, template: str = "base_mvvm") -> list[str]:
+    """验证生成的 Flutter 项目符合 MVVM 结构。
+    返回失败原因列表，空列表表示通过。"""
+    fails = []
+    # 1. 必需目录
+    for d in MVVM_REQUIRED_DIRS:
+        if not (app_dir / d).is_dir():
+            fails.append(f"缺少 MVVM 目录: {d}")
+    # 2. 必需文件
+    for f in MVVM_REQUIRED_FILES:
+        if not (app_dir / f).is_file():
+            fails.append(f"缺少 MVVM 文件: {f}")
+    # 3. pubspec.yaml 依赖检查
+    pubspec = app_dir / "pubspec.yaml"
+    if pubspec.is_file():
+        content = pubspec.read_text(encoding="utf-8")
+        has_dep = any(dep in content for dep in MVVM_REQUIRED_DEPS)
+        if not has_dep:
+            fails.append(f"pubspec.yaml 缺少 MVVM 依赖 (需 provider 或 riverpod)")
+    else:
+        fails.append("缺少 pubspec.yaml")
+    return fails
+
+
 def stage_smoke():
     import tempfile
     with tempfile.TemporaryDirectory(prefix="fs_smoke_") as tmp:
@@ -62,6 +91,12 @@ def stage_smoke():
         pubspec = out / "pubspec.yaml"
         if not pubspec.exists():
             sys.exit(f"[FAIL] smoke failed: {pubspec} not created")
+        # 验证 MVVM 结构
+        fails = assert_mvvm_structure(out)
+        if fails:
+            for f in fails:
+                print(f"[FAIL] {f}", file=sys.stderr)
+            sys.exit(1)
         print(f"[OK] smoke passed: {out}")
 
 

@@ -1,0 +1,18 @@
+version: '1.0'
+name: ci
+displayName: CI Pipeline
+triggers:
+  push:
+    branches:
+      include:
+        - master
+stages:
+  - stage: test
+    displayName: 运行测试
+    steps:
+      - step: build@python
+        name: pytest
+        pythonVersion: '3.13'
+        commands:
+          - pip install -e ".[dev]"
+          - python -m pytest tests/ -m "not slow" -v

@@ -196,7 +196,7 @@ my_template/
 - Python 3.8+
 - Flutter SDK 3.50+
 - Dart 3.14+
-- Windows 10/11 (开发) / Linux / macOS / Web (目标平台)
+- Windows 10/11 (开发) / Linux / macOS (待真机测试)
 
 ### 依赖安装
 ```bash
@@ -260,6 +260,19 @@ Spec/
 3. 提交更改 (`git commit -m 'Add amazing feature'`)
 4. 推送分支 (`git push origin feature/amazing-feature`)
 3. 开启 Pull Request
+
+---
+
+## 🧪 运行测试
+
+```bash
+# 运行快速测试（排除慢速测试）
+py -m pytest tests/ -m "not slow" -v
+```
+
+> 慢速测试（如 Flutter create 冒烟测试）标记为 `@pytest.mark.slow`，需单独运行：`pytest -m slow -v`。
+
+---
 
 ## 📄 许可证
 

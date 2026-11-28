@@ -63,6 +63,25 @@ src/flutter_scaffold/
 6. **模板路径**：模板位于项目根 `templates/`，不是 `src/templates`。代码中应向上四级定位项目根：`Path(__file__).parent.parent.parent.parent / "templates"`。
 7. **Spec 文档体系**：本工具自身也遵循它生成项目的 Spec 规范，位于 `Spec/` 目录（00-INDEX, 01-STATE, 02-DECISIONS, 03-NEVER-RETRY, AI_SESSION_BOOTSTRAP, plans/, log/）。
 
+---
+
+## 3.5 执行约束（硬性规则）
+
+> 以下规则对所有 AI 会话强制生效，违反即视为会话失效。
+
+1. **同一命令连续失败 2 次，必须停止并报告**，不得继续尝试第 3 次。  
+   报告内容：命令、失败原因、你推测的原因、建议的下一步。
+
+2. **单次任务最多执行 20 条 shell 命令**。超过 20 条说明你在瞎试，必须停下来重新规划。
+
+3. **禁止跑超过 60 秒的命令**，除非该测试明确标注 `@pytest.mark.slow` 且你已用 `pytest -m slow` 单独跑。
+
+4. **禁止用字符串替换修改源码来让测试通过**。如果测试需要改源码行为，应该改源码本身（加参数、加环境变量），不是在测试里 hack。
+
+5. **交付物清单必须与 `git status` + `git diff` 一致**。列文件前先跑 `git status --short`，以实际输出为准，不得凭记忆列。
+
+---
+
 ## 三、常见修改场景
 
 ### 场景 A：添加新的 CLI 子命令

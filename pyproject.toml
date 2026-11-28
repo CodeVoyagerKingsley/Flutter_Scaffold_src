@@ -97,6 +97,9 @@ python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
 addopts = "-v --strict-markers --strict-config"
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+]
 
 # 自动生成 API 索引（pre-commit / CI 触发）
 [tool.pre-commit-hooks.gen-api-docs]

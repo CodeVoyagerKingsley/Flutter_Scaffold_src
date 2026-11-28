@@ -1,7 +1,0 @@
-Number of blocks: 9
-Block 0: ADR-017, has 重新评估条件: False
-  First 200 chars: '# ADR 草稿：Python 生态选型（待确认后并入 02-DECISIONS.md）\n\n> 状态：**草稿** —— 待确认后并入 `Spec/02-DECISIONS.md`，不可直接修改权威源  \n> 来源：评审报告 §8.1、§8.4、§8.2、§8.3  \n> 确认后：删除此文件，将 ADR-017 到 ADR-020 追加至 `Spec/02-DECISIONS.md`\n\n---\n'
-Block 2: ADR-017, has 重新评估条件: True
-Block 4: ADR-018, has 重新评估条件: True
-Block 6: ADR-019, has 重新评估条件: True
-Block 8: ADR-020, has 重新评估条件: True

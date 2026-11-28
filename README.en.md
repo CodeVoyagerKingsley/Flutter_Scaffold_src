@@ -196,7 +196,7 @@ my_template/
 - Python 3.8+
 - Flutter SDK 3.50+
 - Dart 3.14+
-- Windows 10/11 (development) / Linux / macOS / Web (target platforms)
+- Windows 10/11 (development) / Linux / macOS (awaiting real device testing)
 
 ### Dependency Installation
 ```bash
@@ -260,6 +260,19 @@ All dependencies are under permissive licenses compatible with MIT.
 3. Commit your changes (`git commit -m 'Add amazing feature'`)
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
+
+---
+
+## 🧪 Running Tests
+
+```bash
+# Run fast tests (exclude slow tests)
+py -m pytest tests/ -m "not slow" -v
+```
+
+> Slow tests (e.g., Flutter create smoke test) are marked with `@pytest.mark.slow`; run separately with `pytest -m slow -v`.
+
+---
 
 ## 📄 License
 
