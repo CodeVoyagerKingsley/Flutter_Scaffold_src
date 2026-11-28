@@ -1,0 +1,22 @@
+# .pre-commit-config.yaml
+# 用法：pre-commit install && pre-commit run --all-files
+# 本地钩子：仅在修改 Spec/plans/*.md 时跑 lint；全量跑手动执行
+repos:
+  - repo: local
+    hooks:
+      - id: local-ci-lint
+        name: "Local CI (lint plans)"
+        entry: python scripts/local_ci.py --stage lint
+        language: system
+        files: '^(Spec/plans/.*\.md|Spec/plans/checkfiles/plan_lint_v2\.py)$'
+        pass_filenames: false
+        verbose: true
+
+      - id: local-ci-full
+        name: "Local CI (full: lint+test+smoke)"
+        entry: python scripts/local_ci.py --stage all
+        language: system
+        types: [python]
+        files: '^(src/|scripts/|pyproject\.toml$)'
+        pass_filenames: false
+        verbose: true
