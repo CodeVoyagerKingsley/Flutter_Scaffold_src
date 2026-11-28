@@ -1,0 +1,51 @@
+# 改造清单（活文档，仅追加）
+
+> 来源：评审报告 §9.4、§10.3、§11.1、§11.4  
+> 状态：**进行中** —— 随改造进度更新，仅追加不回改  
+> 格式：`- [ ] P<优先级> | <任务描述> | 报告§<章节> | <工时估算>`
+
+---
+
+## P0 —— 必须在 v1.0.1 前完成
+
+- [ ] P0 | 建最简 GitHub Actions 跑 pytest | 报告§11.4 | 0.5d
+- [ ] P0 | NEVER-RETRY P0 条目转 pytest 骨架（test_never_001/002/003/004） | 报告§8.2 | 0.5d
+- [ ] P0 | 修复 `run_verify` 缺失导致 patch 后 verify 失败 | 报告§11.4 | 0.5h
+- [ ] P0 | 修复 `_render_templates` editable install 路径失效 | 报告§5.1 | 0.5d
+- [ ] P0 | 修复 `UnboundLocalError: console` (main.py 多余导入) | 报告§5.1 | 0.25h
+
+## P1 —— v1.1.0 前完成
+
+- [ ] P1 | CLI 框架换 Typer + CliRunner（替代 argparse） | 报告§9.1 | 1d
+- [ ] P1 | 补 ADR-017：Python CLI 选型理由、CLI 框架选型、语言系统设计 | 报告§9.4 | 0.5h
+- [ ] P1 | NEVER-RETRY P1 条目转 pytest 骨架 | 报告§8.2 | 1d
+- [ ] P1 | 补 GitHub Actions CI：pytest + flutter analyze + 版本检查 | 报告§11.4 | 1d
+- [ ] P1 | 语言系统：argparse --help 静态文本限制文档化 | 报告§9.4 | 0.25h
+
+## P2 —— v1.2.0 前完成
+
+- [ ] P2 | 变异检查：逐条改实现验证测试变红 | 报告§8.2 | 2h
+- [ ] P2 | 补 CONTRIBUTING.md、CHANGELOG.md | 报告§2.2 | 0.5d
+- [ ] P2 | NEVER-RETRY P2 条目转 pytest 骨架 | 报告§8.2 | 1h
+- [ ] P2 | 补 CHANGELOG 自动生成（commit message 规范） | 报告§2.2 | 0.5d
+- [ ] P2 | 模板扩展：clean_architecture、minimal_counter 骨架 | 报告§11.3 | 2d
+
+## P3 —— 长期优化
+
+- [ ] P3 | 语言包拆分为独立 YAML（locales/zh.yaml / locales/en.yaml） | 报告§9.4 | 1d
+- [ ] P3 | argparse 动态帮助文本（自定义 HelpFormatter） | 报告§9.4 | 1d
+- [ ] P3 | 生成的 Flutter 项目模板同步多语言配置 | 报告§11.3 | 1d
+- [ ] P3 | 变异测试集成 CI（mutmut） | 报告§8.2 | 2h
+- [ ] P3 | 补单元测试覆盖率 ≥ 80% | 报告§11.1 | 3d
+
+---
+
+## 完成记录（需附 commit hash + 对应测试，无佐证不入表）
+
+> 格式：`- [x] P<优先级> | <任务描述> | commit <hash> | 测试 <test_name> | 完成时间`
+
+> 目前无已验证完成项，待补齐佐证后追加。
+
+---
+
+> **更新规则**：完成任务后在"完成记录"表中追加行，勾选 `- [x]`，附 commit hash + 对应测试，保持文件仅追加不回改。
