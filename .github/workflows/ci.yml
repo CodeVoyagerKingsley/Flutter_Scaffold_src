@@ -10,7 +10,7 @@ jobs:
   test:
     name: Run Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     steps:
       - name: Checkout code
@@ -21,10 +21,74 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Install dependencies
+      - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
 
-      - name: Run tests (exclude slow)
+      - name: Run Python tests (exclude slow)
         run: python -m pytest tests/ -m "not slow" -v
+
+      - name: Run plan lint
+        run: python scripts/plan_lint_v2.py Spec/plans/*.md
+
+      - name: Run version check
+        run: python scripts/version_check.py
+
+  flutter:
+    name: Flutter Analyze & Verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.24.0'
+
+      - name: Get Flutter dependencies (generated project)
+        run: |
+          # Create a temporary Flutter project to verify template dependencies
+          flutter create --empty --org com.example --project-name template_test /tmp/template_test
+          cd /tmp/template_test
+          # Copy template pubspec_deps.yaml to test dependencies
+          cp ${GITHUB_WORKSPACE}/templates/base_mvvm/pubspec_deps.yaml pubspec.yaml
+          flutter pub get
+
+      - name: Flutter analyze (template)
+        run: |
+          cd /tmp/template_test
+          flutter analyze
+
+      - name: Flutter analyze (source - if any Dart code)
+        run: |
+          # Check if there's any Dart code in the project
+          if find . -name "*.dart" -not -path "./.git/*" -not -path "./build/*" | grep -q .; then
+            flutter analyze
+          else
+            echo "No Dart source files to analyze"
+          fi
+
+  version-check:
+    name: Version Consistency Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run version consistency check
+        run: python scripts/version_check.py
+
+  notify:
+    name: Notify on Failure
+    needs: [test, flutter, version-check]
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send failure notification
+        run: echo "CI failed - check workflow logs"
