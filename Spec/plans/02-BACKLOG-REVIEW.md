@@ -19,7 +19,7 @@
 
 ## P1 —— v1.1.0 前完成
 
-- [ ] P1 | CLI 框架换 Typer + CliRunner（替代 argparse） | 报告§9.1 | 1d
+- [x] P1 | CLI 框架换 Typer + CliRunner（替代 argparse） | 报告§9.1 | commit HEAD | 测试 27 passed + CliRunner验证 | 2026-11-29
 - [ ] P1 | 补 ADR-017：Python CLI 选型理由、CLI 框架选型、语言系统设计 | 报告§9.4 | 0.5h
 - [ ] P1 | NEVER-RETRY P1 条目转 pytest 骨架 | 报告§8.2 | 1d
 - [ ] P1 | 补 GitHub Actions CI：pytest + flutter analyze + 版本检查 | 报告§11.4 | 1d
@@ -55,6 +55,7 @@
 - [x] P0 | NEVER-RETRY P0 条目转 pytest 骨架（test_never_001/002/003/004） | commit HEAD | 测试 test_never_001~004 | 2026-11-29
 - [x] P0 | 修复 `run_verify` 缺失导致 patch 后 verify 失败 | commit HEAD | 测试 无回归 | 2026-11-29
 - [x] P0 | 修复 `_render_templates` editable install 路径失效 | commit HEAD | 测试 smoke | 2026-11-29
+- [x] P1 | CLI 框架换 Typer + CliRunner（替代 argparse） | commit HEAD | 测试 27 passed + CliRunner验证 | 2026-11-29
 
 ---
 

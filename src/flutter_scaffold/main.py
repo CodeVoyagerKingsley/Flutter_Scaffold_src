@@ -9,11 +9,9 @@ Flutter_Scaffold - Flutter 专用脚手架生成器
 """
 
 import sys
-from pathlib import Path
 
 from flutter_scaffold.utils.console import console
-from flutter_scaffold.cli.parser import build_parser
-from flutter_scaffold.cli.dispatcher import dispatch, run_interactive_mode
+from flutter_scaffold.cli.typer_cli import app
 from flutter_scaffold.core.exceptions import UserCancelledError, ScaffoldError
 
 
@@ -44,22 +42,11 @@ def _enable_windows_vt_processing():
 
 
 def main():
-    """主入口"""
+    """主入口 (Typer 版本)"""
     _enable_windows_vt_processing()
-
-    parser = build_parser()
-    
-    # 无参数 -> 交互模式
-    if len(sys.argv) == 1:
-        try:
-            run_interactive_mode()
-        except KeyboardInterrupt:
-            console.print("\n[yellow]已取消[/yellow]")
-        return
     
     try:
-        args = parser.parse_args()
-        sys.exit(dispatch(args))
+        app()
     except KeyboardInterrupt:
         console.print("\n[yellow]已取消[/yellow]")
         sys.exit(0)
