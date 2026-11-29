@@ -9,6 +9,35 @@ from pathlib import Path
 from .console import console, print_error
 
 
+def _find_flutter() -> Optional[str]:
+    """查找 flutter 命令的完整路径（flutter.bat 全路径）"""
+    flutter_path = shutil.which("flutter")
+    if flutter_path:
+        return flutter_path
+
+    common_paths = [
+        r"I:\FlutterProjects\flutter\bin\flutter.bat",
+        r"C:\flutter\bin\flutter.bat",
+        r"C:\flutter\bin\flutter",
+        os.path.expanduser(r"~\flutter\bin\flutter.bat"),
+        os.path.expanduser(r"~\flutter\bin\flutter"),
+        os.path.join(os.environ.get("LOCALAPPDATA", ""), r"Flutter\bin\flutter.bat"),
+        os.path.join(os.environ.get("USERPROFILE", ""), r"flutter\bin\flutter.bat"),
+    ]
+
+    for path in common_paths:
+        if os.path.exists(path):
+            return path
+
+    for path_dir in os.environ.get("PATH", "").split(os.pathsep):
+        for name in ("flutter.bat", "flutter"):
+            flutter_path = os.path.join(path_dir, name)
+            if os.path.exists(flutter_path):
+                return flutter_path
+
+    return None
+
+
 def run_cmd(cmd: List[str], cwd: Optional[str] = None, capture: bool = True, 
             check: bool = False, env: dict = None) -> subprocess.CompletedProcess:
     """运行命令，返回 CompletedProcess"""
@@ -65,9 +94,13 @@ def check_tool_installed(tool: str) -> bool:
 
 
 def check_flutter_version(min_version: str = "3.50.0") -> bool:
-    """检查 Flutter 版本"""
+    """检查 Flutter 版本（使用 _find_flutter 定位全路径）"""
+    flutter_path = _find_flutter()
+    if not flutter_path:
+        return False
+    
     try:
-        result = subprocess.run(["flutter", "--version"], capture_output=True, text=True, check=True,
+        result = subprocess.run([flutter_path, "--version"], capture_output=True, text=True, check=True,
                                 encoding='utf-8', errors='ignore')
         # 解析版本号
         import re

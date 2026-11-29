@@ -13,9 +13,9 @@
 - [x] P0 | 本地 CI 硬化：argv 列表、sys.executable、空集合保护、MVVM 结构校验 | 报告§11.4 | commit 43c5be7 | 测试 local_ci_smoke | 2026-11-29
 - [x] P0 | 计划文档门禁零报错：plan_lint_v2.py 4 份文档 0 FAIL | 报告§10.1 | commit 43c5be7 | 测试 plan_lint 全通过 | 2026-11-29
 - [x] P0 | 修复 `UnboundLocalError: console` (main.py 多余导入) | 报告§5.1 | commit 43c5be7 | 测试 无回归 | 2026-11-29
-- [ ] P0 | NEVER-RETRY P0 条目转 pytest 骨架（test_never_001/002/003/004） | 报告§8.2 | 0.5d
-- [ ] P0 | 修复 `run_verify` 缺失导致 patch 后 verify 失败 | 报告§11.4 | 0.5h
-- [ ] P0 | 修复 `_render_templates` editable install 路径失效 | 报告§5.1 | 0.5d
+- [x] P0 | NEVER-RETRY P0 条目转 pytest 骨架（test_never_001/002/003/004） | 报告§8.2 | commit HEAD | 测试 8 passed | 2026-11-29
+- [x] P0 | 修复 `run_verify` 缺失导致 patch 后 verify 失败 | 报告§11.4 | commit HEAD | 测试 无回归 | 2026-11-29
+- [x] P0 | 修复 `_render_templates` editable install 路径失效 | 报告§5.1 | commit HEAD | 测试 smoke | 2026-11-29
 
 ## P1 —— v1.1.0 前完成
 
@@ -52,6 +52,9 @@
 - [x] P0 | 本地 CI 硬化：argv 列表、sys.executable、空集合保护、MVVM 结构校验 | commit 43c5be7 | 测试 local_ci_smoke | 2026-11-29
 - [x] P0 | 计划文档门禁零报错：plan_lint_v2.py 4 份文档 0 FAIL | commit 43c5be7 | 测试 plan_lint 全通过 | 2026-11-29
 - [x] P0 | 修复 `UnboundLocalError: console` (main.py 多余导入) | commit 43c5be7 | 测试 无回归 | 2026-11-29
+- [x] P0 | NEVER-RETRY P0 条目转 pytest 骨架（test_never_001/002/003/004） | commit HEAD | 测试 test_never_001~004 | 2026-11-29
+- [x] P0 | 修复 `run_verify` 缺失导致 patch 后 verify 失败 | commit HEAD | 测试 无回归 | 2026-11-29
+- [x] P0 | 修复 `_render_templates` editable install 路径失效 | commit HEAD | 测试 smoke | 2026-11-29
 
 ---
 

@@ -204,26 +204,26 @@ class ProjectCreator:
         # 获取模板路径 - 优先使用 TemplateManager，回退到动态查找
         template_name = self.config.template
         
+        # 计算模板根目录：项目根目录的 templates/（兼容 editable install）
+        # 源码位置：src/flutter_scaffold/creators/project.py
+        # 项目根目录：../../../ (向上4级)
+        # 模板目录：../../../templates/
+        import flutter_scaffold.creators.project as pc_module
+        import inspect
+        src_file = Path(inspect.getfile(pc_module.ProjectCreator))
+        project_root_templates = src_file.parent.parent.parent.parent / "templates"
+        
         # 尝试使用 TemplateManager 获取模板路径
         try:
-            template_manager = TemplateManager()
+            template_manager = TemplateManager(project_root_templates)
             template = template_manager.get_template(template_name)
             if template:
                 template_dir = Path(template["skel"]).parent
             else:
                 raise ValueError(f"TemplateManager 未找到模板: {template_name}")
         except Exception:
-            # 回退：动态查找模板目录
-            # 尝试从包资源查找
-            import flutter_scaffold
-            package_root = Path(flutter_scaffold.__file__).parent
-            template_dir = package_root / "templates" / self.config.template
-            if not template_dir.exists():
-                # 回退：从源码目录查找（开发模式）
-                import flutter_scaffold.creators.project as pc_module
-                import inspect
-                src_file = inspect.getfile(pc_module.ProjectCreator)
-                template_dir = Path(src_file).parent.parent.parent.parent / "templates" / self.config.template
+            # 回退：直接使用计算出的项目根模板目录
+            template_dir = project_root_templates / template_name
         
         if not template_dir.exists():
             print_error(f"模板不存在: {self.config.template}")

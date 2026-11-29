@@ -104,6 +104,7 @@ class PatchCommand(BaseCommand):
 
         if success and args.verify_analyze:
             from ..commands.verify import run_verify
-            run_verify(str(project_path), strict=True)
+            verify_result = run_verify(str(project_path), strict=True)
+            success = success and (verify_result == 0)
 
         return 0 if success else 1

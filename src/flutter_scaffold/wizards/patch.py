@@ -153,7 +153,8 @@ class PatchWizard:
         
         if success and Confirm.ask("完成后跑 flutter analyze 验收？", default=True):
             from ..commands.verify import run_verify
-            run_verify(project_path, strict=True)
+            verify_result = run_verify(project_path, strict=True)
+            success = success and (verify_result == 0)
         
         return success
 
