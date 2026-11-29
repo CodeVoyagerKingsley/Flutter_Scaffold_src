@@ -54,7 +54,7 @@ def dispatch(args) -> int:
     elif args.command == "patch":
         from ..commands.patch import PatchCommand
         cmd_class = PatchCommand
-    elif args.command == "":
+    elif args.command == "verify":
         from ..commands.verify import VerifyCommand
         cmd_class = VerifyCommand
     elif args.command == "doctor":
