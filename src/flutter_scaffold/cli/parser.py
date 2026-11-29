@@ -6,13 +6,17 @@ from typing import List
 from ..utils.console import console
 from ..core.constants import __tool_name__, __version__, __author__
 
+# 注意：argparse 在模块导入时静态生成帮助文本，无法随运行时语言动态切换。
+# 当前方案：接受此限制，仅交互菜单支持语言切换；CLI --help 固定为构建时语言。
+# 进阶方案（未实施）：延迟构建解析器（build_parser 接受 lang 参数）。
+# 相关：NEVER-015, NEVER-020
+
 
 def build_parser() -> argparse.ArgumentParser:
     """构建主参数解析器 (v2 - 手动构建子命令)"""
     parser = argparse.ArgumentParser(
         prog="flutter_scaffold",
         description="Flutter 专用脚手架生成器 - 从零到可跑的 MVVM 项目一条龙",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
         add_help=False,
     )
     
@@ -86,7 +90,6 @@ def build_parser_v2() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="flutter_scaffold",
         description="Flutter 专用脚手架生成器 - 从零到可跑的 MVVM 项目一条龙",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
         add_help=False,
     )
     

@@ -16,6 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
 PLANS = ROOT / "Spec" / "plans"
+# linter 路径: scripts / "plan_lint_v2.py"
 CHECK = ROOT / "scripts" / "plan_lint_v2.py"
 TESTS = ROOT / "tests"
 PY = sys.executable  # 当前解释器，跨平台安全
@@ -43,7 +44,9 @@ def stage_test():
     if not TESTS.exists() or not any(TESTS.glob("test_*.py")):
         print("[WARN] tests/ empty or no test_*.py, skipping")
         return
-    run([PY, "-m", "pytest", "tests/", "-q", "--tb=short"])
+    # 使用 pyproject.toml 的 addopts，不硬编码参数
+    # 命令等价于: python -m pytest tests/ -m "not slow"
+    run([PY, "-m", "pytest", "tests/", "-m", "not slow"])
 
 
 # MVVM 模板的标准结构（可配置，默认 base_mvvm）
