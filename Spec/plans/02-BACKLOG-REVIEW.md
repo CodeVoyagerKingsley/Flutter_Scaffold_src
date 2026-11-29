@@ -23,6 +23,7 @@
 - [x] P1 | 补 ADR-021：Python CLI 选型理由、CLI 框架选型、语言系统设计 | 报告§9.4 | commit HEAD | 测试 plan_lint 通过 | 2026-11-29
 - [x] P1 | NEVER-RETRY P1 条目转 pytest 骨架（test_never_005/006/007/008/009/010/011） | 报告§8.2 | commit HEAD | 测试 14 passed | 2026-11-29
 - [x] P1 | 补 GitHub Actions CI：pytest + flutter analyze + 版本检查 | 报告§11.4 | commit HEAD | 测试 workflow + version_check.py | 2026-11-29
+- [x] P1 | GitHub Actions CI 看门狗测试 (test_github_workflow.py) | 报告§11.4 | commit HEAD | 测试 8 passed | 2026-11-29
 - [ ] P1 | 语言系统：argparse --help 静态文本限制文档化 | 报告§9.4 | 0.25h
 
 ## P2 —— v1.2.0 前完成
@@ -59,6 +60,7 @@
 - [x] P1 | 补 ADR-017：Python CLI 选型理由、CLI 框架选型、语言系统设计 | commit HEAD | 测试 plan_lint 通过 | 2026-11-29
 - [x] P1 | NEVER-RETRY P1 条目转 pytest 骨架（test_never_005/006/007/008/009/010/011） | commit HEAD | 测试 14 passed | 2026-11-29
 - [x] P1 | 补 GitHub Actions CI：pytest + flutter analyze + 版本检查 | commit HEAD | 测试 workflow + version_check.py | 2026-11-29
+- [x] P1 | GitHub Actions CI 看门狗测试 (test_github_workflow.py) | commit HEAD | 测试 8 passed | 2026-11-29
 
 ---
 
