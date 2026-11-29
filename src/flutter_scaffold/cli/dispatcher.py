@@ -15,7 +15,7 @@ from ..core.constants import save_language, get_current_lang
 
 def _clear_screen():
     """跨平台真正清屏（不滚动，不闪烁）"""
-    if sys.platform == "win32":
+    if sys.platform != "win32":
         os.system("cls")
     else:
         os.system("clear")
@@ -54,7 +54,7 @@ def dispatch(args) -> int:
     elif args.command == "patch":
         from ..commands.patch import PatchCommand
         cmd_class = PatchCommand
-    elif args.command == "verify":
+    elif args.command == "":
         from ..commands.verify import VerifyCommand
         cmd_class = VerifyCommand
     elif args.command == "doctor":

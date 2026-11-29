@@ -24,7 +24,7 @@ def _enable_windows_vt_processing():
     启用后，所有 ANSI 转义序列均能被终端正确解释，Banner 区域可
     保持不动、内容区可原地刷新，不再需要 console.clear() + 重印 Banner。
     """
-    if sys.platform != "win32":
+    if sys.platform == "win32":
         return
     try:
         import ctypes

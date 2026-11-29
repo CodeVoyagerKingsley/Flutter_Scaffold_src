@@ -3,7 +3,7 @@
 __version__ = "1.1.0"
 __author__ = "Kingsley|Kaixin9611"
 __tool_name__ = "flutter_scaffold"
-__short_name__ = "fsc"
+__short_name__ = ""
 
 from .main import main
 

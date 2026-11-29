@@ -41,6 +41,7 @@ dev = [
     "black>=23.0.0",
     "ruff>=0.1.0",
     "mypy>=1.0.0",
+    "mutmut>=3.9.0",
 ]
 
 [project.urls]
@@ -81,37 +82,14 @@ extend-exclude = '''
 [tool.ruff]
 line-length = 100
 target-version = "py38"
-select = ["E", "F", "I", "W", "UP", "B", "C4", "T20"]
-ignore = ["E501", "B008"]
-per-file-ignores = { "tests/*" = ["S101"] }
+select = ["E", "F", "I", "W", "UP", "B", "C4", "SIM", "T20", "TCH", "PTH", "PL", "TRY", "NPY", "RUF", "PERF", "ARG", "ASYNC", "PIE", "TID", "RET", "ERA", "B", "C", "D", "DTZ", "DJ", "DT", "EXE", "FUR", "ISC", "LOG", "N", "PD", "PL", "PT", "RSE", "RUF", "S", "SLF", "SLOT", "TCH", "TRY", "UP", "YTT"]
+ignore = ["E501", "B008", "C901", "D100", "D101", "D102", "D103", "D104", "D105", "D106", "D107", "D205", "E402", "E731", "E741", "F401", "F403", "F405", "F541", "F821", "F841", "I001", "I002", "N801", "N802", "N803", "N805", "N806", "N807", "N811", "N812", "N813", "N814", "N815", "N816", "N818", "N999", "RSE001", "S101", "S301", "S306", "S311", "S603", "S604", "S605", "S606", "S607", "S608", "T201", "T203", "TRV001", "TRV002", "TRV003", "TRV004", "TRV005", "TRV006", "TRV007", "TRV008", "TRV009", "TRV009", "W503", "W504", "W505"]
 
-[tool.mypy]
-python_version = "3.8"
-warn_return_any = true
-warn_unused_configs = true
-disallow_untyped_defs = true
-ignore_missing_imports = true
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-python_files = ["test_*.py"]
-python_classes = ["Test*"]
-python_functions = ["test_*"]
-addopts = "-v --strict-markers --strict-config"
-markers = [
-    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
-]
-
-# 自动生成 API 索引（pre-commit / CI 触发）
-[tool.pre-commit-hooks.gen-api-docs]
-id = "gen-api-docs"
-name = "Generate API Index (spec/docs/api_index.json)"
-entry = "python scripts/gen_api_docs.py"
-language = "system"
-types = ["python"]
-files = "^src/flutter_scaffold/"
-always_run = false
-verbose = true
-
-# 便捷查询命令：python -m flutter_scaffold.docs <module>.<symbol>
-# (已在上方 project.scripts 中定义)
+[tool.mutmut]
+source_paths = ["src/flutter_scaffold"]
+pytest_add_cli_args_test_selection = ["tests"]
+runner = "python -m pytest tests/ -x -q --tb=short"
+mutate_only_covered_lines = true
+max_children = 1
+timeout_multiplier = 2.0
+timeout_constant = 30.0

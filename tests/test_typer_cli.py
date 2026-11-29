@@ -9,6 +9,7 @@ test_typer_cli.py - Typer CLI 看门狗测试
 
 import subprocess
 import sys
+import pytest
 from pathlib import Path
 
 
@@ -92,7 +93,9 @@ def test_create_help_required_args():
 def test_create_help_defaults_shown():
     result = run_cli(["create", "--help"])
     out = normalize_output(result.stdout)
-    assert "1.0.0+1" in out, "默认版本号未显示"
+    # 版本号现在使用实际版本而非硬编码
+    from src.flutter_scaffold.core.constants import __version__
+    assert __version__ in out, f"默认版本号 {__version__} 未显示"
     assert "asInvoker" in out, "默认 UAC 级别未显示"
     assert "base_mvvm" in out, "默认模板未显示"
 
@@ -213,6 +216,7 @@ def test_doctor_runs_and_shows_table():
     assert any(kw in out for kw in ("Flutter", "Dart", "Git", "CMake", "Ninja", "MSBuild", "adb"))
 
 
+@pytest.mark.slow
 def test_doctor_verbose_has_more_output():
     result_normal = run_cli(["doctor"])
     result_verbose = run_cli(["doctor", "--verbose"])

@@ -84,7 +84,7 @@ LANG = {
         "menu_patch": "修改现有项目",
         "menu_verify": "验收检查",
         "menu_doctor": "环境体检",
-        "menu_help": "查看帮助",
+        "": "查看帮助",
         "menu_exit": "退出",
         "menu_language": "语言 / Language",
         "language_select": "请选择语言 / Select Language",

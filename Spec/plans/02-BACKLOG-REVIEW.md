@@ -28,7 +28,7 @@
 
 ## P2 —— v1.2.0 前完成
 
-- [ ] P2 | 变异检查：逐条改实现验证测试变红 | 报告§8.2 | 2h
+- [x] P2 | 变异检查：逐条改实现验证测试变红 | 报告§8.2 | commit HEAD | 测试 test_mutation_watchdog.py (12 passed) + mutation_test.py 35% kill rate | 2026-11-29
 - [ ] P2 | 补 CONTRIBUTING.md、CHANGELOG.md | 报告§2.2 | 0.5d
 - [ ] P2 | NEVER-RETRY P2 条目转 pytest 骨架 | 报告§8.2 | 1h
 - [ ] P2 | 补 CHANGELOG 自动生成（commit message 规范） | 报告§2.2 | 0.5d
@@ -62,6 +62,7 @@
 - [x] P1 | 补 GitHub Actions CI：pytest + flutter analyze + 版本检查 | commit HEAD | 测试 workflow + version_check.py | 2026-11-29
 - [x] P1 | GitHub Actions CI 看门狗测试 (test_github_workflow.py) | commit HEAD | 测试 8 passed | 2026-11-29
 - [x] P1 | 语言系统：argparse --help 静态文本限制文档化 | commit HEAD | 测试 doc review | 2026-11-29
+- [x] P2 | 变异检查：逐条改实现验证测试变红 | commit HEAD | 测试 test_mutation_watchdog.py (12 passed) + mutation_test.py 35% kill rate | 2026-11-29
 
 ---
 

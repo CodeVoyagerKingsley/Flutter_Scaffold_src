@@ -64,7 +64,7 @@ def create_cmd(
     path: Optional[str] = typer.Option(None, "-p", "--path", help="保存目录"),
     org: Optional[str] = typer.Option(None, "-o", "--org", help="组织标识符 (反向域名)"),
     display_name: Optional[str] = typer.Option(None, "--display-name", help="应用显示名"),
-    version: str = typer.Option("1.0.0+1", "--version", help="版本号"),
+    version: str = typer.Option(__version__, "--version", help="版本号"),
     platforms: Optional[str] = typer.Option(None, "--platforms", help="目标平台 (逗号分隔)"),
     uac_level: str = typer.Option("asInvoker", "--uac-level", help="Windows UAC 级别", 
                                     case_sensitive=False),
