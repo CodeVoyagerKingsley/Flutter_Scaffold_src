@@ -4,7 +4,7 @@
 Flutter_Scaffold - Flutter 专用脚手架生成器
 从零到可跑的 MVVM 项目一条龙
 
-版本: 1.0.0
+版本: 1.0.1
 作者: Kingsley|Kaixin9611
 """
 
@@ -18,7 +18,7 @@ with open("requirements.txt", "r", encoding="utf-8") as fh:
 
 setup(
     name="flutter_scaffold",
-    version="1.0.0",
+    version="1.0.1",
     author="Kingsley|Kaixin9611",
     author_email="1312144+KingsleyQi@user.noreply.gitee.com",
     description="Flutter 专用脚手架生成器 - 从零到可跑的 MVVM 项目一条龙",

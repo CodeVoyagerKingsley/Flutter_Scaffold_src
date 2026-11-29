@@ -1,6 +1,6 @@
 # flutter_scaffold package
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 __author__ = "Kingsley|Kaixin9611"
 __tool_name__ = "flutter_scaffold"
 __short_name__ = "fsc"
