@@ -620,7 +620,7 @@ Doctor 扫描模式选择、`inquirer.select()`、`Prompt.ask()` 缺少 `Keyboar
 
 ---
 
-## ADR-017: Python CLI 选型理由、CLI 框架迁移 Typer、语言系统设计
+## ADR-021: Python CLI 选型理由、CLI 框架迁移 Typer、语言系统设计
 
 **状态**：提议  
 **日期**：2026-11-29

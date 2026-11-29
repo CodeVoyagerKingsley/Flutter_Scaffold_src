@@ -20,7 +20,7 @@
 ## P1 —— v1.1.0 前完成
 
 - [x] P1 | CLI 框架换 Typer + CliRunner（替代 argparse） | 报告§9.1 | commit HEAD | 测试 27 passed + CliRunner验证 | 2026-11-29
-- [x] P1 | 补 ADR-017：Python CLI 选型理由、CLI 框架选型、语言系统设计 | 报告§9.4 | commit HEAD | 测试 plan_lint 通过 | 2026-11-29
+- [x] P1 | 补 ADR-021：Python CLI 选型理由、CLI 框架选型、语言系统设计 | 报告§9.4 | commit HEAD | 测试 plan_lint 通过 | 2026-11-29
 - [ ] P1 | NEVER-RETRY P1 条目转 pytest 骨架 | 报告§8.2 | 1d
 - [ ] P1 | 补 GitHub Actions CI：pytest + flutter analyze + 版本检查 | 报告§11.4 | 1d
 - [ ] P1 | 语言系统：argparse --help 静态文本限制文档化 | 报告§9.4 | 0.25h

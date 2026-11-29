@@ -84,7 +84,7 @@ Flutter_Scaffold_src/
 | `plans/02-BACKLOG-REVIEW.md` | 活文档 | 进行中（P0 已完成 5/21，已迁移至完成记录） |
 | `plans/03-RISKS-REVIEW.md` | 活文档 | 16 条开放 (R-001~R-016) |
 | `plans/04-DECISIONS-PYTHON.md` | 草稿 | 4 条 ADR 含 重新评估条件，PROPOSED |
-| `02-DECISIONS.md` | ADR 归档 | 17 条 (ADR-001~017)，ADR-017 记录 Typer 迁移与语言系统 |
+| `02-DECISIONS.md` | ADR 归档 | 21 条 (ADR-001~021)，ADR-021 记录 Typer 迁移与语言系统 |
 
 ---
 
