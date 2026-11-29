@@ -274,6 +274,37 @@ py -m pytest tests/ -m "not slow" -v
 
 ---
 
+## ⚠️ CLI --help Static Text Limitation (Important)
+
+> **NEVER-015 / NEVER-020**: `argparse.ArgumentParser` generates static help text at module import time, cannot switch language at runtime.
+
+### Technical Reason
+- `argparse.ArgumentParser` parses all `add_argument(help=...)` strings at creation time (module import)
+- Help text is statically generated when parser is built, cannot be dynamically replaced
+- Even after switching language config, `flutter_scaffold --help` output remains in build-time language
+
+### Impact Scope
+
+| Feature | Language Switch Support |
+|---------|------------------------|
+| Interactive Menu (`flutter_scaffold` no args) | ✅ Fully Supported |
+| Subcommand Help (`flutter_scaffold create --help`) | ✅ Typer Dynamic Generation |
+| **Main Help (`flutter_scaffold --help`)** | **❌ Static English/Chinese** |
+
+### Correct Practice
+1. **Accept Limitation**: Document that `--help` only shows build-time language; interactive menu supports dynamic switching
+2. **Advanced Solutions (TBD)**:
+   - Custom `HelpFormatter` for deferred rendering
+   - `build_parser(lang)` accepting language parameter for dynamic parser construction
+   - Migration to `click` / `typer` full support (Typer migration done; subcommand help is now dynamic)
+
+### Related Documentation
+- ADR-017: Python CLI Selection Rationale
+- NEVER-015: argparse Static Help Text Limitation
+- NEVER-020: Missing Limitation Documentation on Language Switch
+
+---
+
 ## 📄 License
 
 MIT License - see [LICENSE](LICENSE)

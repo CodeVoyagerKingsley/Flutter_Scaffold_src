@@ -301,6 +301,37 @@ py -m pytest tests/ -m "not slow" -v
 
 ---
 
+## ⚠️ CLI --help 静态文本限制（重要）
+
+> **NEVER-015 / NEVER-020**: `argparse` 解析器在模块导入时即生成静态帮助文本，无法随运行时语言切换。
+
+### 技术原因
+- `argparse.ArgumentParser` 在创建时（模块导入时）即解析所有 `add_argument(help=...)` 字符串
+- 帮助文本在解析器构建时静态生成，无法动态替换
+- 即使后续切换语言配置，`flutter_scaffold --help` 输出仍为原语言
+
+### 影响范围
+
+| 功能 | 语言切换支持 |
+|------|-------------|
+| 交互菜单 (`flutter_scaffold` 无参运行) | ✅ 完全支持 |
+| 子命令帮助 (`flutter_scaffold create --help`) | ✅ Typer 动态生成 |
+| **主帮助 (`flutter_scaffold --help`)** | **❌ 静态英文/中文** |
+
+### 正确做法
+1. **接受限制**：文档明确说明 `--help` 仅显示构建时语言，交互菜单支持动态切换
+2. **进阶方案（待定）**：
+   - 自定义 `HelpFormatter` 实现延迟渲染
+   - `build_parser(lang)` 接受语言参数动态构建解析器
+   - 迁移到 `click` / `typer` 完整支持（已完成 Typer 迁移，子命令帮助已动态）
+
+### 相关文档
+- ADR-017: Python CLI 选型理由
+- NEVER-015: argparse 静态帮助文本限制
+- NEVER-020: 语言切换时遗漏该限制文档化
+
+---
+
 ## 📄 许可证
 
 MIT License - 详见 [LICENSE](LICENSE)
