@@ -4,7 +4,7 @@
 
 ---
 
-## 一、项目定位
+## BS-001: 项目定位
 
 Flutter_Scaffold 是一个 **Flutter 专用脚手架生成器**，核心职责：
 
@@ -14,7 +14,7 @@ Flutter_Scaffold 是一个 **Flutter 专用脚手架生成器**，核心职责�
 4. 提供 `create` / `patch` / `verify` / `doctor` 四个子命令
 5. 提供交互式向导（非 CLI 直驱）
 
-## 二、源码快速定位
+## BS-002: 源码快速定位
 
 ```
 src/flutter_scaffold/
@@ -53,7 +53,7 @@ src/flutter_scaffold/
     └── project.py       # ProjectPatcher：现有项目补丁修改
 ```
 
-## 三、关键约定（修改前必读）
+## BS-003: 关键约定（修改前必读）
 
 1. **子进程编码**：所有 `subprocess.run` 必须加 `encoding='utf-8', errors='ignore'`，避免 Windows GBK 乱码。
 2. **Windows `.bat` 执行**：使用 `flutter.bat` **全路径** + `shell=False`，并把 Flutter SDK bin 注入 `env["PATH"]`。不要依赖系统 PATH。
@@ -65,7 +65,7 @@ src/flutter_scaffold/
 
 ---
 
-## 3.5 执行约束（硬性规则）
+## BS-004: 执行约束（硬性规则）
 
 > 以下规则对所有 AI 会话强制生效，违反即视为会话失效。
 
@@ -82,7 +82,7 @@ src/flutter_scaffold/
 
 ---
 
-## 三、常见修改场景
+## BS-005: 常见修改场景
 
 ### 场景 A：添加新的 CLI 子命令
 
@@ -108,7 +108,7 @@ src/flutter_scaffold/
 1. 编辑 `src/flutter_scaffold/utils/icons.py`
 2. 注意：需要 `Pillow`，且文件顶部必须 `import json`（`Contents.json` 使用）
 
-## 四、调试技巧
+## BS-006: 调试技巧
 
 ```bash
 # 直接运行源码（绕过 Scripts/ 里的旧 exe）
@@ -127,7 +127,7 @@ pip uninstall flutter-scaffold -y
 pip install -e .
 ```
 
-## 五、禁忌清单（参见 Spec/03-NEVER-RETRY.md）
+## BS-007: 禁忌清单（参见 Spec/03-NEVER-RETRY.md）
 
 - ❌ 不要在根目录维护 `Flutter_Scaffold.py` 单文件版（已删除）
 - ❌ 不要依赖系统 PATH 查找 `flutter`
@@ -137,7 +137,7 @@ pip install -e .
 
 ---
 
-## 六、归档步骤（Spec 文档体系）
+## BS-008: 归档步骤（Spec 文档体系）
 
 > 每日开发结束需执行标准化归档，保持 Spec 文档体系同步。
 
@@ -154,7 +154,7 @@ pip install -e .
 
 ---
 
-## 七、核心模块速查表（高频改动文件函数索引）
+## BS-009: 核心模块速查表（高频改动文件函数索引）
 
 > **用法**：接手任务先看此表，定位到「文件 + 函数」再打开源码。仅收录入口函数、对外导出、高频改动点。
 
@@ -224,7 +224,7 @@ pip install -e .
 
 ---
 
-## 八、自动化 API 索引（机器可读）
+## BS-010: 自动化 API 索引（机器可读）
 
 > **产出**：`spec/docs/api_index.json`（由 `scripts/gen_api_docs.py` 生成，CI 自动更新）
 > **用法**：需要完整函数签名/参数/返回类型时，直接查 JSON，不必读源码。

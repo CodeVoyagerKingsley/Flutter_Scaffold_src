@@ -254,7 +254,9 @@ def test_c7_fails_on_mismatched_prefix():
     fails, _ = lint_master(path)
     c7_fails = [f for f in fails if f.startswith("C7 ")]
     assert len(c7_fails) == 1
-    assert "4.x" in c7_fails[0] and "第3章" in c7_fails[0]
+    # 单独断言避免 pytest assert 重写短路显示问题
+    assert "4.x" in c7_fails[0]
+    assert "第3 章" in c7_fails[0]
 
 
 # ============================================================
