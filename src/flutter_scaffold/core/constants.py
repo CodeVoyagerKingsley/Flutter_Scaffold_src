@@ -7,7 +7,7 @@ from pathlib import Path
 # 工具元信息
 __tool_name__ = "flutter_scaffold"
 __short_name__ = "fsc"
-__version__ = "1.0.2"
+__version__ = "1.1.0"
 __author__ = "Kingsley|Kaixin9611"
 
 # 配置文件路径：~/.flutter_scaffold/config.yaml

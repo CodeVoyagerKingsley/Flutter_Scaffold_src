@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "flutter_scaffold"
-version = "1.0.2"
+version = "1.1.0"
 description = "Flutter 专用脚手架生成器 - 从零到可跑的 MVVM 项目一条龙"
 readme = "README.md"
 authors = [
