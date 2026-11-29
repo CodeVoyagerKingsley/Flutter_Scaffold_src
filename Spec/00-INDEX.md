@@ -80,10 +80,10 @@ Flutter_Scaffold_src/
 
 | 文件 | 类型 | 状态 |
 |---|---|---|
-| `plan/01-REVIEW-2026-11.md` | 归档 | 冻结 |
-| `plan/02-BACKLOG-REVIEW.md` | 活文档 | 进行中（0/21） |
-| `plan/03-RISKS-REVIEW.md` | 活文档 | 15 条开放 |
-| `plan/04-DECISIONS-PYTHON.md` | 草稿 | 待确认 |
+| `plans/01-REVIEW-2026-11.md` | 归档 | 冻结 |
+| `plans/02-BACKLOG-REVIEW.md` | 活文档 | 进行中（P0 已完成 5/21，已迁移至完成记录） |
+| `plans/03-RISKS-REVIEW.md` | 活文档 | 16 条开放 (R-001~R-016) |
+| `plans/04-DECISIONS-PYTHON.md` | 草稿 | 4 条 ADR 含 重新评估条件，PROPOSED |
 
 ---
 

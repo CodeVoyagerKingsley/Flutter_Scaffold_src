@@ -8,11 +8,14 @@
 
 ## P0 —— 必须在 v1.0.1 前完成
 
-- [ ] P0 | 建最简 GitHub Actions 跑 pytest | 报告§11.4 | 0.5d
+- [x] P0 | 双 CI 配置：GitHub Actions + Gitee Go | 报告§11.4 | commit 43c5be7 | 测试 local_ci_smoke | 2026-11-29
+- [x] P0 | pytest 体系落地：test_plan_lint.py (17) + test_local_ci.py (3) | 报告§11.4 | commit 43c5be7 | 测试 19 passed | 2026-11-29
+- [x] P0 | 本地 CI 硬化：argv 列表、sys.executable、空集合保护、MVVM 结构校验 | 报告§11.4 | commit 43c5be7 | 测试 local_ci_smoke | 2026-11-29
+- [x] P0 | 计划文档门禁零报错：plan_lint_v2.py 4 份文档 0 FAIL | 报告§10.1 | commit 43c5be7 | 测试 plan_lint 全通过 | 2026-11-29
+- [x] P0 | 修复 `UnboundLocalError: console` (main.py 多余导入) | 报告§5.1 | commit 43c5be7 | 测试 无回归 | 2026-11-29
 - [ ] P0 | NEVER-RETRY P0 条目转 pytest 骨架（test_never_001/002/003/004） | 报告§8.2 | 0.5d
 - [ ] P0 | 修复 `run_verify` 缺失导致 patch 后 verify 失败 | 报告§11.4 | 0.5h
 - [ ] P0 | 修复 `_render_templates` editable install 路径失效 | 报告§5.1 | 0.5d
-- [ ] P0 | 修复 `UnboundLocalError: console` (main.py 多余导入) | 报告§5.1 | 0.25h
 
 ## P1 —— v1.1.0 前完成
 
@@ -44,7 +47,11 @@
 
 > 格式：`- [x] P<优先级> | <任务描述> | commit <hash> | 测试 <test_name> | 完成时间`
 
-> 目前无已验证完成项，待补齐佐证后追加。
+- [x] P0 | 双 CI 配置：GitHub Actions + Gitee Go | commit 43c5be7 | 测试 local_ci_smoke | 2026-11-29
+- [x] P0 | pytest 体系落地：test_plan_lint.py (17) + test_local_ci.py (3) | commit 43c5be7 | 测试 19 passed | 2026-11-29
+- [x] P0 | 本地 CI 硬化：argv 列表、sys.executable、空集合保护、MVVM 结构校验 | commit 43c5be7 | 测试 local_ci_smoke | 2026-11-29
+- [x] P0 | 计划文档门禁零报错：plan_lint_v2.py 4 份文档 0 FAIL | commit 43c5be7 | 测试 plan_lint 全通过 | 2026-11-29
+- [x] P0 | 修复 `UnboundLocalError: console` (main.py 多余导入) | commit 43c5be7 | 测试 无回归 | 2026-11-29
 
 ---
 
