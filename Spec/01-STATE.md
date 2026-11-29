@@ -7,7 +7,7 @@
 | 字段 | 值 |
 |------|-----|
 | 工具名 | `flutter_scaffold` (短名 `fsc`) |
-| 版本 | 1.0.1 |
+| 版本 | 1.0.2 |
 | 作者 | Kingsley\|Kaixin9611 |
 | 语言 | Python 3.8+ (当前运行 3.13.3) |
 | 平台 | Windows 10/11 主力开发，目标支持 Linux/macOS/Web |

@@ -3,7 +3,7 @@
 > 🌐 **Language:** English | [中文](README.md)
 
 <div align="center">
-  <img src="https://img.shields.io/badge/Flutter_Scaffold-v1.0.1-blue?style=for-the-badge&logo=flutter" alt="Flutter Scaffold">
+  <img src="https://img.shields.io/badge/Flutter_Scaffold-v1.0.2-blue?style=for-the-badge&logo=flutter" alt="Flutter Scaffold">
   <img src="https://img.shields.io/badge/Python-3.8%2B-green?style=for-the-badge&logo=python" alt="Python">
   <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="License">
 </div>
@@ -85,7 +85,7 @@ $ flutter_scaffold
 │                                              ██╔══╝   ╚════██║ ██║                                                   │
 │                                              ██║      ███████║ ╚██████╗                                              │
 │                                              ╚═╝      ╚══════╝  ╚═════╝                                              │
-│                           flutter_scaffold v1.0.1 | by Kingsley|Kaixin9611 | Python 3.13.3                           │
+│                           flutter_scaffold v1.0.2 | by Kingsley|Kaixin9611 | Python 3.13.3                           │
 │                                                                                                                      │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -288,5 +288,5 @@ MIT License - see [LICENSE](LICENSE)
 ---
 
 <div align="center">
-  <sub>Built with ❤️ using Flutter_Scaffold v1.0.1</sub>
+  <sub>Built with ❤️ using Flutter_Scaffold v1.0.2</sub>
 </div>

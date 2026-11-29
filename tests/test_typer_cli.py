@@ -46,13 +46,13 @@ def normalize_output(text: str) -> str:
 def test_version_exact():
     result = run_cli(["-v"])
     assert result.returncode == 0, f"stderr: {result.stderr}"
-    assert "flutter_scaffold 1.0.1" in normalize_output(result.stdout).strip()
+    assert "flutter_scaffold 1.0.2" in normalize_output(result.stdout).strip()
 
 
 def test_version_long():
     result = run_cli(["--version"])
     assert result.returncode == 0
-    assert "flutter_scaffold 1.0.1" in normalize_output(result.stdout).strip()
+    assert "flutter_scaffold 1.0.2" in normalize_output(result.stdout).strip()
 
 
 # ============================================================
@@ -256,7 +256,7 @@ def test_version_consistent_across_commands():
     # create 有 --version 默认值 1.0.0+1
     result = run_cli(["create", "--help"])
     out = normalize_output(result.stdout)
-    assert "1.0.0+1" in out or "1.0.1" in out
+    assert "1.0.0+1" in out or "1.0.2" in out
     # 其他命令无版本默认值，跳过
 
 
