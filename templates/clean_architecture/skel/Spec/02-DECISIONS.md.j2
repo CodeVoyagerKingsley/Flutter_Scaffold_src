@@ -4,22 +4,24 @@
 
 ---
 
+{% set anchor_prefix = '{#' %}
+
 ## 目录
 
-- [ADR-001: 采用 Clean Architecture](adr-001-clean-architecture)
-- [ADR-002: 状态管理选型 flutter_bloc](adr-002-flutter-bloc)
-- [ADR-003: 依赖注入选型 get_it + injectable](adr-003-get-it-injectable)
-- [ADR-004: 错误处理采用 fpdart Either](adr-004-fpdart-either)
-- [ADR-005: 本地存储选型 Drift](adr-005-drift)
-- [ADR-006: 网络层选型 Dio + Retrofit](adr-006-dio-retrofit)
-- [ADR-007: 代码生成 freezed + json_serializable](adr-007-freezed)
-- [ADR-008: 路由选型 go_router](adr-008-go-router)
-- [ADR-009: 国际化选型 slang](adr-009-slang)
-- [ADR-010: Lint 规则 very_good_analysis](adr-010-very-good-analysis)
+- [ADR-001: 采用 Clean Architecture]({{ anchor_prefix }}adr-001-clean-architecture)
+- [ADR-002: 状态管理选型 flutter_bloc]({{ anchor_prefix }}adr-002-flutter-bloc)
+- [ADR-003: 依赖注入选型 get_it + injectable]({{ anchor_prefix }}adr-003-get-it-injectable)
+- [ADR-004: 错误处理采用 fpdart Either]({{ anchor_prefix }}adr-004-fpdart-either)
+- [ADR-005: 本地存储选型 Drift]({{ anchor_prefix }}adr-005-drift)
+- [ADR-006: 网络层选型 Dio + Retrofit]({{ anchor_prefix }}adr-006-dio-retrofit)
+- [ADR-007: 代码生成 freezed + json_serializable]({{ anchor_prefix }}adr-007-freezed)
+- [ADR-008: 路由选型 go_router]({{ anchor_prefix }}adr-008-go-router)
+- [ADR-009: 国际化选型 slang]({{ anchor_prefix }}adr-009-slang)
+- [ADR-010: Lint 规则 very_good_analysis]({{ anchor_prefix }}adr-010-very-good-analysis)
 
 ---
 
-## ADR-001: 采用 Clean Architecture {#adr-001-clean-architecture}
+## ADR-001: 采用 Clean Architecture {{ anchor_prefix }}adr-001-clean-architecture}
 
 **日期**: 2026-11-30  
 **状态**: Accepted
@@ -56,7 +58,7 @@
 
 ---
 
-## ADR-002: 状态管理选型 flutter_bloc {#adr-002-flutter-bloc}
+## ADR-002: 状态管理选型 flutter_bloc {{ anchor_prefix }}adr-002-flutter-bloc
 
 **日期**: 2026-11-30  
 **状态**: Accepted
@@ -94,7 +96,7 @@
 
 ---
 
-## ADR-003: 依赖注入选型 get_it + injectable {#adr-003-get-it-injectable}
+## ADR-003: 依赖注入选型 get_it + injectable {{ anchor_prefix }}adr-003-get-it-injectable
 
 **日期**: 2026-11-30  
 **状态**: Accepted
@@ -121,7 +123,7 @@
 
 ---
 
-## ADR-004: 错误处理采用 fpdart Either {#adr-004-fpdart-either}
+## ADR-004: 错误处理采用 fpdart Either {{ anchor_prefix }}adr-004-fpdart-either
 
 **日期**: 2026-11-30  
 **状态**: Accepted
@@ -157,7 +159,7 @@ Dart 无受检异常，try-catch 易漏捕、异常流污染业务逻辑、错�
 
 ---
 
-## ADR-005: 本地存储选型 Drift {#adr-005-drift}
+## ADR-005: 本地存储选型 Drift {{ anchor_prefix }}adr-005-drift
 
 **日期**: 2026-11-30  
 **状态**: Accepted
@@ -195,7 +197,7 @@ Dart 无受检异常，try-catch 易漏捕、异常流污染业务逻辑、错�
 
 ---
 
-## ADR-006: 网络层选型 Dio + Retrofit {#adr-006-dio-retrofit}
+## ADR-006: 网络层选型 Dio + Retrofit {{ anchor_prefix }}adr-006-dio-retrofit
 
 **日期**: 2026-11-30  
 **状态**: Accepted
@@ -223,7 +225,7 @@ Dart 无受检异常，try-catch 易漏捕、异常流污染业务逻辑、错�
 
 ---
 
-## ADR-007: 代码生成 freezed + json_serializable {#adr-007-freezed}
+## ADR-007: 代码生成 freezed + json_serializable {{ anchor_prefix }}adr-007-freezed
 
 **日期**: 2026-11-30  
 **状态**: Accepted
@@ -247,7 +249,7 @@ Model/Entity 需要不可变、值相等、copyWith、JSON 序列化、联合类
 
 ---
 
-## ADR-008: 路由选型 go_router {#adr-008-go-router}
+## ADR-008: 路由选型 go_router {{ anchor_prefix }}adr-008-go-router
 
 **日期**: 2026-11-30  
 **状态**: Accepted
@@ -273,7 +275,7 @@ Model/Entity 需要不可变、值相等、copyWith、JSON 序列化、联合类
 
 ---
 
-## ADR-009: 国际化选型 slang {#adr-009-slang}
+## ADR-009: 国际化选型 slang {{ anchor_prefix }}adr-009-slang
 
 **日期**: 2026-11-30  
 **状态**: Accepted
@@ -299,7 +301,7 @@ Model/Entity 需要不可变、值相等、copyWith、JSON 序列化、联合类
 
 ---
 
-## ADR-010: Lint 规则 very_good_analysis {#adr-010-very-good-analysis}
+## ADR-010: Lint 规则 very_good_analysis {{ anchor_prefix }}adr-010-very-good-analysis
 
 **日期**: 2026-11-30  
 **状态**: Accepted
