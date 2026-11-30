@@ -1,0 +1,88 @@
+# {{ProjectName}} — 项目总索引
+
+> 本文档为 {{ProjectName}} 项目的唯一权威索引。30秒拿全貌，深入请见子文档。
+
+## 一句话定位
+
+极简计数器 Flutter 应用 - 演示 Provider 状态管理最小用法，零额外依赖，适合学习、原型验证、微型工具。
+
+---
+
+## 文档体系
+
+| 文件 | 用途 | 更新频率 |
+|------|------|----------|
+| `00-INDEX.md` | 项目总索引（本文件） | 架构变动时更新 |
+| `01-STATE.md` | 唯一权威现状（架构、模块、关键文件） | 每个版本发布前更新 |
+| `02-DECISIONS.md` | 架构决策记录 ADR | 每项重大决策追加 |
+| `03-NEVER-RETRY.md` | 反模式黑名单（P0~P3） | 发现新反模式时追加 |
+| `AI_SESSION_BOOTSTRAP.md` | AI 会话引导（元流程） | 工具链变动时更新 |
+| `plans/` | 专题计划 | 按需新增 |
+| `log/` | 每日流水账（仅追加不回改） | 每日追加 |
+
+## 快速导航
+
+- 想了解项目当前是什么样子 → [`01-STATE.md`](./01-STATE.md)
+- 想知道为什么这么设计 → [`02-DECISIONS.md`](./02-DECISIONS.md)
+- 想知道哪些坑不能再踩 → [`03-NEVER-RETRY.md`](./03-NEVER-RETRY.md)
+- AI 接手本项目该读什么 → [`AI_SESSION_BOOTSTRAP.md`](./AI_SESSION_BOOTSTRAP.md)
+- 近期在做什么 → [`log/`](./log/)
+
+## 命令行入口
+
+```bash
+# 交互式创建（推荐新手）
+flutter_scaffold
+
+# 非交互式创建（适合 CI/CD）
+flutter_scaffold create --name {{ProjectName}} --org {{Organization}} --template minimal_counter --no-interaction --no-auto-deps --no-verify-analyze
+```
+
+## 源码布局
+
+```
+{{ProjectName}}/
+├── lib/
+│   ├── main.dart                    # 入口：ChangeNotifierProvider + MaterialApp
+│   ├── viewmodels/
+│   │   └── counter_viewmodel.dart   # ChangeNotifier 计数器逻辑
+│   └── views/
+│       └── counter_page.dart        # 计数器页面 (Consumer + FAB)
+├── Spec/                            # 文档体系 (同目录)
+├── windows/                         # Windows 原生层
+└── pubspec.yaml                     # 依赖声明 (仅 provider)
+```
+
+## 核心技术栈
+
+| 层 | 方案 | 版本锁定 | 备注 |
+|------|------|----------|------|
+| 状态管理 | `provider` (`ChangeNotifier`) | `^6.1.5` | 轻量、Flutter 官方推荐 |
+| UI | Material 3 | — | `useMaterial3: true` |
+| Lint | `flutter_lints` | `^6.0.0` | 标准规则 |
+| CI | GitHub Actions | `.github/workflows/` | analyze → test |
+
+---
+
+## 🚀 快速开始
+
+```bash
+# 安装依赖
+flutter pub get
+
+# 运行
+flutter run
+
+# 检查
+flutter analyze
+flutter test
+```
+
+---
+
+## 📚 文档导航
+
+- [现状总览](01-STATE.md) — 架构、模块、关键文件、已知问题
+- [架构决策](02-DECISIONS.md) — ADR 记录
+- [反模式](03-NEVER-RETRY.md) — 禁止事项
+- [AI 引导](AI_SESSION_BOOTSTRAP.md) — 接手必读

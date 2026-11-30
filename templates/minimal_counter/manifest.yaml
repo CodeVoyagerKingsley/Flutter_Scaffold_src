@@ -1,0 +1,14 @@
+name: "minimal_counter"
+version: "1.0.0"
+description: "最小计数器模板 - 仅 Provider 状态管理、单页面、零额外依赖"
+author: "Kingsley|Kaixin9611"
+min_flutter_version: "3.50.0"
+min_dart_version: "3.14.0"
+platforms:
+  - windows
+  - linux
+  - macos
+  - ios
+  - android
+  - web
+modules: []

@@ -1,0 +1,23 @@
+name: "clean_architecture"
+version: "1.0.0"
+description: "Clean Architecture 完整模板 - 分层架构、依赖注入、用例驱动、可测试"
+author: "Kingsley|Kaixin9611"
+min_flutter_version: "3.50.0"
+min_dart_version: "3.14.0"
+platforms:
+  - windows
+  - linux
+  - macos
+  - ios
+  - android
+  - web
+modules:
+  - name: "auth"
+    path: "features/auth"
+    description: "认证授权模块（登录、注册、Token 管理）"
+  - name: "settings"
+    path: "features/settings"
+    description: "应用设置模块（主题、语言、通知）"
+  - name: "home"
+    path: "features/home"
+    description: "首页模块（仪表盘、快捷入口）"

@@ -1,0 +1,25 @@
+# clean_architecture 模块定义 - 预置核心功能模块
+
+modules:
+  - name: "auth"
+    path: "features/auth"
+    description: "认证授权模块（登录、注册、Token 管理、生物识别）"
+    dependencies:
+      - "core"
+      - "domain"
+      - "data"
+
+  - name: "settings"
+    path: "features/settings"
+    description: "应用设置模块（主题、语言、通知、隐私）"
+    dependencies:
+      - "core"
+      - "domain"
+
+  - name: "home"
+    path: "features/home"
+    description: "首页模块（仪表盘、快捷入口、统计概览）"
+    dependencies:
+      - "core"
+      - "domain"
+      - "auth"

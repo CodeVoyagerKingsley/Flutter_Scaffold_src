@@ -1,0 +1,32 @@
+# clean_architecture 模板目录结构 - Clean Architecture 分层
+# 所有目录包含 .gitkeep 占位文件
+
+version: "1.0"
+
+structure:
+  lib:
+    core:
+      config: []
+      di: []
+      platform: []
+      errors: []
+      utils: []
+    data:
+      repositories: []
+      datasources:
+        local: []
+        remote: []
+      models: []
+    domain:
+      entities: []
+      repositories: []
+      usecases: []
+    presentation:
+      pages: []
+      widgets: []
+      bloc: []
+  test: []
+  windows:
+    runner: []
+  Spec: []
+  root_files: []

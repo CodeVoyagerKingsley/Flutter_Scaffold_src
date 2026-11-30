@@ -1,0 +1,14 @@
+# minimal_counter 模板目录结构 - 最小计数器应用
+# 所有目录包含 .gitkeep 占位文件
+
+version: "1.0"
+
+structure:
+  lib:
+    views: []
+    viewmodels: []
+  test: []
+  windows:
+    runner: []
+  Spec: []
+  root_files: []

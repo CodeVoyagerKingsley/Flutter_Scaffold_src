@@ -1,0 +1,95 @@
+# {{ProjectName}} 反模式黑名单 (NEVER-RETRY)
+
+> 记录在开发与维护 {{ProjectName}} 时必须避免的反模式。分级：P0（致命，绝对禁止）、P1（严重，尽量避免）、P2（一般，提醒注意）、P3（轻微，优化项）。
+
+---
+
+## P0 - 致命，绝对禁止
+
+### NEVER-001: 不要在极简模板引入额外依赖
+**现象**: 添加 `riverpod`、`bloc`、`drift`、`go_router` 等非核心依赖。  
+**后果**: 破坏“极简”定位、增加构建时间、增加学习成本、偏离模板定位。  
+**正确做法**: 仅保留 `provider` + `flutter_lints`。复杂需求请用 `base_mvvm` 模板。
+
+### NEVER-002: 不要在 ViewModel 写 UI 逻辑
+**现象**: `CounterViewModel` 中 import `package:flutter/material.dart`、使用 `BuildContext`、显示 SnackBar。  
+**后果**: ViewModel 耦合 UI、难以单测、违反 MVVM 分层。  
+**正确做法**: ViewModel 纯 Dart、只管状态。UI 交互（SnackBar、Dialog、导航）在 View 层处理。
+
+### NEVER-003: 不要在 ViewModel 直接操作持久化
+**现象**: `CounterViewModel` 中使用 `SharedPreferences`、`Drift` 读写。  
+**后果**: 业务逻辑耦合基础设施、难以单测、违反单一职责。  
+**正确做法**: 计数器无持久化。如需持久化，应在 Repository 层，ViewModel 调用 Repository 接口。
+
+### NEVER-004: 不要在 Widget `build()` 中创建 Provider
+**现象**: `build()` 中 `ChangeNotifierProvider(create: (_) => VM(), child: ...)`。  
+**后果**: 每帧重建 Provider、状态丢失、性能灾难。  
+**正确做法**: 在 `main.dart` 或页面入口 `ChangeNotifierProvider(create: ...)` 统一提供。
+
+---
+
+## P1 - 严重，尽量避免
+
+### NEVER-005: 不要在 ViewModel 使用 `late` 非空字段
+**现象**: `late int _count;` 未初始化即访问抛异常。  
+**后果**: 运行时崩溃、隐藏初始化顺序 Bug。  
+**正确做法**: 所有字段 `final` + 构造函数初始化，或提供默认值 `int _count = 0;`。
+
+### NEVER-006: 不要在 ViewModel 直接 `print()` 或 `developer.log()`
+**现象**: `print('Count changed: $_count');`  
+**后果**: 生产环境日志泄露、无法控制级别、无法结构化。  
+**正确做法**: 极简模板无日志工具，如需日志请自行引入 `AppLogger`。
+
+### NEVER-007: 不要在 `notifyListeners()` 前修改多个字段
+**现象**: `_count++; _doubleCount = _count * 2; notifyListeners();`  
+**后果**: 单次通知触发多次重建、状态不一致风险。  
+**正确做法**: 批量修改后单次 `notifyListeners()`，或拆分为独立状态。
+
+### NEVER-008: 不要在 `Consumer` 外层包裹过大 Widget 树
+**现象**: `Consumer<VM>(builder: (_, vm, _) => GiantWidgetTree(...))`  
+**后果**: 任意状态变化触发巨大树重建、性能灾难。  
+**正确做法**: `Consumer` 包裹最小必要 Widget（仅显示 count 的 Text），或用 `Selector` 精确订阅。
+
+---
+
+## P2 - 一般，提醒注意
+
+### NEVER-009: 不要在 `CounterViewModel` 添加无关字段
+**现象**: 计数器 VM 加入 `userName`、`themeMode` 等无关字段。  
+**后果**: 单一职责违反、VM 膨胀、职责不清。  
+**正确做法**: 单一职责。相关状态拆分为独立 ViewModel（如 `SettingsViewModel`）。
+
+### NEVER-010: 不要在 `CounterPage` 直接 `context.read<CounterViewModel>().increment()`
+**现象**: `onPressed: () => context.read<CounterVM>().increment()` 在 `onPressed` 外层。  
+**后果**: 语法错误、编译不通过。  
+**正确做法**: `onPressed: () => context.read<CounterVM>().increment()` 正确写在回调内。
+
+### NEVER-011: 不要在 `pubspec.yaml` 手动编辑依赖版本
+**现象**: 手写 `provider: ^6.1.5` 不跟随 `pubspec_deps.yaml`。  
+**后果**: 版本不一致、构建失败、模板同步失效。  
+**正确做法**: 依赖统一在 `pubspec_deps.yaml` 维护，模板渲染时自动合并。
+
+---
+
+## P3 - 轻微，优化项
+
+### NEVER-012: 不要在 `CounterViewModel` 缺少 `reset()` 方法
+**现象**: 只有 `increment`/`decrement`，无重置功能。  
+**后果**: 用户无法重置、体验不全。  
+**正确做法**: 提供 `reset()` 方法，UI 提供重置按钮。
+
+### NEVER-013: 不要在 `CounterPage` 硬编码颜色/尺寸
+**现象**: `Text('$_count', style: TextStyle(fontSize: 48, color: Colors.blue))`  
+**后果**: 主题切换失效、暗色模式不适配、维护困难。  
+**正确做法**: 使用 `Theme.of(context).textTheme.displayLarge`、`Theme.of(context).colorScheme.primary`。
+
+### NEVER-014: 不要在 `main.dart` 硬编码应用标题
+**现象**: `title: 'My Counter'`  
+**后果**: 模板复用时需手动改代码。  
+**正确做法**: 使用 `{{DisplayName}}` 占位符，渲染时自动替换。
+
+---
+
+---
+
+> **更新规则**：发现新反模式即追加，编号递增，分级准确，格式固定。

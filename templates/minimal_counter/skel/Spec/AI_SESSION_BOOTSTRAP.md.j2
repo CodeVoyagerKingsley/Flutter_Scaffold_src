@@ -1,0 +1,103 @@
+# {{ProjectName}} AI 会话引导
+
+> 给接手 {{ProjectName}} 的 AI 会话阅读的元流程文档。读完此文件，AI 应能了解极简模板的约束。
+
+---
+
+## BS-001: 项目定位
+
+{{ProjectName}} 是一个 **极简计数器 Flutter 应用**，核心职责：
+1. 演示 `provider` + `ChangeNotifier` 最小用法
+2. 零额外依赖、零配置、即开即用
+3. 适合学习、原型验证、微型工具
+
+---
+
+## BS-002: 源码快速定位
+
+```
+lib/
+├── main.dart                      # 入口：ChangeNotifierProvider + MaterialApp
+├── viewmodels/
+│   └── counter_viewmodel.dart     # ChangeNotifier 计数器逻辑
+└── views/
+    └── counter_page.dart          # 计数器页面 (Consumer + FAB)
+```
+
+---
+
+## BS-003: 关键约定（修改前必读）
+
+1. **仅保留核心依赖**: `provider` + `flutter_lints`，严禁添加其他依赖
+2. **单一职责**: ViewModel 只管计数状态，不做持久化、不做 UI 交互
+3. **Provider 位置**: `main.dart` 统一 `ChangeNotifierProvider`，页面 `Consumer` 精确订阅
+4. **无持久化/国际化/路由**: 极简模板不包含，复杂需求请用 `base_mvvm`
+4. **模板占位符**: 使用 `{{ProjectName}}`、`{{DisplayName}}`、`{{Organization}}`、`{{Version}}`、`{{Platforms}}`
+
+---
+
+## BS-004: 执行约束（硬性规则）
+
+> 以下规则对所有 AI 会话强制生效，违反即视为会话失效。
+
+1. **同一命令连续失败 2 次，必须停止并报告**，不得继续尝试第 3 次。
+2. **单次任务最多执行 20 条 shell 命令**。超过 20 条说明在瞎试，必须停下来重新规划。
+3. **禁止跑超过 60 秒的命令**，除非测试明确标注 `@pytest.mark.slow`。
+4. **禁止用字符串替换修改源码来让测试通过**。改源码行为应改源码本身。
+5. **交付物清单必须与 `git status` + `git diff` 一致**。
+
+---
+
+## BS-005: 常见修改场景
+
+### 场景 A：修改计数器步长
+1. `lib/viewmodels/counter_viewmodel.dart` 修改 `increment`/`decrement` 步长
+2. 如需可配置，添加 `step` 字段 + 构造函数参数
+
+### 场景 B：添加重置按钮
+1. `lib/views/counter_page.dart` FAB 行添加重置按钮
+2. `lib/viewmodels/counter_viewmodel.dart` 已有 `reset()` 方法
+
+### 场景 C：改用 Riverpod/Bloc
+**禁止在极简模板做此修改**。请创建新模板或使用 `base_mvvm`。
+
+---
+
+## BS-006: 调试技巧
+
+```bash
+# 运行
+flutter run
+
+# 代码分析
+flutter analyze
+
+# 测试
+flutter test
+
+# 格式化
+dart format .
+```
+
+---
+
+## BS-007: 禁忌清单（参见 03-NEVER-RETRY.md）
+
+- ❌ 引入除 `provider`/`flutter_lints` 外的依赖
+- ❌ ViewModel 引入 Flutter UI 代码
+- ❌ ViewModel 做持久化/网络/UI 交互
+- ❌ `build()` 中创建 Provider
+- ❌ `Consumer` 包裹过大 Widget 树
+- ❌ `pubspec.yaml` 手动编辑依赖版本
+
+---
+
+## BS-008: 归档步骤
+
+> 每日开发结束需执行标准化归档。
+
+1. **更新现状**: 同步 `01-STATE.md`
+2. **记录决策**: `02-DECISIONS.md` 新增 ADR
+3. **记录禁忌**: `03-NEVER-RETRY.md` 追加 NEVER-XXX
+
+> 原则：仅追加不回改，单文件不超 500 行。
