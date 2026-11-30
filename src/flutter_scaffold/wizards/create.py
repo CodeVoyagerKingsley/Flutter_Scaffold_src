@@ -178,18 +178,21 @@ class CreateWizard:
                 break
             console.print("[red]项目名称必须是 snake_case (小写字母、数字、下划线，不能以数字开头)[/red]")
         
-        # 保存位置选择方式（增加返回上一步）
+        # 保存位置选择方式（增加返回上一步、退出）
         save_mode = inquirer.select(
             message="保存位置选择方式",
             choices=[
                 Choice("input", "手动输入路径"),
                 Choice("gui", "图形界面选择文件夹"),
                 Choice("back", "↩ 返回上一步"),
+                Choice("quit", "✕ 退出向导"),
             ],
             default="gui",
         ).execute()
         if save_mode == "back":
             return WizardAction.BACK
+        if save_mode == "quit":
+            return WizardAction.QUIT
         
         if save_mode == "input":
             path = Prompt.ask("保存位置", default=str(Path.cwd())).strip()
@@ -241,7 +244,7 @@ class CreateWizard:
         ]
         
         platforms = inquirer.checkbox(
-            message="目标平台（选中“返回上一步”可回到上一步）",
+            message="目标平台（选中“返回上一步”可回到上一步，选中“退出”可退出向导）",
             choices=[Choice(k, v) for k, v in {
                 "windows": "Windows",
                 "linux": "Linux",
@@ -249,12 +252,17 @@ class CreateWizard:
                 "ios": "iOS",
                 "android": "Android",
                 "web": "Web",
-            }.items()] + [Choice("back", "↩ 返回上一步")],
+            }.items()] + [
+                Choice("back", "↩ 返回上一步"),
+                Choice("quit", "✕ 退出向导"),
+            ],
             default=["windows", "linux", "macos", "web"],
         ).execute()
         
         if "back" in platforms:
             return WizardAction.BACK
+        if "quit" in platforms:
+            return WizardAction.QUIT
         
         if not platforms:
             platforms = ["windows", "linux", "macos", "web"]
@@ -269,11 +277,16 @@ class CreateWizard:
         template_choices = [Choice(t["name"], f"{t['name']} - {t['description']} (v{t['version']})") for t in templates]
         template = inquirer.select(
             message="选择模板",
-            choices=template_choices + [Choice("back", "↩ 返回上一步")],
+            choices=template_choices + [
+                Choice("back", "↩ 返回上一步"),
+                Choice("quit", "✕ 退出向导"),
+            ],
         ).execute()
         
         if template == "back":
             return WizardAction.BACK
+        if template == "quit":
+            return WizardAction.QUIT
         
         return {'template': template}
     
@@ -286,17 +299,20 @@ class CreateWizard:
             Choice("windows_cpp", "Windows 原生层"),
         ]
         modules = inquirer.checkbox(
-            message="启用模块 (空格选中，回车确认；核心架构必选；选中“返回上一步”可回到上一步)",
+            message="启用模块 (空格选中，回车确认；核心架构必选；选中“返回上一步”可回到上一步，选中“退出”可退出向导)",
             choices=[
                 Choice("core", "核心架构 (必选)"),
                 Choice("windows_cpp", "Windows 原生层"),
                 Choice("back", "↩ 返回上一步"),
+                Choice("quit", "✕ 退出向导"),
             ],
             default=["core"],
         ).execute()
         
         if "back" in modules:
             return WizardAction.BACK
+        if "quit" in modules:
+            return WizardAction.QUIT
         
         if "core" not in modules:
             modules.insert(0, "core")
@@ -319,12 +335,15 @@ class CreateWizard:
                 Choice("highestAvailable", "highestAvailable (管理员则提权, 普通则不提)"),
                 Choice("requireAdministrator", "requireAdministrator (强制管理员, 启动弹 UAC)"),
                 Choice("back", "↩ 返回上一步"),
+                Choice("quit", "✕ 退出向导"),
             ],
             default="asInvoker",
         ).execute()
         
         if uac_level == "back":
             return WizardAction.BACK
+        if uac_level == "quit":
+            return WizardAction.QUIT
         
         return {'uac_level': uac_level}
     

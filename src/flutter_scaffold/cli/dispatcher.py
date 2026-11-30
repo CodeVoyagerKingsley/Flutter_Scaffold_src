@@ -15,7 +15,7 @@ from ..core.constants import save_language, get_current_lang
 
 def _clear_screen():
     """跨平台真正清屏（不滚动，不闪烁）"""
-    if sys.platform != "win32":
+    if sys.platform == "win32":
         os.system("cls")
     else:
         os.system("clear")
