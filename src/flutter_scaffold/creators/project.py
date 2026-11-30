@@ -351,6 +351,10 @@ class ProjectCreator:
             with open(pubspec_path, 'r', encoding='utf-8') as f:
                 existing = yaml.safe_load(f) or {}
         
+        # 移除 flutter create --empty 生成的无效 material_ui 依赖
+        if "dependencies" in existing and "material_ui" in existing["dependencies"]:
+            del existing["dependencies"]["material_ui"]
+        
         # 合并依赖
         if "dependencies" in deps:
             existing.setdefault("dependencies", {}).update(deps["dependencies"])

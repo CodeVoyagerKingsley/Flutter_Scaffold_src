@@ -1,0 +1,136 @@
+# TestClean AI 会话引导
+
+> 给接手 TestClean 的 AI 会话阅读的元流程文档。读完此文件，AI 应能快速了解如何安全地修改项目。
+
+---
+
+## BS-001: 项目定位
+
+TestClean 是一个 **Flutter Clean Architecture** 项目，核心职责：
+1. 展示 Clean Architecture 最佳实践
+2. 提供可直接使用的分层架构模板
+3. 内置认证、设置、首页等功能模块骨架
+
+---
+
+## BS-002: 源码快速定位
+
+```
+lib/
+├── main.dart                      # 入口：ServiceLocator + BlocProvider + GoRouter
+├── core/
+│   ├── config/app_config.dart     # 环境配置 (dev/staging/prod)
+│   ├── di/service_locator.dart    # get_it + injectable 初始化
+│   ├── errors/failures.dart       # Failure 体系 (Either)
+│   └── utils/logger.dart          # 统一日志
+├── domain/
+│   ├── entities/                  # 实体 (freezed/Equatable)
+│   ├── repositories/              # 仓库接口 (抽象)
+│   └── usecases/                  # 用例 (单一业务逻辑)
+├── data/
+│   ├── repositories/              # RepositoryImpl
+│   ├── datasources/
+│   │   ├── local/                 # Drift 数据库
+│   │   └── remote/                # Retrofit + Dio
+│   └── models/                    # Freezed Model + fromJson/toEntity
+└── presentation/
+    ├── bloc/                      # Bloc/Cubit + Event/State
+    ├── pages/                     # Page (BlocProvider + BlocBuilder)
+    └── widgets/                   # 可复用组件
+```
+
+---
+
+## BS-003: 关键约定（修改前必读）
+
+1. **依赖规则**: Domain 零依赖 → Data 依赖 Domain 接口 → Presentation 依赖 Domain/UseCase
+2. **错误处理**: 全链路 `Either<Failure, T>`，仅边界 `await`，Domain 用 `flatMap`/`map`/`fold` 组合
+3. **依赖注入**: `get_it` + `injectable`，修改注解后 `flutter pub run build_runner build --delete-conflicting-outputs`
+4. **代码生成**: `freezed`/`json_serializable`/`retrofit`/`injectable`/`drift` 统一 `build_runner build --delete-conflicting-outputs`
+5. **状态管理**: `flutter_bloc` (Bloc/Cubit)，Event → Bloc → State 单向流
+6. **错误处理**: 统一 `Failure` 体系，`Either<Failure, T>` 显式建模
+7. **日志**: 统一 `AppLogger`，生产环境自动过滤 debug
+8. **代码生成文件**: 严禁手改 `.g.dart`/`.freezed.dart`/`.dart_tool/`
+
+---
+
+## BS-004: 执行约束（硬性规则）
+
+> 以下规则对所有 AI 会话强制生效，违反即视为会话失效。
+
+1. **同一命令连续失败 2 次，必须停止并报告**，不得继续尝试第 3 次。报告内容：命令、失败原因、推测原因、建议下一步。
+2. **单次任务最多执行 20 条 shell 命令**。超过 20 条说明在瞎试，必须停下来重新规划。
+3. **禁止跑超过 60 秒的命令**，除非该测试明确标注 `@pytest.mark.slow` 且已用 `pytest -m slow` 单独跑。
+4. **禁止用字符串替换修改源码来让测试通过**。如果测试需要改源码行为，应该改源码本身（加参数、加环境变量），不是在测试里 hack。
+5. **交付物清单必须与 `git status` + `git diff` 一致**。列文件前先跑 `git status --short`，以实际输出为准，不得凭记忆列。
+
+---
+
+## BS-005: 常见修改场景
+
+### 场景 A：新增实体
+1. `lib/domain/entities/xxx_entity.dart` 定义实体 (freezed/Equatable)
+2. `lib/data/models/xxx_model.dart` 定义 Model (freezed + json_serializable)
+3. `lib/domain/repositories/xxx_repository.dart` 定义接口
+4. `lib/data/repositories/xxx_repository_impl.dart` 实现
+4. `lib/presentation/bloc/xxx_bloc.dart` + Event/State
+
+### 场景 B：新增 API 接口
+1. `lib/data/datasources/remote/xxx_remote_datasource.dart` 添加 `@GET`/`@POST` 注解
+2. `flutter pub run build_runner build` 生成客户端代码
+3. `lib/data/repositories/xxx_repository_impl.dart` 调用
+
+### 场景 C：新增数据库表
+1. `lib/data/datasources/local/database.dart` 定义表 (`@UseMigrations`)
+2. `flutter pub run build_runner build` 生成 DAO
+3. `lib/data/datasources/local/xxx_local_datasource.dart` 封装 DAO
+
+---
+
+## BS-006: 调试技巧
+
+```bash
+# 代码生成
+flutter pub run build_runner build --delete-conflicting-outputs
+
+# 监听模式
+flutter pub run build_runner watch
+
+# 运行测试
+flutter test
+
+# 代码分析
+flutter analyze
+
+# 格式化
+dart format .
+
+# 运行应用
+flutter run
+```
+
+---
+
+## BS-007: 禁忌清单（参见 03-NEVER-RETRY.md）
+
+- ❌ Domain 导入 Data/Presentation
+- ❌ Domain 使用 Flutter 框架代码
+- ❌ UseCase 直接操作数据库/网络
+- ❌ RepositoryImpl 写业务规则
+- ❌ Bloc 直接调用 DataSource/RepositoryImpl
+- ❌ Widget 直接调用 Repository/UseCase
+- ❌ Entity 写业务逻辑
+- ❌ Domain 同步 await、硬编码异常
+
+---
+
+## BS-008: 归档步骤
+
+> 每日开发结束需执行标准化归档，保持 Spec 文档体系同步。
+
+1. **更新现状**: 同步 `01-STATE.md` (架构、模块、关键文件、已知问题)
+2. **记录决策**: 重大架构变更在 `02-DECISIONS.md` 新增 ADR
+3. **记录禁忌**: 新增反模式在 `03-NEVER-RETRY.md` 追加 NEVER-XXX
+4. **更新索引**: `00-INDEX.md` 同步文件清单
+
+> 原则：仅追加不回改，单文件不超 500 行。

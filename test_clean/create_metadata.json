@@ -1,0 +1,46 @@
+{
+  "tool": "flutter_scaffold",
+  "tool_version": "1.0.0",
+  "author": "Kingsley|Kaixin9611",
+  "created_at": "2026-11-30T10:01:00.626975",
+  "config": {
+    "name": "test_clean",
+    "path": "E:\\pythonFile\\Flutter_Scaffold_src",
+    "organization": "com.test",
+    "display_name": "TestClean",
+    "version": "1.1.0",
+    "platforms": [
+      "windows",
+      "linux",
+      "macos",
+      "web"
+    ],
+    "uac_level": "asInvoker",
+    "template": "clean_architecture",
+    "modules": [],
+    "auto_deps": false,
+    "verify_analyze": false,
+    "icon_path": "",
+    "dry_run": false,
+    "no_interaction": true,
+    "gui_path": true,
+    "project_root": "E:\\pythonFile\\Flutter_Scaffold_src\\test_clean",
+    "project_name_pascal": "TestClean",
+    "version_name": "1.1.0",
+    "version_code": 1,
+    "version_major": 1,
+    "version_minor": 1,
+    "version_patch": 0,
+    "version_build": 1,
+    "windows_company_name": "test",
+    "windows_product_name": "TestClean",
+    "windows_legal_copyright": "Copyright © 2026 test. All rights reserved.",
+    "windows_file_description": "TestClean"
+  },
+  "stats": {
+    "dirs": 0,
+    "files": 39,
+    "bytes": 71380,
+    "time": 0
+  }
+}

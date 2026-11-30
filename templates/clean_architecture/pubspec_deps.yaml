@@ -25,11 +25,10 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  bloc_test: ^9.1.7
   mocktail: ^1.0.4
   build_runner: ^2.4.13
-  freezed: ^2.5.7
+  freezed: ^2.3.2
   json_serializable: ^6.8.0
   retrofit_generator: ^9.1.2
-  injectable_generator: ^2.6.2
+  injectable_generator: ^2.4.4
   drift_dev: ^2.18.0
