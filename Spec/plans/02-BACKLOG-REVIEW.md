@@ -31,7 +31,7 @@
 - [x] P2 | 变异检查：逐条改实现验证测试变红 | 报告§8.2 | commit HEAD | 测试 test_mutation_watchdog.py (12 passed) + mutation_test.py 35% kill rate | 2026-11-29
 - [x] P2 | 补 CONTRIBUTING.md、CHANGELOG.md | 报告§2.2 | commit HEAD | 测试 test_contributing_changelog_watchdog.py (19 passed) | 2026-11-29
 - [x] P2 | NEVER-RETRY P2 条目转 pytest 骨架 | 报告§8.2 | commit HEAD | 测试 test_never_020/026/027.py (12 passed) | 2026-11-29
-- [ ] P2 | 补 CHANGELOG 自动生成（commit message 规范） | 报告§2.2 | 0.5d
+- [x] P2 | 补 CHANGELOG 自动生成（commit message 规范） | 报告§2.2 | commit HEAD | 测试 test_changelog_gen.py (9 passed) | 2026-11-30
 - [ ] P2 | 模板扩展：clean_architecture、minimal_counter 骨架 | 报告§11.3 | 2d
 
 ## P3 —— 长期优化
@@ -65,6 +65,7 @@
 - [x] P2 | 变异检查：逐条改实现验证测试变红 | commit HEAD | 测试 test_mutation_watchdog.py (12 passed) + mutation_test.py 35% kill rate | 2026-11-29
 - [x] P2 | 补 CONTRIBUTING.md、CHANGELOG.md | commit HEAD | 测试 test_contributing_changelog_watchdog.py (19 passed) | 2026-11-29
 - [x] P2 | NEVER-RETRY P2 条目转 pytest 骨架 | commit HEAD | 测试 test_never_020/026/027.py (12 passed) | 2026-11-29
+- [x] P2 | 补 CHANGELOG 自动生成（commit message 规范） | commit HEAD | 测试 test_changelog_gen.py (9 passed) | 2026-11-30
 
 ---
 
