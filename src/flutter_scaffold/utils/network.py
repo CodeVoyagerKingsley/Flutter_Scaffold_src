@@ -206,7 +206,11 @@ class RegionDetector:
 
 
 class HTTPProbe:
-    """HTTP 探测器 - 零依赖，使用 urllib"""
+    """HTTP 探测器 - 零依赖，使用 urllib
+    
+    核心原则：TLS 握手成功 = 网络通（不管 HTTP 状态码）
+    失败判据：TLS 握手失败、DNS 失败、TCP 连接超时、连接拒绝、连接重置
+    """
     
     def __init__(self, timeout: float = 30.0, read_timeout: float = 60.0):
         self.timeout = timeout
@@ -234,26 +238,24 @@ class HTTPProbe:
         探测单个 URL
         返回: (success, latency_ms, error_type, error_detail)
         
-        策略：
-        - 索引类 URL: 使用 HEAD（快速）
-        - 存储类 URL: 使用 GET + Range: bytes=0-0（避免 HEAD 400/403）
-        - 400/403/405 对存储 URL 视为"可达但拒绝 HEAD"，视为成功
+        核心原则：TLS 握手成功 = 网络通（不管 HTTP 状态码）
+        失败判据：TLS 握手失败、DNS 失败、TCP 连接超时、连接拒绝、连接重置
         """
         start = time.perf_counter()
         is_storage = self._is_storage_url(url)
         method = 'GET' if self._is_storage_url(url) else 'HEAD'
         
         try:
-            req = urllib.request.Request(url, method=method)
+            req = urllib.request.Request(url, method='GET' if is_storage else 'HEAD')
             req.add_header('User-Agent', 'flutter_scaffold_network_probe/1.0')
             if is_storage:
                 # 存储 URL 用 Range: bytes=0-0 只取 1 字节，避免下载大文件
                 req.add_header('Range', 'bytes=0-0')
             
-            # 创建 SSL 上下文
+            # 创建 SSL 上下文 - 严格验证证书
             ssl_context = ssl.create_default_context()
-            ssl_context.check_hostname = False
-            ssl_context.verify_mode = ssl.CERT_NONE
+            ssl_context.check_hostname = True
+            ssl_context.verify_mode = ssl.CERT_REQUIRED
             
             # 创建 opener
             opener = urllib.request.build_opener(
@@ -263,34 +265,37 @@ class HTTPProbe:
             # 设置超时
             with opener.open(req, timeout=self.timeout) as response:
                 latency_ms = int((time.perf_counter() - start) * 1000)
-                # 存储 URL: 200/206/400/403/405/416 都视为可达（HEAD/Range 不支持但服务存在）
-                if is_storage and response.status in (200, 206, 400, 403, 405, 416):
-                    return True, latency_ms, None, ""
-                # 非存储: 只接受 2xx
-                if not is_storage and 200 <= response.status < 300:
-                    return True, latency_ms, None, ""
-                latency_ms = int((time.perf_counter() - start) * 1000)
-                return False, latency_ms, FailureReason.HTTP_ERROR.value, f"HTTP {response.status}"
-                
-        except urllib.error.HTTPError as e:
-            # HTTPError 是 URLError 的子类，需先捕获
-            latency_ms = int((time.perf_counter() - start) * 1000)
-            # 存储 URL: 400/403/405/416 视为可达（服务存在但不支持 HEAD/Range）
-            if is_storage and e.code in (400, 403, 405, 416):
+                # TLS 握手成功 = 网络通（不管 HTTP 状态码）
                 return True, latency_ms, None, ""
-            error_type, error_detail = self._classify_urllib_error(e)
-            return False, latency_ms, error_type, str(e)
-        
+                
+        except ssl.SSLError as e:
+            # TLS 握手失败 = 网络不通（证书错误、协议不匹配、握手超时）
+            latency_ms = int((time.perf_counter() - start) * 1000)
+            return False, latency_ms, FailureReason.TLS_HANDSHAKE_FAILED.value, str(e)
+            
+        except urllib.error.HTTPError as e:
+            # HTTP 错误 = TLS 握手成功 = 网络通
+            latency_ms = int((time.perf_counter() - start) * 1000)
+            return True, latency_ms, None, ""
+            
         except urllib.error.URLError as e:
             latency_ms = int((time.perf_counter() - start) * 1000)
-            error_type, error_detail = self._classify_urllib_error(e)
-            return False, latency_ms, error_type, str(e)
+            # 区分：SSL 错误已在前面捕获，这里处理网络层错误
+            if isinstance(e.reason, ssl.SSLError):
+                return False, latency_ms, FailureReason.TLS_HANDSHAKE_FAILED.value, str(e.reason)
+            if isinstance(e.reason, socket.timeout):
+                return False, latency_ms, FailureReason.CONNECTION_TIMEOUT.value, "Connection timeout"
+            if isinstance(e.reason, socket.gaierror):
+                return False, latency_ms, FailureReason.DNS_FAILURE.value, str(e.reason)
+            if isinstance(e.reason, ConnectionRefusedError):
+                return False, latency_ms, FailureReason.NETWORK_UNREACHABLE.value, "Connection refused"
+            if isinstance(e.reason, ConnectionResetError):
+                return False, latency_ms, FailureReason.PROXY_INTERFERENCE.value, "Connection reset (possible proxy interference)"
+            return False, latency_ms, FailureReason.NETWORK_UNREACHABLE.value, str(e.reason)
+        
         except socket.timeout:
             latency_ms = int((time.perf_counter() - start) * 1000)
             return False, latency_ms, FailureReason.CONNECTION_TIMEOUT.value, "Connection timeout"
-        except ssl.SSLError as e:
-            latency_ms = int((time.perf_counter() - start) * 1000)
-            return False, latency_ms, FailureReason.TLS_HANDSHAKE_FAILED.value, str(e)
         except socket.gaierror as e:
             latency_ms = int((time.perf_counter() - start) * 1000)
             return False, latency_ms, FailureReason.DNS_FAILURE.value, str(e)
