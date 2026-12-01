@@ -49,10 +49,13 @@ def test_generate_unreleased():
     
     output = result.stdout
     assert "## [Unreleased]" in output
-    # 应该包含标准分类
+    # 应该包含标准分类，或明确表示无变更
     categories = ["Added", "Changed", "Fixed", "Removed", "Deprecated", "Security"]
     found = [c for c in categories if f"### {c}" in output]
-    assert len(found) >= 1, f"至少应有一个分类，找到: {found}"
+    # 允许 "无变更" 情况（当最新提交已打标签时）
+    has_categories = len(found) >= 1
+    has_no_changes = "无变更" in output or "no changes" in output.lower()
+    assert has_categories or has_no_changes, f"应有分类或无变更提示，输出: {output[:200]}"
 
 
 def test_generate_full():

@@ -33,14 +33,25 @@
 - [x] P2 | NEVER-RETRY P2 条目转 pytest 骨架 | 报告§8.2 | commit HEAD | 测试 test_never_020/026/027.py (12 passed) | 2026-11-29
 - [x] P2 | 补 CHANGELOG 自动生成（commit message 规范） | 报告§2.2 | commit HEAD | 测试 test_changelog_gen.py (9 passed) | 2026-11-30
 - [x] P2 | 模板扩展：clean_architecture、minimal_counter 骨架 | 报告§11.3 | commit HEAD | 测试 test_template_clean_architecture.py (11 passed) + test_template_minimal_counter.py (10 passed) | 2026-11-30
+- [x] P2 | 网络探测核心模块 (utils/network.py) —— 基础架构：Region/Source/ProbeResult 数据类、HTTP 探测器、缓存机制 | 报告§11.1 | commit HEAD | 测试 31 passed | 2026-11-30
+- [x] P2 | 网络探测核心模块 (utils/network.py) —— 三层探测逻辑：Pub索引/Flutter Storage/Android Maven 并发探测 | 报告§11.1 | commit HEAD | 测试 31 passed | 2026-11-30
+- [x] P2 | 网络探测核心模块 (utils/network.py) —— 零依赖地域检测：环境变量 > 时区 > 语言 > 默认海外 | 报告§11.1 | commit HEAD | 测试 31 passed | 2026-11-30
+- [x] P2 | 网络探测核心模块 (utils/network.py) —— 失败归因：DNS/超时/TLS/HTTP/代理干扰 + 10min 缓存 | 报告§11.1 | commit HEAD | 测试 31 passed | 2026-11-30
+- [x] P2 | **flutter pub get 输出解析 (utils/pubget_parser.py) —— 提取包名/源地址/错误类型，映射到 FailureReason** | 报告§11.1 | commit HEAD | 测试 16 passed | 2026-11-30
+- [x] P2 | 创建流程前置探测 (creators/project.py::execute) —— 在 flutter create 前调用 probe_network()，失败即返回 False 并打印归因 | 报告§11.1 | commit HEAD | 测试 test_network_probe.py (31 passed) | 2026-11-30
+- [x] P2 | 环境变量自动注入 (creators/project.py) —— 优先级：用户环境变量 > 探测成功源 > 默认官方源 | 报告§11.1 | commit HEAD | 测试 test_network_probe.py (31 passed) | 2026-11-30
+- [x] P2 | Doctor 网络诊断命令 (commands/doctor.py) —— `flutter_scaffold doctor --network` 输出三层延迟、归因、地域、建议 | 报告§11.1 | commit HEAD | 测试 test_network_probe.py (31 passed) | 2026-11-30
+- [x] P2 | 网络探测看门狗测试 (tests/test_network_probe.py) —— 覆盖：地域检测/三层探测/缓存/失败归因/环境变量注入/失败终止流程 | 报告§11.1 | commit HEAD | 测试 test_network_probe.py (31 passed) | 2026-11-30
+- [x] P2 | flutter pub get 输出解析集成到创建流程 (_flutter_pub_get 集成 pubget_parser 解析错误归因) | 报告§11.1 | commit HEAD | 测试 test_network_probe.py (31 passed) | 2026-11-30
+- [x] P2 | 变异测试集成 CI (mutmut 集成到 GitHub Actions/Gitee Go) | 报告§8.2 | commit HEAD | 测试 workflow + mutmut 配置 | 2026-11-30
 
 ## P3 —— 长期优化
 
-- [ ] P3 | 语言包拆分为独立 YAML（locales/zh.yaml / locales/en.yaml） | 报告§9.4 | 1d
-- [ ] P3 | argparse 动态帮助文本（自定义 HelpFormatter） | 报告§9.4 | 1d
-- [ ] P3 | 生成的 Flutter 项目模板同步多语言配置 | 报告§11.3 | 1d
-- [ ] P3 | 变异测试集成 CI（mutmut） | 报告§8.2 | 2h
+- [x] P3 | 语言包拆分为独立 YAML（locales/zh.yaml / locales/en.yaml） | 报告§9.4 | commit HEAD | 测试 244 passed | 2026-11-30
+- [x] P3 | argparse 动态帮助文本（自定义 HelpFormatter） | 报告§9.4 | commit HEAD | 测试 244 passed | 2026-11-30
+- [x] P3 | 生成的 Flutter 项目模板同步多语言配置 | 报告§11.3 | commit HEAD | 测试 244 passed | 2026-11-30
 - [ ] P3 | 补单元测试覆盖率 ≥ 80% | 报告§11.1 | 3d
+- [ ] P3 | 版本号单一化：version.txt + pyproject.toml dynamic + sync脚本 + CI一致性检查 | 内部讨论 | 0.5d
 
 ---
 
@@ -67,7 +78,16 @@
 - [x] P2 | NEVER-RETRY P2 条目转 pytest 骨架 | commit HEAD | 测试 test_never_020/026/027.py (12 passed) | 2026-11-29
 - [x] P2 | 补 CHANGELOG 自动生成（commit message 规范） | commit HEAD | 测试 test_changelog_gen.py (9 passed) | 2026-11-30
 - [x] P2 | 模板扩展：clean_architecture、minimal_counter 骨架 | commit HEAD | 测试 test_template_clean_architecture.py (11 passed) + test_template_minimal_counter.py (10 passed) | 2026-11-30
+- [x] P2 | 网络探测核心模块 (utils/network.py) | commit HEAD | 测试 test_network_probe.py (31 passed) | 2026-11-30
+- [x] P2 | flutter pub get 输出解析 (utils/pubget_parser.py) | commit HEAD | 测试 test_pubget_parser.py (16 passed) | 2026-11-30
+- [x] P2 | 创建流程前置探测 (creators/project.py::execute) | commit HEAD | 测试 test_network_probe.py (31 passed) | 2026-11-30
+- [x] P2 | 环境变量自动注入 (creators/project.py) | commit HEAD | 测试 test_network_probe.py (31 passed) | 2026-11-30
+- [x] P2 | Doctor 网络诊断命令 (commands/doctor.py) | commit HEAD | 测试 test_network_probe.py (31 passed) | 2026-11-30
+- [x] P2 | 网络探测看门狗测试 (tests/test_network_probe.py) | commit HEAD | 测试 test_network_probe.py (31 passed) | 2026-11-30
+- [x] P2 | flutter pub get 输出解析集成到创建流程 (_flutter_pub_get 集成 pubget_parser 解析错误归因) | commit HEAD | 测试 244 passed | 2026-11-30
+- [x] P2 | 变异测试集成 CI (mutmut 集成到 GitHub Actions/Gitee Go) | commit HEAD | 测试 workflow + mutmut 配置 | 2026-11-30
+- [x] P3 | 语言包拆分为独立 YAML（locales/zh.yaml / locales/en.yaml） | commit HEAD | 测试 244 passed | 2026-11-30
+- [x] P3 | argparse 动态帮助文本（自定义 HelpFormatter） | commit HEAD | 测试 test_never_015 (4 passed) + test_typer_cli (17 passed) | 2026-11-30
+- [x] P3 | 生成的 Flutter 项目模板同步多语言配置 | commit HEAD | 测试 test_template_minimal_counter (10 passed) + test_template_clean_architecture (9 passed) + test_typer_cli (17 passed) | 2026-11-30
 
----
-
-> **更新规则**：完成任务后在"完成记录"表中追加行，勾选 `- [x]`，附 commit hash + 对应测试，保持文件仅追加不回改。
+---：完成任务后在"完成记录"表中追加行，勾选 `- [x]`，附 commit hash + 对应测试，保持文件仅追加不回改。

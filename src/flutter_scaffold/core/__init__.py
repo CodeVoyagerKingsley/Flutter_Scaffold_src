@@ -1,7 +1,7 @@
 # Core module
 
 from .config import ProjectConfig
-from .constants import LANG, CURRENT_LANG, L, __tool_name__, __version__, __author__, DEFAULT_PLATFORMS, PLATFORM_CHOICES, UAC_LEVELS, UAC_LEVELS_EN, DEFAULT_PLATFORMS
+from .constants import CURRENT_LANG, L, __tool_name__, __version__, __author__, DEFAULT_PLATFORMS, PLATFORM_CHOICES, UAC_LEVELS, UAC_LEVELS_EN, get_current_language, get_lang_dict, save_language
 from .template_engine import TemplateEngine
 from .exceptions import (
     ScaffoldError, TemplateError, ValidationError, TemplateNotFoundError,
@@ -20,7 +20,6 @@ __all__ = [
     "DependencyError",
     "FilesystemError",
     "UserCancelledError",
-    "LANG",
     "CURRENT_LANG",
     "L",
     "__tool_name__",
@@ -30,5 +29,7 @@ __all__ = [
     "PLATFORM_CHOICES",
     "UAC_LEVELS",
     "UAC_LEVELS_EN",
-    "DEFAULT_PLATFORMS",
+    "get_current_language",
+    "get_lang_dict",
+    "save_language",
 ]

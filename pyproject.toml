@@ -90,6 +90,7 @@ addopts = "-v --strict-markers --strict-config"
 testpaths = ["tests"]
 markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "asyncio: marks tests as async",
 ]
 
 [tool.mutmut]

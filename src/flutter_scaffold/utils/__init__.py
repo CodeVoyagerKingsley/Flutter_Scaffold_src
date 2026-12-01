@@ -13,6 +13,11 @@ from .validation import (
 )
 from .icons import generate_icons
 from .filesystem import pick_folder_gui, pick_file_gui
+from .network import (
+    Region, SourceType, Source, ProbeAttempt, ProbeResult,
+    FailureReason, ProbeCache, RegionDetector, HTTPProbe, NetworkProbe,
+    CHINA_SOURCES, OVERSEA_SOURCES, probe_network, setup_network_env,
+)
 
 __all__ = [
     "console", "print_banner", "print_error", "print_success", "print_warning", "print_info",
@@ -23,4 +28,8 @@ __all__ = [
     "validate_project_name", "validate_reverse_domain", "validate_version",
     "validate_path", "validate_url", "to_pascal_case", "to_snake_case",
     "generate_icons", "pick_folder_gui", "pick_file_gui",
+    # network module exports
+    "Region", "SourceType", "Source", "ProbeAttempt", "ProbeResult",
+    "FailureReason", "ProbeCache", "RegionDetector", "HTTPProbe", "NetworkProbe",
+    "CHINA_SOURCES", "OVERSEA_SOURCES", "probe_network", "setup_network_env",
 ]

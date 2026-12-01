@@ -87,12 +87,14 @@ def _show_full_help():
     from rich.panel import Panel
     from rich.text import Text
     import sys
+    from ..core.constants import get_current_language
     
     # 强制刷新所有输出
     sys.stdout.flush()
     sys.stderr.flush()
     
-    parser = build_parser_v2()
+    lang = get_current_language()
+    parser = build_parser_v2(lang=lang)
     
     # 主帮助
     console.print("\n" + "=" * 80)
@@ -102,7 +104,7 @@ def _show_full_help():
     sys.stderr.flush()
     
     # 主命令帮助
-    parser = build_parser_v2()
+    parser = build_parser_v2(lang=lang)
     parser.print_help()
     sys.stdout.flush()
     sys.stderr.flush()
@@ -129,14 +131,15 @@ def _show_full_help():
             sys.stderr.flush()
     
     # 使用示例
-    console.print("[bold cyan]使用示例:[/bold cyan]")
+    from ..core.constants import L
+    console.print(f"[bold cyan]{L.get('doctor_network_suggestions', '使用示例:')}:[/bold cyan]")
     console.print("  flutter_scaffold create -n my_app -o com.example -p ./my_apps")
     console.print("  flutter_scaffold patch --project ./my_app --org com.new.org")
     console.print("  flutter_scaffold verify --project ./my_app --strict")
     console.print("  flutter_scaffold doctor --deep-scan")
     console.print("  flutter_scaffold doctor --deep-scan --verbose")
     console.print()
-    console.print("[dim]提示: 每个子命令支持 -h/--help 查看详细参数[/dim]")
+    console.print(f"[dim]{L.get('press_enter', '提示: 每个子命令支持 -h/--help 查看详细参数')}[/dim]")
     sys.stdout.flush()
     sys.stderr.flush()
 
@@ -763,81 +766,11 @@ def _check_project_env(console) -> str:
 
 def build_parser():
     """构建兼容性解析器（向后兼容）"""
-    from .parser import build_parser_v2
-    return build_parser_v2()
+    from .parser import build_parser
+    return build_parser()
 
 
 def build_parser_v2():
     """构建参数解析器 (v2 - 手动构建子命令)"""
-    import argparse
-    
-    parser = argparse.ArgumentParser(
-        prog="flutter_scaffold",
-        description="Flutter 专用脚手架生成器 - 从零到可跑的 MVVM 项目一条龙",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-        add_help=False,
-    )
-    
-    # 全局参数
-    parser.add_argument("-h", "--help", action="help", help="显示帮助并退出")
-    parser.add_argument("-v", "--version", action="version", version="flutter_scaffold 1.0.0")
-    parser.add_argument("--no-color", action="store_true", help="禁用彩色输出")
-    parser.add_argument("--log-file", type=str, help="记录完整日志到文件")
-    parser.add_argument("--config", type=str, help="指定模板配置文件")
-    
-    subparsers = parser.add_subparsers(dest="command", metavar="COMMAND")
-    
-    # create 子命令
-    create_parser = subparsers.add_parser("create", help="创建新 Flutter 项目", add_help=False)
-    create_parser.add_argument("-h", "--help", action="help", help="显示帮助并退出")
-    create_parser.add_argument("-n", "--name", type=str, help="项目名 (snake_case)")
-    create_parser.add_argument("-p", "--path", type=str, help="保存目录")
-    create_parser.add_argument("-o", "--org", type=str, help="组织标识符 (反向域名)")
-    create_parser.add_argument("--display-name", type=str, help="应用显示名")
-    create_parser.add_argument("--version", type=str, default="1.0.0+1", help="版本号")
-    create_parser.add_argument("--platforms", type=str, help="目标平台 (逗号分隔)")
-    create_parser.add_argument("--uac-level", choices=["asInvoker", "highestAvailable", "requireAdministrator"], default="asInvoker")
-    create_parser.add_argument("--template", type=str, default="base_mvvm", help="模板名或路径")
-    create_parser.add_argument("--modules", type=str, help="启用模块 (逗号分隔)")
-    create_parser.add_argument("--auto-deps", action="store_true", default=True, help="自动 pub add/get")
-    create_parser.add_argument("--no-auto-deps", dest="auto_deps", action="store_false")
-    create_parser.add_argument("--verify-analyze", action="store_true", default=True, help="创建后 analyze 零容忍")
-    create_parser.add_argument("--no-verify-analyze", dest="verify_analyze", action="store_false")
-    create_parser.add_argument("--no-interaction", action="store_true", help="非交互模式")
-    create_parser.add_argument("--gui-path", action="store_true", default=True, help="启用 GUI 文件夹选择")
-    create_parser.add_argument("--no-gui-path", dest="gui_path", action="store_false")
-    create_parser.add_argument("--icon", type=str, help="应用图标源文件")
-    create_parser.add_argument("--dry-run", action="store_true", help="仅预览，不落盘")
-    
-    # patch 子命令
-    patch_parser = subparsers.add_parser("patch", help="修改现有项目", add_help=False)
-    patch_parser.add_argument("-h", "--help", action="help", help="显示帮助并退出")
-    patch_parser.add_argument("--project", type=str, required=True, help="项目路径")
-    patch_parser.add_argument("--org", type=str, help="新组织标识符")
-    patch_parser.add_argument("--display-name", type=str, help="新显示名称")
-    patch_parser.add_argument("--version", type=str, help="新版本号")
-    patch_parser.add_argument("--uac-level", choices=["asInvoker", "highestAvailable", "requireAdministrator"], help="UAC 级别")
-    patch_parser.add_argument("--windows-company-name", type=str, help="Windows 公司名")
-    patch_parser.add_argument("--windows-legal-copyright", type=str, help="Windows 版权声明")
-    patch_parser.add_argument("--icon", type=str, help="新图标路径")
-    patch_parser.add_argument("--add-deps", type=str, help="添加依赖 (逗号分隔)")
-    patch_parser.add_argument("--remove-deps", type=str, help="移除依赖 (逗号分隔)")
-    patch_parser.add_argument("--verify-analyze", action="store_true", default=True, help="完成后 analyze")
-    patch_parser.add_argument("--interactive", action="store_true", help="交互式修改")
-    
-    # verify 子命令
-    verify_parser = subparsers.add_parser("verify", help="验收检查", add_help=False)
-    verify_parser.add_argument("-h", "--help", action="help", help="显示帮助并退出")
-    verify_parser.add_argument("--project", type=str, required=True, help="项目路径")
-    verify_parser.add_argument("--strict", action="store_true", default=True, help="零容忍模式")
-    
-    # doctor 子命令
-    doctor_parser = subparsers.add_parser("doctor", help="环境体检", add_help=False)
-    doctor_parser.add_argument("-h", "--help", action="help", help="显示帮助并退出")
-    doctor_parser.add_argument("--verbose", action="store_true", help="详细输出")
-    doctor_parser.add_argument("--deep-scan", action="store_true", help="深度扫描（需要管理员权限，读取系统环境变量 HKLM、扫描系统级工具）")
-    
-    # help 子命令
-    subparsers.add_parser("help", help="显示帮助", add_help=False)
-    
-    return parser
+    from .parser import build_parser_v2
+    return build_parser_v2()

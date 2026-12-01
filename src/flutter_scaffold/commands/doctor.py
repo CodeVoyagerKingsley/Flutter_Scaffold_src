@@ -314,6 +314,8 @@ class DoctorCommand(BaseCommand):
         
         parser.add_argument("--deep-scan", action="store_true",
                           help=L["doctor_arg_deep_scan"])
+        parser.add_argument("--network", action="store_true",
+                          help=L["doctor_arg_network"])
         
         self.add_common_args(parser)
         return parser
@@ -400,18 +402,75 @@ class DoctorCommand(BaseCommand):
             for err in results["errors"]:
                 console.print(f"[red]{L['doctor_errors_title']}: {err}[/red]")
 
-    def execute(self, args) -> int:
-        """执行环境体检命令"""
-        console.print(Panel(f"[bold]{L['doctor_panel_title']}[/bold]", border_style="cyan"))
+    def _run_network_diagnosis(self) -> int:
+        """网络诊断模式：三层探测 + 归因 + 建议"""
+        import asyncio
+        from ..utils.network import probe_network, setup_network_env, Region
+        from rich.table import Table
+        from rich.panel import Panel
         
-        # 深度扫描：启动高权限子进程
+        console.print(Panel(f"[bold]{L['doctor_network_title']}[/bold]", border_style="cyan"))
+        console.print(f"[cyan]{L['doctor_network_probing']}[/cyan]")
+        
+        # 执行网络探测
+        probe_result = asyncio.run(probe_network())
+        
+        # 显示结果表格
+        table = Table(title=L["doctor_network_results_title"], show_lines=True, box=BOX_ASCII)
+        table.add_column(L["doctor_network_cols"][0], style="cyan")
+        table.add_column(L["doctor_network_cols"][1], style="magenta")
+        table.add_column(L["doctor_network_cols"][2], style="dim")
+        table.add_column(L["doctor_network_cols"][3], style="yellow")
+        
+        # 添加探测结果行
+        for attempt in probe_result.attempts:
+            status = f"[green]{L['doctor_network_ok']}[/green]" if attempt.success else f"[red]{L['doctor_network_fail']}[/red]"
+            latency = f"{attempt.latency_ms}ms" if attempt.success else "-"
+            error = attempt.error_detail if attempt.error_type else "-"
+            table.add_row(
+                f"{attempt.source_name} ({attempt.source_type.value})",
+                status,
+                latency,
+                error
+            )
+        
+        console.print(table)
+        
+        # 显示汇总
+        if probe_result.success:
+            console.print(f"\n[green]{L['doctor_network_success'].format(probe_result.source_used, probe_result.latency_ms)}[/green]")
+            console.print(f"[dim]{L['doctor_network_region'].format(probe_result.region.value)}[/dim]")
+            
+            # 设置环境变量
+            network_env = setup_network_env(probe_result)
+            if network_env:
+                console.print(f"\n[dim]{L['doctor_network_env_set']}[/dim]")
+                for k, v in network_env.items():
+                    console.print(f"  [dim]{k}={v}[/dim]")
+            
+            return 0
+        else:
+            console.print(f"\n[red]{L['doctor_network_fail']}[/red]")
+            console.print(f"[red]{L['doctor_network_fail_reason'].format(probe_result.error_reason)}[/red]")
+            console.print(f"\n[yellow]{L['doctor_network_suggestions']}[/yellow]")
+            for suggestion in [
+                L["doctor_network_suggest_proxy"],
+                L["doctor_network_suggest_vpn"],
+                L["doctor_network_suggest_region"],
+                L["doctor_network_suggest_official"],
+            ]:
+                console.print(f"  [dim]• {suggestion}[/dim]")
+            
+            return 1
+
+    def execute(self, args) -> int:
+        
+        # 网络诊断模式：优先处理，完成即返回
+        if getattr(args, "network", False):
+            return self._run_network_diagnosis()
+        
+        # 初始化深度扫描结果
         deep_scan_results = None
-        if getattr(args, "deep_scan", False):
-            console.print(f"[yellow]{L['doctor_deep_scan_start']}[/yellow]")
-            deep_scan_results = self._run_deep_scan()
-            if deep_scan_results and deep_scan_results.get("errors"):
-                for err in deep_scan_results["errors"]:
-                    console.print(f"[red]{L['doctor_deep_scan_error'].format(err)}[/red]")
         
         # 查找 flutter.bat 全路径，并构造包含 Flutter SDK bin 的环境变量
         flutter_path = _find_flutter()

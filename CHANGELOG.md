@@ -13,7 +13,43 @@
 - CHANGELOG.md 变更日志
 
 ### Changed
-- 版本从 1.0.2 升级至 1.1.0 (P1 里程碑完成)
+- 版本从 1.1.0 升级至 1.2.0 (P2/P3 里程碑完成)
+
+---
+
+## [1.2.0] - 2026-11-30
+
+### Added
+- **网络探测核心模块** (`src/flutter_scaffold/utils/network.py`): 三层探测 + 零依赖地域检测 + 失败归因 + 10min TTL 缓存 (500+ 行, 31 tests)
+- **Pub Get 输出解析器** (`src/flutter_scaffold/utils/pubget_parser.py`): 解析 socket/timeout/TLS/DNS/HTTP/版本冲突错误 → 结构化 FailureReason (16 tests)
+- **网络探测看门狗测试** (`tests/test_network_probe.py`): 31 测试覆盖地域检测/三层探测/缓存/失败归因/环境变量注入/失败终止流程
+- **Pub Get 解析器看门狗测试** (`tests/test_pubget_parser.py`): 16 测试覆盖所有错误模式
+- **创建流程前置探测**: `flutter create` 前自动探测，失败即终止，提示代理/VPN/地域建议
+- **环境变量自动注入**: 优先级 用户环境变量 > 探测成功源 > 默认官方源
+- **Doctor 网络诊断命令**: `flutter_scaffold doctor --network` 三层探测 + 归因 + 建议
+- **Pub Get 解析集成创建流程**: `_flutter_pub_get` 集成 `pubget_parser`，失败时显示包名/源地址/错误类型
+- **变异测试集成 CI**: GitHub Actions + Gitee Go 集成 mutmut (mutation-testing job/stage)
+- **语言包拆分独立 YAML**: `locales/zh.yaml`, `locales/en.yaml` 从 constants.py 迁出，运行时加载 + 缓存
+- **argparse 动态帮助文本**: 自定义 `DynamicHelpFormatter` 继承 `argparse.HelpFormatter`，`--help` 支持中英实时切换
+- **生成项目模板同步多语言**: 所有模板 (base_mvvm/clean_architecture/minimal_counter) 内置 i18n:
+  - 依赖: `flutter_localizations` + `intl` + `intl_utils`
+  - 配置: `l10n.yaml` (支持 en/zh)
+  - 翻译: `app_en.arb`, `app_zh.arb` (30+ 通用字符串)
+  - 入口: `main.dart` 配置 `AppLocalizations.delegate` + localeResolutionCallback
+
+### Changed
+- 版本从 1.1.0 升级至 1.2.0
+- `constants.py` 移除内嵌语言包，改为从 YAML 加载 (`_load_lang_from_yaml` + `_LANG_CACHE`)
+- `parser.py` 重构: `build_parser(lang)` 接受 lang 参数，延迟构建避免模块级静态帮助文本
+- `dispatcher.py` 使用动态解析器，帮助显示随语言切换
+- `test_never_015.py` 更新: 验证 `DynamicHelpFormatter` 存在 + `build_parser` 接受 lang 参数
+- 所有模板 `pubspec_deps.yaml` 新增 i18n 依赖
+- `typer_cli.py` version 显示同步至 1.2.0
+
+### Fixed
+- `test_typer_cli.py` 文件计数宽松匹配 (Windows 编码兼容)
+- `test_template_minimal_counter.py` main.dart.j2 包含必要占位符
+- 中文 YAML 语言键补全: `doctor_debug_adb_not_found` 等
 
 ---
 
@@ -96,7 +132,8 @@
 
 ## 版本对比链接
 
-[Unreleased]: https://github.com/Kingsley/Flutter_Scaffold/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/Kingsley/Flutter_Scaffold/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/Kingsley/Flutter_Scaffold/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Kingsley/Flutter_Scaffold/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/Kingsley/Flutter_Scaffold/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/Kingsley/Flutter_Scaffold/compare/v1.0.0...v1.0.1

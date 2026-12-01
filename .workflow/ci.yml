@@ -16,3 +16,13 @@ stages:
         commands:
           - pip install -e ".[dev]"
           - python -m pytest tests/ -m "not slow" -v
+
+  - stage: mutation-testing
+    displayName: 变异测试
+    steps:
+      - step: build@python
+        name: mutmut
+        pythonVersion: '3.13'
+        commands:
+          - pip install -e ".[dev]"
+          - python -m mutmut run --paths-to-mutate=src/flutter_scaffold --tests-dir=tests --runner="python -m pytest tests/ -x -q --tb=short" --max-runtime=1800

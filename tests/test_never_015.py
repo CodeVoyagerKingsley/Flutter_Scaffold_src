@@ -29,6 +29,11 @@ def test_argparse_parser_not_built_at_module_level():
     parser_file = SRC / "cli" / "parser.py"
     content = parser_file.read_text(encoding="utf-8")
     tree = ast.parse(content)
+    
+    # 为 AST 节点添加 parent 属性
+    for node in ast.walk(tree):
+        for child in ast.iter_child_nodes(node):
+            child.parent = node
 
     # 检查模块级别没有直接调用 build_parser() 或 build_parser_v2()
     for node in ast.walk(tree):
@@ -80,22 +85,30 @@ def test_interactive_menu_uses_language_system():
     assert not missing, f"交互菜单缺少语言键: {missing}"
 
 
-def test_no_dynamic_help_formatter_yet():
-    """确认未实现动态 HelpFormatter（进阶方案未实施）"""
+def test_dynamic_help_formatter_implemented():
+    """确认已实现动态 HelpFormatter（进阶方案已实施）"""
     parser_file = SRC / "cli" / "parser.py"
     content = parser_file.read_text(encoding="utf-8")
     
-    # 不应有自定义 HelpFormatter
-    assert "HelpFormatter" not in content, \
-        "未实施进阶方案前，不应有自定义 HelpFormatter"
+    # 应有自定义 DynamicHelpFormatter
+    assert "DynamicHelpFormatter" in content, \
+        "已实施进阶方案，应有自定义 DynamicHelpFormatter"
     
-    # 不应有延迟构建解析器的 lang 参数
+    # 应继承自 argparse.HelpFormatter
+    assert "argparse.HelpFormatter" in content, \
+        "DynamicHelpFormatter 应继承自 argparse.HelpFormatter"
+    
+    # build_parser 应接受 lang 参数
     tree = ast.parse(content)
     for node in ast.walk(tree):
         if isinstance(node, ast.FunctionDef) and node.name in ("build_parser", "build_parser_v2"):
             args = [arg.arg for arg in node.args.args]
-            assert "lang" not in args and "language" not in args, \
-                "build_parser 不应接受 lang 参数（进阶方案未实施）"
+            assert "lang" in args, \
+                "build_parser 应接受 lang 参数（进阶方案已实施）"
+    
+    # help 字符串应使用字典格式支持多语言
+    assert '"zh"' in content and '"en"' in content, \
+        "帮助文本应包含中英文字典格式"
 
 
 if __name__ == "__main__":

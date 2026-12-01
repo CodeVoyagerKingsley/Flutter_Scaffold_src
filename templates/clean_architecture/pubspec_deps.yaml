@@ -1,6 +1,8 @@
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   # 核心依赖
   provider: ^6.1.5
   equatable: ^2.0.5
@@ -32,3 +34,4 @@ dev_dependencies:
   retrofit_generator: ^9.1.2
   injectable_generator: ^2.4.4
   drift_dev: ^2.18.0
+  intl_utils: ^2.8.0

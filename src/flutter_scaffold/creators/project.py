@@ -24,6 +24,8 @@ from ..utils.console import console, print_success, print_error, print_warning
 from ..utils.filesystem import ensure_dir, pick_folder_gui
 from ..utils.icons import IconGenerator
 from ..templates.manager import TemplateManager
+from ..utils.network import probe_network, setup_network_env, Region
+from ..utils.pubget_parser import parse_pubget_output, map_to_failure_reason
 
 
 class ProjectCreator:
@@ -78,14 +80,30 @@ class ProjectCreator:
             self._show_dry_run_tree()
             return True
         
+        # 0. 网络探测（在 flutter create 之前）
+        self.console.print("[cyan]正在探测网络连通性...[/cyan]")
+        probe_result = probe_network()
+        if not probe_result.success:
+            print_error(f"网络探测失败: {probe_result.error_reason}")
+            print_error("请检查网络连接、代理设置或 VPN 分流规则")
+            print_error("可通过 FLUTTER_SCAFFOLD_REGION=china|oversea 强制指定地域")
+            return False
+        
+        # 设置网络环境变量（优先级：用户环境变量 > 探测成功源 > 默认官方源）
+        network_env = setup_network_env(probe_result)
+        for key, value in network_env.items():
+            if key not in os.environ:
+                os.environ[key] = value
+        
+        self.console.print(f"[green]网络探测通过[/green] (地域: {probe_result.region.value}, 源: {probe_result.source_used}, 延迟: {probe_result.latency_ms}ms)")
+        
         # 1. 检查目标目录
         target_dir = Path(self.config.project_root)
         if target_dir.exists():
-            if not self.config.no_interaction:
-                from ..utils.prompts import confirm_overwrite
-                if not confirm_overwrite(str(target_dir)):
-                    self.console.print("[yellow]已取消[/yellow]")
-                    return False
+            from ..utils.prompts import confirm_overwrite
+            if not confirm_overwrite(str(target_dir)):
+                self.console.print("[yellow]已取消[/yellow]")
+                return False
             shutil.rmtree(target_dir)
         
         target_dir.mkdir(parents=True, exist_ok=True)
@@ -389,8 +407,18 @@ class ProjectCreator:
             progress.update(task, completed=1)
             
             if result.returncode != 0:
-                print_error("flutter pub get 失败")
-                console.print(result.stderr)
+                # 解析 pub get 输出，提取错误详情
+                errors = parse_pubget_output(result.stdout, result.stderr)
+                if errors:
+                    print_error("flutter pub get 失败")
+                    for error in errors:
+                        pkg = f" [{error['package']}]" if error.get('package') else ""
+                        src = f" @ {error['source_url']}" if error.get('source_url') else ""
+                        reason = error.get('failure_reason', 'unknown')
+                        print_error(f"  {error['error_type']}{pkg}{src}: {reason} - {error['raw_output']}")
+                else:
+                    print_error("flutter pub get 失败")
+                    console.print(result.stderr)
                 return False
             print_success("依赖安装完成")
             return True

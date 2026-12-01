@@ -125,9 +125,11 @@ def test_keyboardinterrupt_coverage():
 
 def test_cancelled_key_exists():
     """语言包必须包含 cancelled 键"""
-    constants_file = Path(__file__).parent.parent / "src" / "flutter_scaffold" / "core" / "constants.py"
-    content = constants_file.read_text(encoding="utf-8")
-    assert "'cancelled'" in content or '"cancelled"' in content, "constants.py 缺少 cancelled 语言键"
+    # 检查中文和英文 YAML 语言包
+    for lang in ("zh", "en"):
+        yaml_file = Path(__file__).parent.parent / "src" / "flutter_scaffold" / "locales" / f"{lang}.yaml"
+        content = yaml_file.read_text(encoding="utf-8")
+        assert "cancelled:" in content, f"{lang}.yaml 缺少 cancelled 语言键"
 
 
 if __name__ == "__main__":

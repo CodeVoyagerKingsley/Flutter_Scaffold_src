@@ -173,6 +173,7 @@ def doctor_cmd(
     ctx: typer.Context,
     verbose: bool = typer.Option(False, "-v", "--verbose", help="详细输出"),
     deep_scan: bool = typer.Option(False, "--deep-scan", help="深度扫描（需要管理员权限）"),
+    network: bool = typer.Option(False, "--network", help="网络诊断模式：三层探测 + 归因 + 建议"),
 ):
     """环境体检: Flutter/Dart/Git/CMake/Ninja/Visual Studio/ADB 等"""
     cmd = DoctorCommand()
@@ -181,6 +182,7 @@ def doctor_cmd(
     args = Args()
     args.verbose = verbose
     args.deep_scan = deep_scan
+    args.network = network
     args.no_color = ctx.obj.get("no_color", False)
     args.log_file = ctx.obj.get("log_file")
     args.config = ctx.obj.get("config")

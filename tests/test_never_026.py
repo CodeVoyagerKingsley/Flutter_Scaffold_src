@@ -32,8 +32,8 @@ def test_github_ci_uses_addopts():
     """GitHub Actions CI 应让 addopts 生效"""
     content = GITHUB_CI_FILE.read_text(encoding="utf-8")
     
-    # 不应硬编码 -q --tb=short 覆盖 addopts
-    pytest_lines = [line for line in content.split('\n') if 'pytest' in line]
+    # 不应硬编码 -q --tb=short 覆盖 addopts（排除 mutmut 命令）
+    pytest_lines = [line for line in content.split('\n') if 'pytest' in line and 'mutmut' not in line]
     for line in pytest_lines:
         # 不应同时包含 -q 和 --tb=short（这会覆盖 addopts 的 -v）
         has_q = '-q' in line
@@ -41,7 +41,7 @@ def test_github_ci_uses_addopts():
         if has_q and has_tb_short:
             # 这种组合会覆盖 addopts，应该避免
             assert False, f"GitHub CI 包含覆盖 addopts 的参数: {line.strip()}"
-    
+        
     # 应直接调用 pytest 让 addopts 生效，或显式使用 -v --tb=short
     assert any('pytest' in line for line in content.split('\n')), "GitHub CI 应包含 pytest 命令"
 
@@ -54,14 +54,14 @@ def test_gitee_ci_uses_addopts():
     
     content = GITEE_CI_FILE.read_text(encoding="utf-8")
     
-    # 不应硬编码 -q --tb=short 覆盖 addopts
-    pytest_lines = [line for line in content.split('\n') if 'pytest' in line]
+    # 不应硬编码 -q --tb=short 覆盖 addopts（排除 mutmut 命令）
+    pytest_lines = [line for line in content.split('\n') if 'pytest' in line and 'mutmut' not in line]
     for line in pytest_lines:
         has_q = '-q' in line
         has_tb_short = '--tb=short' in line
         if has_q and has_tb_short:
             assert False, f"Gitee CI 包含覆盖 addopts 的参数: {line.strip()}"
-    
+        
     # 应直接调用 pytest 让 addopts 生效
     assert any('pytest' in line for line in content.split('\n')), "Gitee CI 应包含 pytest 命令"
 
@@ -73,9 +73,17 @@ def test_ci_commands_respect_addopts():
             continue
         content = ci_file.read_text(encoding="utf-8")
         
-        # 查找 pytest 命令行
+        # 查找 pytest 命令行（排除 mutmut 相关行）
         import re
-        pytest_cmds = re.findall(r'python -m pytest [^\n]+', content)
+        pytest_cmds = []
+        for match in re.finditer(r'python -m pytest [^\n]+', content):
+            cmd = match.group(0)
+            # 检查前后 200 字符是否包含 mutmut
+            start = max(0, match.start() - 200)
+            end = min(len(content), match.end() + 200)
+            context = content[start:end]
+            if 'mutmut' not in context:
+                pytest_cmds.append(cmd)
         
         for cmd in pytest_cmds:
             # 不应有 -q --tb=short 组合（会覆盖 -v）
