@@ -208,19 +208,47 @@ class RegionDetector:
 class HTTPProbe:
     """HTTP 探测器 - 零依赖，使用 urllib"""
     
-    def __init__(self, timeout: float = 3.0, read_timeout: float = 5.0):
+    def __init__(self, timeout: float = 30.0, read_timeout: float = 60.0):
         self.timeout = timeout
         self.read_timeout = read_timeout
+    
+    def _is_storage_url(self, url: str) -> bool:
+        """判断是否为存储类 URL（存储桶通常不支持 HEAD）"""
+        storage_patterns = [
+            'storage.googleapis.com',
+            'storage.flutter-io.cn',
+            'mirrors.tuna.tsinghua.edu.cn/flutter',
+            'mirror.sjtu.edu.cn/flutter',
+            'mirrors.aliyun.com/flutter',
+            '/flutter/',
+            'maven.aliyun.com',
+            'maven.google.com',
+            'mirrors.tuna.tsinghua.edu.cn/google/maven',
+            'mirror.sjtu.edu.cn/repository/google',
+            'mirror.sjtu.edu.cn/google/maven',
+        ]
+        return any(pattern in url for pattern in storage_patterns)
     
     async def probe_url(self, url: str) -> tuple[bool, int, Optional[str], str]:
         """
         探测单个 URL
         返回: (success, latency_ms, error_type, error_detail)
+        
+        策略：
+        - 索引类 URL: 使用 HEAD（快速）
+        - 存储类 URL: 使用 GET + Range: bytes=0-0（避免 HEAD 400/403）
+        - 400/403/405 对存储 URL 视为"可达但拒绝 HEAD"，视为成功
         """
         start = time.perf_counter()
+        is_storage = self._is_storage_url(url)
+        method = 'GET' if self._is_storage_url(url) else 'HEAD'
+        
         try:
-            req = urllib.request.Request(url, method='HEAD')
+            req = urllib.request.Request(url, method=method)
             req.add_header('User-Agent', 'flutter_scaffold_network_probe/1.0')
+            if is_storage:
+                # 存储 URL 用 Range: bytes=0-0 只取 1 字节，避免下载大文件
+                req.add_header('Range', 'bytes=0-0')
             
             # 创建 SSL 上下文
             ssl_context = ssl.create_default_context()
@@ -235,8 +263,24 @@ class HTTPProbe:
             # 设置超时
             with opener.open(req, timeout=self.timeout) as response:
                 latency_ms = int((time.perf_counter() - start) * 1000)
-                return True, latency_ms, None, ""
+                # 存储 URL: 200/206/400/403/405/416 都视为可达（HEAD/Range 不支持但服务存在）
+                if is_storage and response.status in (200, 206, 400, 403, 405, 416):
+                    return True, latency_ms, None, ""
+                # 非存储: 只接受 2xx
+                if not is_storage and 200 <= response.status < 300:
+                    return True, latency_ms, None, ""
+                latency_ms = int((time.perf_counter() - start) * 1000)
+                return False, latency_ms, FailureReason.HTTP_ERROR.value, f"HTTP {response.status}"
                 
+        except urllib.error.HTTPError as e:
+            # HTTPError 是 URLError 的子类，需先捕获
+            latency_ms = int((time.perf_counter() - start) * 1000)
+            # 存储 URL: 400/403/405/416 视为可达（服务存在但不支持 HEAD/Range）
+            if is_storage and e.code in (400, 403, 405, 416):
+                return True, latency_ms, None, ""
+            error_type, error_detail = self._classify_urllib_error(e)
+            return False, latency_ms, error_type, str(e)
+        
         except urllib.error.URLError as e:
             latency_ms = int((time.perf_counter() - start) * 1000)
             error_type, error_detail = self._classify_urllib_error(e)
@@ -349,14 +393,14 @@ class NetworkProbe:
         self._google_reachable: Optional[bool] = None
     
     async def _check_google_reachable(self) -> bool:
-        """快速探测 Google 存储连通性（HEAD 请求，3秒超时）"""
+        """快速探测 Google 存储连通性（HEAD 请求，10秒超时）"""
         if self._google_reachable is not None:
             return self._google_reachable
         try:
             # 复用 probe 的 session，发送 HEAD 请求到 Google 存储
             async with self.probe.session.head(
                 "https://storage.googleapis.com", 
-                timeout=aiohttp.ClientTimeout(total=3.0)
+                timeout=aiohttp.ClientTimeout(total=10.0)
             ) as resp:
                 self._google_reachable = resp.status < 400
         except Exception:
@@ -444,11 +488,14 @@ class NetworkProbe:
                 attempts = await self.probe_source(source)
                 all_attempts.extend(attempts)
                 
-                # 检查该源站是否三层全通
-                if all(a.success for a in attempts):
+                # 检查该源站是否满足 Flutter pub get 所需的核心层（PUB_INDEX + FLUTTER_STORAGE）
+                # ANDROID_MAVEN 为可选项，仅用于 Android 构建，不影响 pub get
+                pub_ok = any(a.success for a in attempts if a.source_type == SourceType.PUB_INDEX)
+                storage_ok = any(a.success for a in attempts if a.source_type == SourceType.FLUTTER_STORAGE)
+                if pub_ok and storage_ok:
                     success = True
                     source_used = source.name
-                    total_latency = sum(a.latency_ms for a in attempts) // len(attempts)
+                    total_latency = sum(a.latency_ms for a in attempts if a.success) // max(1, sum(1 for a in attempts if a.success))
                     break  # 找到可用源站，停止探测
             
             if success:
