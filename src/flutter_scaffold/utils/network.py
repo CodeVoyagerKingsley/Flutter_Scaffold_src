@@ -398,16 +398,37 @@ class NetworkProbe:
         self._google_reachable: Optional[bool] = None
     
     async def _check_google_reachable(self) -> bool:
-        """快速探测 Google 存储连通性（HEAD 请求，10秒超时）"""
+        """快速探测 Google 连通性（GET 请求 www.google.com，8秒超时）
+        
+        直接测 www.google.com，通就走官方源，不通走国内镜像。
+        TLS 握手成功即视为连通。允许自签名证书以兼容企业代理环境。
+        """
         if self._google_reachable is not None:
             return self._google_reachable
         try:
-            # 复用 probe 的 session，发送 HEAD 请求到 Google 存储
-            async with self.probe.session.head(
-                "https://storage.googleapis.com", 
-                timeout=aiohttp.ClientTimeout(total=10.0)
-            ) as resp:
-                self._google_reachable = resp.status < 400
+            import urllib.request
+            import ssl
+            import time
+            
+            req = urllib.request.Request(
+                "https://www.google.com", 
+                method='GET',
+                headers={'User-Agent': 'flutter_scaffold_network_probe/1.0'}
+            )
+            
+            # 允许自签名证书以兼容企业代理环境
+            ssl_context = ssl.create_default_context()
+            ssl_context.check_hostname = False
+            ssl_context.verify_mode = ssl.CERT_NONE
+            
+            opener = urllib.request.build_opener(
+                urllib.request.HTTPSHandler(context=ssl_context)
+            )
+            
+            start = time.perf_counter()
+            with opener.open(req, timeout=8) as response:
+                # 只要能建立连接并收到响应即视为连通
+                self._google_reachable = True
         except Exception:
             self._google_reachable = False
         return self._google_reachable
