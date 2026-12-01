@@ -67,7 +67,8 @@ class ProbeResult:
     success: bool = False
     latency_ms: int = 0
     attempts: List[ProbeAttempt] = field(default_factory=list)
-    error_reason: str = ""
+    error_reason: str = ""  # FailureReason enum value (保持向后兼容)
+    user_friendly_error: str = ""  # 用户友好的错误信息
     cached: bool = False
 
 
@@ -345,10 +346,41 @@ class NetworkProbe:
         self.cache = cache or ProbeCache()
         self.probe = HTTPProbe()
         self.region_detector = RegionDetector()
+        self._google_reachable: Optional[bool] = None
     
-    def get_sources(self, region: Region) -> List[Source]:
-        """根据地域获取源站列表（按优先级排序）"""
-        sources = CHINA_SOURCES if region == Region.CHINA else OVERSEA_SOURCES
+    async def _check_google_reachable(self) -> bool:
+        """快速探测 Google 存储连通性（HEAD 请求，3秒超时）"""
+        if self._google_reachable is not None:
+            return self._google_reachable
+        try:
+            # 复用 probe 的 session，发送 HEAD 请求到 Google 存储
+            async with self.probe.session.head(
+                "https://storage.googleapis.com", 
+                timeout=aiohttp.ClientTimeout(total=3.0)
+            ) as resp:
+                self._google_reachable = resp.status < 400
+        except Exception:
+            self._google_reachable = False
+        return self._google_reachable
+    
+    async def get_sources(self, region: Region) -> List[Source]:
+        """根据地域获取源站列表（按优先级排序）
+        
+        中国用户策略：
+        - Google 存储可达 -> 有 VPN/代理，直接用官方源（最快、最稳）
+        - Google 不通 -> 走国内镜像源
+        海外用户直接用官方源
+        """
+        if region == Region.CHINA:
+            # 中国用户：检测 Google 连通性判断是否有 VPN
+            google_ok = await self._check_google_reachable()
+            if google_ok:
+                # Google 通 = 有 VPN/代理，直接用官方源（最快、最稳）
+                sources = OVERSEA_SOURCES
+            else:
+                sources = CHINA_SOURCES
+        else:
+            sources = OVERSEA_SOURCES
         return sorted(sources, key=lambda s: s.priority)
     
     async def probe_single(self, source: Source, source_type: SourceType) -> ProbeAttempt:
@@ -380,7 +412,13 @@ class NetworkProbe:
         return await asyncio.gather(*tasks)
     
     async def probe_all(self, region: Optional[Region] = None) -> ProbeResult:
-        """完整探测流程：地域检测 -> 源站探测 -> 结果聚合"""
+        """完整探测流程：地域检测 -> 源站探测 -> 结果聚合
+        
+        策略：尝试所有可用源站，直到找到三层全通的源站。
+        中国用户：先检测 Google 连通性，有 VPN 则优先官方源，无 VPN 优先国内镜像。
+        首选源站集合全失败时，自动尝试备选源站集合。
+        所有源站都失败时，才返回失败结果。
+        """
         # 1. 检测地域
         if region is None:
             region = self.region_detector.detect()
@@ -390,34 +428,40 @@ class NetworkProbe:
         if cached:
             return cached
         
-        # 3. 获取源站列表
-        sources = self.get_sources(region)
+        # 获取两套源站列表
+        primary_sources = await self.get_sources(region)
+        fallback_sources = OVERSEA_SOURCES if region == Region.CHINA else CHINA_SOURCES
+        fallback_sources = sorted(fallback_sources, key=lambda s: s.priority)
         
-        # 4. 并发探测所有源站
-        all_attempts = []
-        source_used = None
-        success = False
-        total_latency = 0
-        
-        for source in sources:
-            attempts = await self.probe_source(source)
-            all_attempts.extend(attempts)
+        # 尝试探测：先主源站，失败则尝试备选
+        for sources in [primary_sources, fallback_sources]:
+            all_attempts = []
+            source_used = None
+            success = False
+            total_latency = 0
             
-            # 检查该源站是否三层全通
-            if all(a.success for a in attempts):
-                success = True
-                source_used = source.name
-                total_latency = sum(a.latency_ms for a in attempts) // len(attempts)
-                break  # 找到可用源站，停止探测
+            for source in sources:
+                attempts = await self.probe_source(source)
+                all_attempts.extend(attempts)
+                
+                # 检查该源站是否三层全通
+                if all(a.success for a in attempts):
+                    success = True
+                    source_used = source.name
+                    total_latency = sum(a.latency_ms for a in attempts) // len(attempts)
+                    break  # 找到可用源站，停止探测
+            
+            if success:
+                break  # 找到可用源站，停止尝试
         
-        # 4. 聚合结果
+        # 5. 聚合结果
         if success:
             error_reason = ""
+            user_friendly_error = ""
         else:
-            # 聚合失败归因
+            # 所有源站都失败，生成错误归因（保持向后兼容）和用户友好信息
             error_types = [a.error_type for a in all_attempts if a.error_type]
             if error_types:
-                # 取优先级最高的错误类型
                 priority_order = [
                     FailureReason.DNS_FAILURE.value,
                     FailureReason.CONNECTION_TIMEOUT.value,
@@ -431,6 +475,9 @@ class NetworkProbe:
                 error_reason = min(error_types, key=lambda x: priority_order.index(x) if x in priority_order else 999)
             else:
                 error_reason = FailureReason.UNKNOWN.value
+            
+            # 生成用户友好的错误信息
+            user_friendly_error = self._generate_user_friendly_error(all_attempts)
         
         result = ProbeResult(
             region=region,
@@ -438,8 +485,91 @@ class NetworkProbe:
             success=success,
             latency_ms=total_latency,
             attempts=all_attempts,
-            error_reason=error_reason
+            error_reason=error_reason,
+            user_friendly_error=user_friendly_error
         )
+        
+        # 缓存结果
+        self.cache.set(region, result)
+        
+        return result
+    
+    def _generate_user_friendly_error(self, attempts: List[ProbeAttempt]) -> str:
+        """生成用户友好的错误信息（最后兜底才显示）"""
+        # 收集所有错误类型
+        error_types = [a.error_type for a in attempts if a.error_type]
+        if not error_types:
+            return "网络探测失败：未知错误"
+        
+        # 使用与 error_reason 相同的优先级逻辑，取优先级最高的错误类型
+        priority_order = [
+            FailureReason.DNS_FAILURE.value,
+            FailureReason.CONNECTION_TIMEOUT.value,
+            FailureReason.TLS_HANDSHAKE_FAILED.value,
+            FailureReason.HTTP_ERROR.value,
+            FailureReason.PROXY_INTERFERENCE.value,
+            FailureReason.NETWORK_UNREACHABLE.value,
+            FailureReason.CONTENT_MISMATCH.value,
+            FailureReason.UNKNOWN.value,
+        ]
+        main_error = min(error_types, key=lambda x: priority_order.index(x) if x in priority_order else 999)
+        
+        # 用户友好的错误信息映射
+        error_messages = {
+            FailureReason.HTTP_ERROR.value: (
+                "网络请求返回 HTTP 错误（如 403/403/500）\n"
+                "可能原因：代理/VPN 拦截、镜像源异常、服务端限流\n"
+                "建议：\n"
+                "  1. 检查代理/VPN 分流规则，确保 pub.dev/storage.googleapis.com 直连\n"
+                "  2. 尝试关闭 VPN/代理，或配置分流规则放行 Flutter 相关域名\n"
+                "  3. 设置环境变量 FLUTTER_SCAFFOLD_REGION=china 强制使用国内镜像源"
+            ),
+            FailureReason.PROXY_INTERFERENCE.value: (
+                "检测到代理/VPN 干扰 Flutter 相关域名访问\n"
+                "建议：\n"
+                "  1. 关闭 VPN/代理，或配置分流规则直连 pub.dev/storage.googleapis.com\n"
+                "  2. 设置环境变量 FLUTTER_SCAFFOLD_REGION=china 强制使用国内镜像源"
+            ),
+            FailureReason.CONNECTION_TIMEOUT.value: (
+                "连接超时，网络延迟过高或被防火墙拦截\n"
+                "建议：\n"
+                "  1. 检查网络连接是否正常\n"
+                "  2. 尝试关闭 VPN/代理\n"
+                "  3. 设置 FLUTTER_SCAFFOLD_REGION=china 使用国内镜像源"
+            ),
+            FailureReason.DNS_FAILURE.value: (
+                "DNS 解析失败，无法解析 Flutter 相关域名\n"
+                "建议：\n"
+                "  1. 检查 DNS 设置，尝试使用 114.114.114.114 或 8.8.8.8\n"
+                "  2. 检查是否有 DNS 污染，尝试开启 DoH/DoT"
+            ),
+            FailureReason.TLS_HANDSHAKE_FAILED.value: (
+                "TLS 握手失败，可能是中间人攻击或证书问题\n"
+                "建议：\n"
+                "  1. 检查是否有企业级防火墙/SSL 拦截\n"
+                "  2. 尝试关闭 VPN/代理"
+            ),
+            FailureReason.NETWORK_UNREACHABLE.value: (
+                "网络不可达，无法连接到任何 Flutter 源站\n"
+                "建议：\n"
+                "  1. 检查网络是否连通\n"
+                "  2. 检查防火墙/杀毒软件是否拦截"
+            ),
+            FailureReason.CONTENT_MISMATCH.value: (
+                "响应内容异常，可能被拦截或篡改\n"
+                "建议：检查代理/VPN 是否修改了响应内容"
+            ),
+        }
+        
+        # 获取对应的错误信息
+        message = error_messages.get(main_error, "网络探测失败：未知错误")
+        
+        # 附加通用建议
+        message += "\n\n如果问题持续，可尝试：\n"
+        message += "  export FLUTTER_SCAFFOLD_REGION=china  # 强制使用国内镜像\n"
+        message += "  或访问 https://github.com/flutter/flutter/wiki/Using-Flutter-in-China 查看详细指南"
+        
+        return message
         
         # 5. 缓存结果
         self.cache.set(region, result)

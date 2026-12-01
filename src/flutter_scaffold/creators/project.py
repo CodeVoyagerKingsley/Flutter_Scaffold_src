@@ -82,11 +82,16 @@ class ProjectCreator:
         
         # 0. 网络探测（在 flutter create 之前）
         self.console.print("[cyan]正在探测网络连通性...[/cyan]")
-        probe_result = probe_network()
+        import asyncio
+        probe_result = asyncio.run(probe_network())
         if not probe_result.success:
-            print_error(f"网络探测失败: {probe_result.error_reason}")
-            print_error("请检查网络连接、代理设置或 VPN 分流规则")
-            print_error("可通过 FLUTTER_SCAFFOLD_REGION=china|oversea 强制指定地域")
+            # 使用用户友好的错误信息
+            if probe_result.user_friendly_error:
+                print_error(probe_result.user_friendly_error)
+            else:
+                print_error(f"网络探测失败: {probe_result.error_reason}")
+                print_error("请检查网络连接、代理设置或 VPN 分流规则")
+                print_error("可通过 FLUTTER_SCAFFOLD_REGION=china|oversea 强制指定地域")
             return False
         
         # 设置网络环境变量（优先级：用户环境变量 > 探测成功源 > 默认官方源）
