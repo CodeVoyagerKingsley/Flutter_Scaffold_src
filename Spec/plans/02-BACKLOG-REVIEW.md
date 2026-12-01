@@ -51,6 +51,7 @@
 - [x] P3 | argparse 动态帮助文本（自定义 HelpFormatter） | 报告§9.4 | commit HEAD | 测试 244 passed | 2026-11-30
 - [x] P3 | 生成的 Flutter 项目模板同步多语言配置 | 报告§11.3 | commit HEAD | 测试 244 passed | 2026-11-30
 - [ ] P3 | 补单元测试覆盖率 ≥ 80% | 报告§11.1 | 3d
+- [ ] P3 | CI 守门脚本：gen_api_docs.py + version_check.py + plan_lint_v2.py + 白名单/黑名单校验统一入口 | 内部讨论 | 1d
 - [ ] P3 | 版本号单一化：version.txt + pyproject.toml dynamic + sync脚本 + CI一致性检查 | 内部讨论 | 0.5d
 
 ---

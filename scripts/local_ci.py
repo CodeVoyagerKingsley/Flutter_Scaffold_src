@@ -80,8 +80,10 @@ def assert_mvvm_structure(app_dir: Path, template: str = "base_mvvm") -> list[st
 
 def stage_smoke():
     import tempfile
-    with tempfile.TemporaryDirectory(prefix="fs_smoke_") as tmp:
-        out = Path(tmp) / "smoke_app"
+    import shutil
+    tmpdir = tempfile.mkdtemp(prefix="fs_smoke_")
+    try:
+        out = Path(tmpdir) / "smoke_app"
         argv = [
             PY, str(ROOT / "src" / "flutter_scaffold" / "main.py"),
             "create",
@@ -101,6 +103,9 @@ def stage_smoke():
                 print(f"[FAIL] {f}", file=sys.stderr)
             sys.exit(1)
         print(f"[OK] smoke passed: {out}")
+    finally:
+        # 确保清理临时目录
+        shutil.rmtree(tmpdir, ignore_errors=True)
 
 
 def main():

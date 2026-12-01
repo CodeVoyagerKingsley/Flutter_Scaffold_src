@@ -3,7 +3,7 @@
 > 🌐 **Language:** English | [中文](README.md)
 
 <div align="center">
-  <img src="https://img.shields.io/badge/Flutter_Scaffold-v1.1.0-blue?style=for-the-badge&logo=flutter" alt="Flutter Scaffold">
+  <img src="https://img.shields.io/badge/Flutter_Scaffold-v1.2.0-blue?style=for-the-badge&logo=flutter" alt="Flutter Scaffold">
   <img src="https://img.shields.io/badge/Python-3.8%2B-green?style=for-the-badge&logo=python" alt="Python">
   <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="License">
 </div>

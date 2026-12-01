@@ -100,7 +100,7 @@ class ProjectCreator:
             if key not in os.environ:
                 os.environ[key] = value
         
-        self.console.print(f"[green]网络探测通过[/green] (地域: {probe_result.region.value}, 源: {probe_result.source_used}, 延迟: {probe_result.latency_ms}ms)")
+        self.console.print(f"[green]网络探测通过[/green] (源: {probe_result.source_used}, 延迟: {probe_result.latency_ms}ms)")
         
         # 1. 检查目标目录
         target_dir = Path(self.config.project_root)
