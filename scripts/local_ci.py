@@ -108,9 +108,16 @@ def stage_smoke():
         shutil.rmtree(tmpdir, ignore_errors=True)
 
 
+def stage_guards():
+    PY = sys.executable
+    ROOT = Path(__file__).parent.parent
+    argv = [PY, str(ROOT / "scripts" / "ci_guards.py")]
+    run(argv)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", choices=["lint", "test", "smoke", "all"], default="lint")
+    ap.add_argument("--stage", choices=["lint", "test", "smoke", "guards", "all"], default="lint")
     args = ap.parse_args()
 
     if args.stage in ("lint", "all"):
@@ -119,6 +126,8 @@ def main():
         stage_test()
     if args.stage in ("smoke", "all"):
         stage_smoke()
+    if args.stage in ("guards", "all"):
+        stage_guards()
 
     print("\n[OK] Local CI all stages passed")
 

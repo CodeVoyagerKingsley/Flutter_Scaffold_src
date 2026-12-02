@@ -35,6 +35,9 @@ jobs:
       - name: Run version check
         run: python scripts/version_check.py
 
+      - name: CI Guards (api_index, version, plan, exports)
+        run: python scripts/ci_guards.py
+
   flutter:
     name: Flutter Analyze & Verify
     runs-on: ubuntu-latest

@@ -49,10 +49,10 @@ def test_adr_021_required_sections():
 
 
 def test_adr_021_status_proposed():
-    """状态必须为 提议/Proposed"""
+    """状态必须为 提议/Proposed/已决/Accepted"""
     adr = read_adr_021()
-    # 宽松匹配：状态行包含 "提议" 或 "Proposed"
-    assert "提议" in adr or "Proposed" in adr, "状态应包含 '提议' 或 'Proposed'"
+    # 宽松匹配：状态行包含 "提议" 或 "Proposed" 或 "已决" 或 "Accepted"
+    assert any(kw in adr for kw in ("提议", "Proposed", "已决", "Accepted")), "状态应包含 '提议'/'Proposed'/'已决'/'Accepted'"
 
 
 def test_adr_021_date_format():

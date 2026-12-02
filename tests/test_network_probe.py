@@ -234,11 +234,16 @@ class TestHTTPProbe:
     
     @pytest.mark.asyncio
     async def test_probe_timeout(self):
-        """超时测试"""
+        """超时测试（极短超时可能触发 DNS/连接/网络任一失败，均为预期）"""
         probe = HTTPProbe(timeout=0.001, read_timeout=0.001)
         success, latency, error_type, _ = await probe.probe_url("https://httpbin.org/delay/10")
         assert success is False
-        assert error_type in [FailureReason.CONNECTION_TIMEOUT.value, FailureReason.NETWORK_UNREACHABLE.value]
+        # 极短超时可能在 DNS、连接、网络任一层面失败，均为预期失败
+        assert error_type in [
+            FailureReason.CONNECTION_TIMEOUT.value,
+            FailureReason.NETWORK_UNREACHABLE.value,
+            FailureReason.DNS_FAILURE.value,
+        ]
 
 
 # ============================================================

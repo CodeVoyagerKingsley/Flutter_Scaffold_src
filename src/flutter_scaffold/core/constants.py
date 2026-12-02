@@ -5,9 +5,9 @@ import sys
 from pathlib import Path
 
 # 工具元信息
+from .._version import __version__, __version_tuple__, __version_info__
 __tool_name__ = "flutter_scaffold"
 __short_name__ = "fsc"
-__version__ = "1.2.0"
 __author__ = "Kingsley|Kaixin9611"
 
 # 配置文件路径：~/.flutter_scaffold/config.yaml

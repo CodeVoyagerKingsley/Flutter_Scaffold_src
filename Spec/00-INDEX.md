@@ -76,12 +76,12 @@ Flutter_Scaffold_src/
 
 ---
 
-## 评审批次 2026-11
+## 评审批次 2026-11 (已归档 v1.2.0)
 
 | 文件 | 类型 | 状态 |
 |---|---|---|
 | `plans/01-REVIEW-2026-11.md` | 归档 | 冻结 |
-| `plans/02-BACKLOG-REVIEW.md` | 活文档 | P0: 16/16 ✅，P1: 12/12 ✅，P2: 3/5 进行中，P3: 5 待办 |
+| `plans/02-BACKLOG-REVIEW.md` | 活文档 | P0: 16/16 ✅，P1: 12/12 ✅，P2: 29/29 ✅，P3: 9/9 ✅ |
 | `plans/03-RISKS-REVIEW.md` | 活文档 | 16 条开放 (R-001~R-016) |
 | `plans/04-DECISIONS-PYTHON.md` | 草稿 | 4 条 ADR 含 重新评估条件，PROPOSED |
 | `02-DECISIONS.md` | ADR 归档 | 21 条 (ADR-001~021)，ADR-021 记录 Typer 迁移与语言系统 |

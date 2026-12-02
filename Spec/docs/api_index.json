@@ -3,7 +3,7 @@
     "main": {
       "type": "function",
       "signature": "main()",
-      "docstring": "主入口"
+      "docstring": "主入口 (Typer 版本)"
     }
   },
   "flutter_scaffold.cli.dispatcher": {
@@ -39,15 +39,63 @@
     }
   },
   "flutter_scaffold.cli.parser": {
+    "DynamicHelpFormatter": {
+      "type": "class",
+      "signature": "DynamicHelpFormatter(argparse.HelpFormatter)",
+      "docstring": "自定义 HelpFormatter：使用语言系统动态生成帮助文本",
+      "methods": {}
+    },
     "build_parser": {
       "type": "function",
-      "signature": "build_parser() -> argparse.ArgumentParser",
-      "docstring": "构建主参数解析器 (v2 - 手动构建子命令)"
+      "signature": "build_parser(lang: str = None) -> argparse.ArgumentParser",
+      "docstring": "构建主参数解析器 (支持动态语言)"
     },
     "build_parser_v2": {
       "type": "function",
-      "signature": "build_parser_v2() -> argparse.ArgumentParser",
-      "docstring": "构建参数解析器 (v2 - 手动构建子命令)"
+      "signature": "build_parser_v2(lang: str = None) -> argparse.ArgumentParser",
+      "docstring": "构建参数解析器 (v2 - 手动构建子命令，支持动态语言)"
+    }
+  },
+  "flutter_scaffold.cli.typer_cli": {
+    "app": {
+      "type": "object",
+      "value": "typer.Typer(name='flutter_scaffold', help='Flutter 专用脚手架生成器 - 从零到可跑的 MVVM 项目一条龙', add_completion=Fal",
+      "docstring": ""
+    },
+    "version_callback": {
+      "type": "function",
+      "signature": "version_callback(value: bool)",
+      "docstring": ""
+    },
+    "main": {
+      "type": "function",
+      "signature": "main(ctx: typer.Context, version: bool = typer.Option(False, '-v', '--version', callback=version_callback, help='显示版本并退出'), no_color: bool = typer.Option(False, '--no-color', help='禁用彩色输出'), log_file: Optional[str] = typer.Option(None, '--log-file', help='记录完整日志到文件'), config: Optional[str] = typer.Option(None, '--config', help='指定模板配置文件'))",
+      "docstring": "Flutter 专用脚手架生成器"
+    },
+    "create_cmd": {
+      "type": "function",
+      "signature": "create_cmd(ctx: typer.Context, name: Optional[str] = typer.Option(None, '-n', '--name', help='项目名 (snake_case)'), path: Optional[str] = typer.Option(None, '-p', '--path', help='保存目录'), org: Optional[str] = typer.Option(None, '-o', '--org', help='组织标识符 (反向域名)'), display_name: Optional[str] = typer.Option(None, '--display-name', help='应用显示名'), version: str = typer.Option(__version__, '--version', help='版本号'), platforms: Optional[str] = typer.Option(None, '--platforms', help='目标平台 (逗号分隔)'), uac_level: str = typer.Option('asInvoker', '--uac-level', help='Windows UAC 级别', case_sensitive=False), template: str = typer.Option('base_mvvm', '--template', help='模板名或路径'), modules: Optional[str] = typer.Option(None, '--modules', help='启用模块 (逗号分隔)'), auto_deps: bool = typer.Option(True, '--auto-deps/--no-auto-deps', help='自动 pub add/get'), verify_analyze: bool = typer.Option(True, '--verify-analyze/--no-verify-analyze', help='创建后 analyze 零容忍'), no_interaction: bool = typer.Option(False, '--no-interaction', help='非交互模式'), gui_path: bool = typer.Option(True, '--gui-path/--no-gui-path', help='启用 GUI 文件夹选择'), icon: Optional[str] = typer.Option(None, '--icon', help='应用图标源文件'), dry_run: bool = typer.Option(False, '--dry-run', help='仅预览，不落盘'), verbose: bool = typer.Option(False, '-v', '--verbose', help='详细输出'))",
+      "docstring": "创建新 Flutter 项目"
+    },
+    "patch_cmd": {
+      "type": "function",
+      "signature": "patch_cmd(ctx: typer.Context, project: str = typer.Option(..., '--project', help='项目路径'), org: Optional[str] = typer.Option(None, '--org', help='新组织标识符'), display_name: Optional[str] = typer.Option(None, '--display-name', help='新显示名称'), version: Optional[str] = typer.Option(None, '--version', help='新版本号'), uac_level: Optional[str] = typer.Option(None, '--uac-level', help='UAC 级别'), windows_company_name: Optional[str] = typer.Option(None, '--windows-company-name', help='Windows 公司名'), windows_legal_copyright: Optional[str] = typer.Option(None, '--windows-legal-copyright', help='Windows 版权声明'), icon: Optional[str] = typer.Option(None, '--icon', help='新图标路径'), add_deps: Optional[str] = typer.Option(None, '--add-deps', help='添加依赖 (逗号分隔)'), remove_deps: Optional[str] = typer.Option(None, '--remove-deps', help='移除依赖 (逗号分隔)'), verify_analyze: bool = typer.Option(True, '--verify-analyze/--no-verify-analyze', help='完成后 analyze'), interactive: bool = typer.Option(False, '--interactive', help='交互式修改'), verbose: bool = typer.Option(False, '-v', '--verbose', help='详细输出'))",
+      "docstring": "修改现有项目"
+    },
+    "verify_cmd": {
+      "type": "function",
+      "signature": "verify_cmd(ctx: typer.Context, project: str = typer.Option(..., '--project', help='项目路径'), strict: bool = typer.Option(True, '--strict/--no-strict', help='零容忍模式'), verbose: bool = typer.Option(False, '-v', '--verbose', help='详细输出'))",
+      "docstring": "验收检查: flutter analyze + 完整性校验"
+    },
+    "doctor_cmd": {
+      "type": "function",
+      "signature": "doctor_cmd(ctx: typer.Context, verbose: bool = typer.Option(False, '-v', '--verbose', help='详细输出'), deep_scan: bool = typer.Option(False, '--deep-scan', help='深度扫描（需要管理员权限）'), network: bool = typer.Option(False, '--network', help='网络诊断模式：三层探测 + 归因 + 建议'))",
+      "docstring": "环境体检: Flutter/Dart/Git/CMake/Ninja/Visual Studio/ADB 等"
+    },
+    "help_cmd": {
+      "type": "function",
+      "signature": "help_cmd(ctx: typer.Context)",
+      "docstring": "显示完整帮助信息"
     }
   },
   "flutter_scaffold.commands.base": {
@@ -104,7 +152,7 @@
       "methods": {
         "execute": {
           "signature": "execute(self, args) -> int",
-          "docstring": "执行环境体检命令"
+          "docstring": ""
         }
       }
     }
@@ -155,6 +203,11 @@
           "docstring": ""
         }
       }
+    },
+    "run_verify": {
+      "type": "function",
+      "signature": "run_verify(project_path: str, strict: bool = True) -> int",
+      "docstring": "运行验收检查（供其他命令调用）"
     }
   },
   "flutter_scaffold.core.config": {
@@ -175,25 +228,35 @@
     }
   },
   "flutter_scaffold.core.constants": {
-    "detect_language": {
+    "save_language": {
       "type": "function",
-      "signature": "detect_language() -> str",
+      "signature": "save_language(lang: str) -> bool",
+      "docstring": "持久化语言设置到 ~/.flutter_scaffold/config.yaml"
+    },
+    "get_current_language": {
+      "type": "function",
+      "signature": "get_current_language() -> str",
+      "docstring": ""
+    },
+    "get_lang_dict": {
+      "type": "function",
+      "signature": "get_lang_dict() -> dict",
+      "docstring": "获取当前语言的完整语言包字典"
+    },
+    "L": {
+      "type": "object",
+      "value": "_LangProxy()",
       "docstring": ""
     },
     "CURRENT_LANG": {
       "type": "object",
-      "value": "detect_language()",
+      "value": "_CurrentLangProxy()",
       "docstring": ""
     },
-    "LANG": {
-      "type": "object",
-      "value": "{'zh': {'banner_author': 'by Kingsley|Kaixin9611', 'select_mode': '请选择操作模式', 'menu_create': '创建新项目',",
-      "docstring": ""
-    },
-    "L": {
-      "type": "object",
-      "value": "LANG[CURRENT_LANG]",
-      "docstring": ""
+    "get_current_lang": {
+      "type": "function",
+      "signature": "get_current_lang() -> str",
+      "docstring": "获取当前语言代码 (zh/en)"
     },
     "PLATFORM_CHOICES": {
       "type": "object",
@@ -481,6 +544,97 @@
       "docstring": "生成应用图标（便捷函数）"
     }
   },
+  "flutter_scaffold.utils.network": {
+    "Region": {
+      "type": "class",
+      "signature": "Region(Enum)",
+      "docstring": "用户地域",
+      "methods": {}
+    },
+    "SourceType": {
+      "type": "class",
+      "signature": "SourceType(Enum)",
+      "docstring": "源站类型",
+      "methods": {}
+    },
+    "Source": {
+      "type": "class",
+      "signature": "Source",
+      "docstring": "探测源站配置",
+      "methods": {}
+    },
+    "ProbeAttempt": {
+      "type": "class",
+      "signature": "ProbeAttempt",
+      "docstring": "单次探测尝试记录",
+      "methods": {}
+    },
+    "ProbeResult": {
+      "type": "class",
+      "signature": "ProbeResult",
+      "docstring": "探测结果",
+      "methods": {}
+    },
+    "FailureReason": {
+      "type": "class",
+      "signature": "FailureReason(Enum)",
+      "docstring": "失败归因分类",
+      "methods": {}
+    },
+    "ProbeCache": {
+      "type": "class",
+      "signature": "ProbeCache",
+      "docstring": "探测结果缓存 - 10分钟 TTL",
+      "methods": {
+        "get": {
+          "signature": "get(self, region: Region) -> Optional[ProbeResult]",
+          "docstring": ""
+        },
+        "set": {
+          "signature": "set(self, region: Region, result: ProbeResult)",
+          "docstring": ""
+        }
+      }
+    },
+    "RegionDetector": {
+      "type": "class",
+      "signature": "RegionDetector",
+      "docstring": "零依赖地域检测：环境变量 > 时区 > 语言 > 默认海外",
+      "methods": {
+        "detect": {
+          "signature": "detect() -> Region",
+          "docstring": ""
+        }
+      }
+    },
+    "HTTPProbe": {
+      "type": "class",
+      "signature": "HTTPProbe",
+      "docstring": "HTTP 探测器 - 零依赖，使用 urllib",
+      "methods": {}
+    },
+    "CHINA_SOURCES": {
+      "type": "object",
+      "value": "[Source(name='cn-official', pub_url='https://pub.flutter-io.cn', storage_url='https://storage.flutte",
+      "docstring": ""
+    },
+    "OVERSEA_SOURCES": {
+      "type": "object",
+      "value": "[Source(name='official', pub_url='https://pub.dev', storage_url='https://storage.googleapis.com', ma",
+      "docstring": ""
+    },
+    "NetworkProbe": {
+      "type": "class",
+      "signature": "NetworkProbe",
+      "docstring": "网络探测主类",
+      "methods": {}
+    },
+    "setup_network_env": {
+      "type": "function",
+      "signature": "setup_network_env(result: ProbeResult) -> Dict[str, str]",
+      "docstring": "根据探测结果设置环境变量"
+    }
+  },
   "flutter_scaffold.utils.prompts": {
     "prompt_input": {
       "type": "function",
@@ -523,6 +677,70 @@
       "docstring": "确认覆盖"
     }
   },
+  "flutter_scaffold.utils.pubget_parser": {
+    "PubGetErrorType": {
+      "type": "class",
+      "signature": "PubGetErrorType(Enum)",
+      "docstring": "pub get 错误类型",
+      "methods": {}
+    },
+    "PubGetError": {
+      "type": "class",
+      "signature": "PubGetError",
+      "docstring": "单个 pub get 错误",
+      "methods": {}
+    },
+    "SOCKET_ERROR_PATTERN": {
+      "type": "object",
+      "value": "re.compile('Got socket error trying to find package\\\\s+(\\\\S+)\\\\s+at\\\\s+(\\\\S+)', re.IGNORECASE)",
+      "docstring": ""
+    },
+    "CONNECTION_TIMEOUT_PATTERN": {
+      "type": "object",
+      "value": "re.compile('Connection timed out|timed out|Read timed out', re.IGNORECASE)",
+      "docstring": ""
+    },
+    "TLS_ERROR_PATTERN": {
+      "type": "object",
+      "value": "re.compile('TLS handshake failed|CERTIFICATE_VERIFY_FAILED|SSL.*error|SSL.*handshake', re.IGNORECASE",
+      "docstring": ""
+    },
+    "DNS_FAILURE_PATTERN": {
+      "type": "object",
+      "value": "re.compile('Failed to resolve|Name or service not known|getaddrinfo failed|nodename nor servname pro",
+      "docstring": ""
+    },
+    "HTTP_ERROR_PATTERN": {
+      "type": "object",
+      "value": "re.compile('HTTP error (\\\\d{3})|HTTP/1\\\\.[01]\\\\s+(\\\\d{3})', re.IGNORECASE)",
+      "docstring": ""
+    },
+    "VERSION_SOLVING_PATTERN": {
+      "type": "object",
+      "value": "re.compile('version solving failed|version solving failed.*because', re.IGNORECASE)",
+      "docstring": ""
+    },
+    "DEPENDENCY_CONFLICT_PATTERN": {
+      "type": "object",
+      "value": "re.compile('version conflict|dependency conflict|incompatible|no versions match|no suitable version'",
+      "docstring": ""
+    },
+    "NETWORK_UNREACHABLE_PATTERN": {
+      "type": "object",
+      "value": "re.compile('Network is unreachable|Network is down|No route to host|Network is unreachable', re.IGNO",
+      "docstring": ""
+    },
+    "map_to_failure_reason": {
+      "type": "function",
+      "signature": "map_to_failure_reason(error_type: str) -> str",
+      "docstring": "将错误类型映射到 FailureReason"
+    },
+    "parse_pubget_output": {
+      "type": "function",
+      "signature": "parse_pubget_output(stdout: str, stderr: str) -> List[dict]",
+      "docstring": "解析 flutter pub get 的 stdout + stderr"
+    }
+  },
   "flutter_scaffold.utils.subprocess": {
     "run_cmd": {
       "type": "function",
@@ -542,7 +760,7 @@
     "check_flutter_version": {
       "type": "function",
       "signature": "check_flutter_version(min_version: str = '3.50.0') -> bool",
-      "docstring": "检查 Flutter 版本"
+      "docstring": "检查 Flutter 版本（使用 _find_flutter 定位全路径）"
     }
   },
   "flutter_scaffold.utils.validation": {
