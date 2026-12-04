@@ -167,7 +167,7 @@ jobs:
       - name: Run mutation testing
         run: |
           python -m mutmut --version
-          PYTHONPATH=${{ github.workspace }}:$PYTHONPATH python -m mutmut run
+          PYTHONPATH=${{ github.workspace }}:${{ github.workspace }}/scripts:$PYTHONPATH python -m mutmut run
 
   notify:
     name: Notify on Failure
