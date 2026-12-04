@@ -113,12 +113,16 @@
 67. **归档时间戳强制规范**：`AI_SESSION_BOOTSTRAP.md` BS-008 要求 `shell date` 取真实时间，流水账按 `HH:MM 事件` 记录
 68. **CI 守门自动化钩子**：`.pre-commit-config.yaml` + GitHub Actions / Gitee Go 集成，pre-commit 跑 `gen_api_docs` + `ci_guards`
 69. **版本号单一化升级**：`version.txt` 独立权威源 + `pyproject.toml dynamic = ["version"]` + `tool.setuptools.dynamic.version.file = "version.txt"`，`_version.py` 运行时读取，`sync_version.py` 同步
+70. **创建器覆盖率 84%**：`creators/project.py` 从 78%→84%（新增 13 个测试类，含 dry_run/网络探测跳过/失败分支/FileNotFoundError/回退/无依赖文件/无flutter/analyze/干运行树）
 
 ## 下一步计划
 
 - `gen_api_docs.py` 自动化钩子（pre-commit/PR check）✅ 已完成（见第 68 条）
 - 版本号单一化：`version.txt` 独立文件 + `pyproject.toml dynamic`（ADR-021 重评估条件 3）✅ 已完成（见第 69 条）
-- 核心模块（creators/network/utils）单测覆盖率再提升
+- **核心模块单测覆盖率提升（详见 02-BACKLOG-REVIEW.md 第 112-130 行）：**
+  - 高优先：pubget_parser.py (68%→80%+)
+  - 中优先：patchers/project.py (13%→60%+)、wizards/create.py (17%→60%+)、wizards/patch.py (16%→60%+)
+  - 低优先：utils/subprocess.py (18%)、utils/validation.py (40%)、utils/console.py (64%)、utils/flutter_version.py (23%)、utils/icons.py (22%)、utils/prompts.py (35%)、cli/parser.py (11%)、cli/typer_cli.py (25%)、commands/patch.py (16%)、commands/verify.py (17%)、commands/doctor_elevated.py (0%)、core/constants.py (59%)、core/template_engine.py (68%)、core/exceptions.py (67%)
 - 运行 `python scripts/gen_api_docs.py` 同步 API 索引
 - 用户手动 `git add/commit/push` 归档提交
 

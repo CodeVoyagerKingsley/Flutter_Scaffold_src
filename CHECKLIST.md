@@ -9,7 +9,7 @@
 | 项 | 命令 | 通过标准 | 勾选 |
 |---|---|---|---|
 | A1 | `python scripts/ci_guards.py` | 4/4 项 PASS | ☐ |
-| A2 | `python -m pytest tests/ -m "not slow" -q` | 431 passed, 1 skipped | ☐ |
+| A2 | `python -m pytest tests/ -m "not slow" -q` | 441 passed, 1 skipped | ☐ |
 | A3 | `python scripts/local_ci.py --stage smoke` | 创建项目成功、生成 pubspec.yaml、MVVM 结构 | ☐ |
 | A4 | `python scripts/gen_api_docs.py` + `git diff --exit-code spec/docs/api_index.json` | 无变更 | ☐ |
 
@@ -58,6 +58,21 @@
 
 ---
 
+## F. 测试覆盖率基线（核心模块最低要求）
+
+| 项 | 模块 | 当前基线 | 最低要求 | 勾选 |
+|---|---|---|---|---|
+| F1 | `commands/doctor.py` | 96% | ≥ 80% | ☐ |
+| F2 | `creators/project.py` | 84% | ≥ 80% | ☐ |
+| F3 | `utils/network.py` | 94% | ≥ 80% | ☐ |
+| F4 | `utils/encoding.py` | 100% | ≥ 80% | ☐ |
+| F5 | `utils/pubget_parser.py` | 68% | ≥ 80% | ☐ |
+| F6 | `patchers/project.py` | 13% | ≥ 60% | ☐ |
+| F7 | `wizards/create.py` | 17% | ≥ 60% | ☐ |
+| F8 | `wizards/patch.py` | 16% | ≥ 60% | ☐ |
+
+---
+
 ## 使用方式
 
 ```bash
@@ -74,6 +89,9 @@ python scripts/gen_api_docs.py && git diff --exit-code spec/docs/api_index.json
 
 # 4. 版本核对
 python scripts/version_check.py
+
+# 5. 覆盖率基线检查
+python -m pytest tests/ --cov=src/flutter_scaffold --cov-report=term-missing
 
 # 5. 全勾后提交推送
 git add . && git commit -m "..." && git push origin master

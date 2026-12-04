@@ -107,5 +107,23 @@
 - [x] P3 | 归档时间戳强制规范：BS-008 要求 shell date 取真实时间，流水账按 HH:MM 记录 | commit 1c7c093 | 文档审查通过 | 2026-12-04
 - [x] P3 | CI 守门自动化钩子：pre-commit + GitHub/Gitee CI 集成 | commit b6d4150 | 测试 pre-commit + ci_guards 全通过 | 2026-12-04
 - [x] P3 | 版本号单一化升级：version.txt + pyproject.toml dynamic + sync脚本 + CI一致性检查 | commit b6d4150 | 测试 version_check.py + ci_guards 全通过 | 2026-12-04
+- [ ] P3 | 核心模块单测覆盖率提升：pubget_parser.py (68%→80%+) | 内部讨论 | 0.5d
+- [ ] P3 | 核心模块单测覆盖率提升：patchers/project.py (13%→60%+) | 内部讨论 | 1d
+- [ ] P3 | 核心模块单测覆盖率提升：wizards/create.py (17%→60%+) | 内部讨论 | 1d
+- [ ] P3 | 核心模块单测覆盖率提升：wizards/patch.py (16%→60%+) | 内部讨论 | 1d
+- [ ] P3 | 核心模块单测覆盖率提升：utils/subprocess.py (18%→60%+) | 内部讨论 | 0.5d
+- [ ] P3 | 核心模块单测覆盖率提升：utils/validation.py (40%→60%+) | 内部讨论 | 0.5d
+- [ ] P3 | 核心模块单测覆盖率提升：utils/console.py (64%→80%+) | 内部讨论 | 0.5d
+- [ ] P3 | 核心模块单测覆盖率提升：utils/flutter_version.py (23%→60%+) | 内部讨论 | 0.5d
+- [ ] P3 | 核心模块单测覆盖率提升：utils/icons.py (22%→60%+) | 内部讨论 | 0.5d
+- [ ] P3 | 核心模块单测覆盖率提升：utils/prompts.py (35%→60%+) | 内部讨论 | 0.5d
+- [ ] P3 | 核心模块单测覆盖率提升：cli/parser.py (11%→60%+) | 内部讨论 | 0.5d
+- [ ] P3 | 核心模块单测覆盖率提升：cli/typer_cli.py (25%→60%+) | 内部讨论 | 0.5d
+- [ ] P3 | 核心模块单测覆盖率提升：commands/patch.py (16%→60%+) | 内部讨论 | 0.5d
+- [ ] P3 | 核心模块单测覆盖率提升：commands/verify.py (17%→60%+) | 内部讨论 | 0.5d
+- [ ] P3 | 核心模块单测覆盖率提升：commands/doctor_elevated.py (0%→60%+) | 内部讨论 | 0.5d
+- [ ] P3 | 核心模块单测覆盖率提升：core/constants.py (59%→80%+) | 内部讨论 | 0.5d
+- [ ] P3 | 核心模块单测覆盖率提升：core/template_engine.py (68%→80%+) | 内部讨论 | 0.5d
+- [ ] P3 | 核心模块单测覆盖率提升：core/exceptions.py (67%→80%+) | 内部讨论 | 0.5d
 
 ---：完成任务后在"完成记录"表中追加行，勾选 `- [x]`，附 commit hash + 对应测试，保持文件仅追加不回改。
