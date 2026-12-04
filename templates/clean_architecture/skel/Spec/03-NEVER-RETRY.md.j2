@@ -7,43 +7,43 @@
 ## P0 - 致命，绝对禁止
 
 ### NEVER-001: 不要破坏 Clean Architecture 依赖规则
-**现象**: Domain 层导入 Data/Presentation 层代码；Data 层导入 Presentation 代码。  
-**后果**: 依赖倒置失效、无法单测 Domain、循环依赖、替换实现困难。  
+**现象**: Domain 层导入 Data/Presentation 层代码；Data 层导入 Presentation 代码。
+**后果**: 依赖倒置失效、无法单测 Domain、循环依赖、替换实现困难。
 **正确做法**: 依赖只能向内。Domain 零依赖；Data 依赖 Domain 接口；Presentation 依赖 Domain/UseCase。
 
 ### NEVER-002: 不要在 Domain 层使用框架相关代码
-**现象**: Entity 继承 `ChangeNotifier`、UseCase 使用 `BuildContext`、Repository 接口返回 `Widget`。  
-**后果**: Domain 耦合 Flutter、无法纯 Dart 单测、无法复用到其他平台。  
+**现象**: Entity 继承 `ChangeNotifier`、UseCase 使用 `BuildContext`、Repository 接口返回 `Widget`。
+**后果**: Domain 耦合 Flutter、无法纯 Dart 单测、无法复用到其他平台。
 **正确做法**: Domain 纯 Dart、零 Flutter 依赖。Entity 用 `freezed`/Equatable，UseCase 纯函数。
 
 ### NEVER-003: 不要在 UseCase 中直接操作数据库/网络
-**现象**: UseCase 中调用 `Drift`、`Dio`、共享偏好设置。  
-**后果**: 业务逻辑耦合基础设施、无法单测、违反单一职责。  
+**现象**: UseCase 中调用 `Drift`、`Dio`、共享偏好设置。
+**后果**: 业务逻辑耦合基础设施、无法单测、违反单一职责。
 **正确做法**: UseCase 只编排：调用 Repository 接口、组合其他 UseCase、做业务规则校验。
 
 ### NEVER-004: 不要在 RepositoryImpl 中写业务规则
-**现象**: `UserRepositoryImpl` 中写密码强度校验、权限判断、状态机流转。  
-**后果**: 数据访问层膨胀、业务规则分散、无法复用。  
+**现象**: `UserRepositoryImpl` 中写密码强度校验、权限判断、状态机流转。
+**后果**: 数据访问层膨胀、业务规则分散、无法复用。
 **正确做法**: Repository 只做数据访问协调 (local/remote 协调、缓存策略)。业务规则在 UseCase/Domain Service。
 
 ### NEVER-005: 不要在 Bloc 中直接调用 DataSource/RepositoryImpl
-**现象**: `UserBloc` 中直接 `inject<UserRemoteDataSource>()` 或 `inject<UserRepositoryImpl>()`。  
-**后果**: 表现层耦合实现细节、难以替换实现、Bloc 膨胀。  
+**现象**: `UserBloc` 中直接 `inject<UserRemoteDataSource>()` 或 `inject<UserRepositoryImpl>()`。
+**后果**: 表现层耦合实现细节、难以替换实现、Bloc 膨胀。
 **正确做法**: Bloc 只依赖 UseCase。注入 `GetUserUseCase` 等。
 
 ### NEVER-006: 不要在 Widget 中直接调用 Repository/UseCase
-**现象**: `build()` 中 `context.read<GetUserUseCase>().call(id)`。  
-**后果**: UI 耦合业务逻辑、难以测试、重复调用、生命周期管理混乱。  
+**现象**: `build()` 中 `context.read<GetUserUseCase>().call(id)`。
+**后果**: UI 耦合业务逻辑、难以测试、重复调用、生命周期管理混乱。
 **正确做法**: Widget 只派发 Event (`context.read<Bloc>().add(Event())`)，Bloc 调用 UseCase。
 
 ### NEVER-007: 不要在 Entity/Model 中写业务逻辑
-**现象**: `UserEntity` 有 `isAdult()`、`canEdit()`、`validate()` 方法。  
-**后果**: 贫血模型反模式、实体膨胀、业务规则分散。  
+**现象**: `UserEntity` 有 `isAdult()`、`canEdit()`、`validate()` 方法。
+**后果**: 贫血模型反模式、实体膨胀、业务规则分散。
 **正确做法**: Entity 只存数据 (Equatable/freezed)。业务规则在 Domain Service/UseCase/Value Object。
 
 ### NEVER-008: 不要在 Domain 使用 `async`/`await` 同步等待
-**现象**: UseCase 返回 `Future<Either<Failure, T>>` 但在 Domain Service 中 `await` 等待。  
-**后果**: 阻塞调用、丧失组合性、违反函数式原则。  
+**现象**: UseCase 返回 `Future<Either<Failure, T>>` 但在 Domain Service 中 `await` 等待。
+**后果**: 阻塞调用、丧失组合性、违反函数式原则。
 **正确做法**: 全链路 `Either<Failure, T>` 链式组合 (`flatMap`/`map`/`fold`)，仅在边界 (Bloc/UseCase 入口) `await`。
 
 ---
@@ -51,38 +51,38 @@
 ## P1 - 严重，尽量避免
 
 ### NEVER-009: 不要在 RepositoryImpl 硬编码 API 路径
-**现象**: `final url = 'https://api.xxx.com/users/$id';`  
-**后果**: 环境切换困难、测试需 Mock 整个 HTTP、违反配置与代码分离。  
+**现象**: `final url = 'https://api.xxx.com/users/$id';`
+**后果**: 环境切换困难、测试需 Mock 整个 HTTP、违反配置与代码分离。
 **正确做法**: API 基础 URL 在 `AppConfig`，Retrofit 接口用相对路径。
 
 ### NEVER-010: 不要在 Bloc 直接持有 StreamSubscription
-**现象**: `late StreamSubscription _sub; @override void close() { _sub.cancel(); super.close(); }`  
-**后果**: 内存泄漏、生命周期管理易错、Bloc 复杂化。  
+**现象**: `late StreamSubscription _sub; @override void close() { _sub.cancel(); super.close(); }`
+**后果**: 内存泄漏、生命周期管理易错、Bloc 复杂化。
 **正确做法**: 用 `stream.listen()` 配合 `onData`/`onError`，或用 `stream.transform()` 操作符链。
 
 ### NEVER-011: 不要在 UseCase 返回 `Future<void>` 且不返回 Either
-**现象**: `Future<void> deleteUser(String id)` 无法感知失败。  
-**后果**: 调用方无法感知失败、错误吞噬、Bloc 无法反馈用户。  
+**现象**: `Future<void> deleteUser(String id)` 无法感知失败。
+**后果**: 调用方无法感知失败、错误吞噬、Bloc 无法反馈用户。
 **正确做法**: 统一返回 `Future<Either<Failure, T>>`，`T` 可为 `Unit` (void)。
 
 ### NEVER-012: 不要在 Domain 直接使用 `print()` 或 `developer.log()`
-**现象**: `print('User loaded: $user');`  
-**后果**: 生产环境日志泄露、无法控制级别、无法结构化。  
+**现象**: `print('User loaded: $user');`
+**后果**: 生产环境日志泄露、无法控制级别、无法结构化。
 **正确做法**: 使用 `AppLogger` (Core/Utils)，通过 DI 注入，生产环境可关闭。
 
 ### NEVER-013: 不要在 Model/Entity 中硬编码 JSON Key
-**现象**: `json['user_name']` 硬编码字符串。  
-**后果**: 重构易错、重命名不同步、IDE 无法重构。  
+**现象**: `json['user_name']` 硬编码字符串。
+**后果**: 重构易错、重命名不同步、IDE 无法重构。
 **正确做法**: `freezed` + `json_serializable` 自动生成，字段重命名用 `@JsonKey(name: 'user_name')`。
 
 ### NEVER-014: 不要在 Bloc 构造函数做耗时初始化
-**现象**: `UserBloc() { _loadCache(); }`  
-**后果**: Bloc 创建阻塞、测试困难、状态机未就绪即收到 Event。  
+**现象**: `UserBloc() { _loadCache(); }`
+**后果**: Bloc 创建阻塞、测试困难、状态机未就绪即收到 Event。
 **正确做法**: 构造函数只赋值依赖。懒加载放在首个 Event 处理或 `BlocProvider(lazy: true)`。
 
 ### NEVER-015: 不要在 Widget `build()` 中创建 Bloc/Provider
-**现象**: `BlocProvider(create: (_) => UserBloc(...), child: ...)` 在 `build()` 内。  
-**后果**: 每帧重建 Bloc、状态丢失、性能灾难。  
+**现象**: `BlocProvider(create: (_) => UserBloc(...), child: ...)` 在 `build()` 内。
+**后果**: 每帧重建 Bloc、状态丢失、性能灾难。
 **正确做法**: 在路由/页面入口 `BlocProvider(create: ...)` 或 `MultiBlocProvider` 统一提供。
 
 ---
@@ -90,33 +90,33 @@
 ## P2 - 一般，提醒注意
 
 ### NEVER-016: 不要在 Entity 使用 `late` 非空字段
-**现象**: `late String name;` 未初始化即访问抛异常。  
-**后果**: 运行时崩溃、隐藏初始化顺序 Bug。  
+**现象**: `late String name;` 未初始化即访问抛异常。
+**后果**: 运行时崩溃、隐藏初始化顺序 Bug。
 **正确做法**: 所有字段 `final` + 构造函数必填，或用 `freezed` 生成不可变类。
 
 ### NEVER-017: 不要在 UseCase 捕获所有异常并返回 Left
-**现象**: `try { ... } catch (e) { return Left(UnknownFailure(e.toString())); }`  
-**后果**: 掩盖具体错误类型、丢失堆栈、调试困难。  
+**现象**: `try { ... } catch (e) { return Left(UnknownFailure(e.toString())); }`
+**后果**: 掩盖具体错误类型、丢失堆栈、调试困难。
 **正确做法**: 只捕获预期异常 (如 `SocketException`)，其他向上抛出。
 
 ### NEVER-017: 不要在 RepositoryImpl 直接 `throw Exception`
-**现象**: `if (response.statusCode != 200) throw Exception('Failed');`  
-**后果**: 异常逃逸到 Bloc、未被 Either 捕获、崩溃。  
+**现象**: `if (response.statusCode != 200) throw Exception('Failed');`
+**后果**: 异常逃逸到 Bloc、未被 Either 捕获、崩溃。
 **正确做法**: 统一包装为 `Left(ServerFailure(...))` 返回。
 
 ### NEVER-018: 不要在 Domain 使用 `dart:io`/`dart:html` 等平台库
-**现象**: `import 'dart:io'; File(...)`  
-**后果**: Domain 无法在 Web/测试环境运行。  
+**现象**: `import 'dart:io'; File(...)`
+**后果**: Domain 无法在 Web/测试环境运行。
 **正确做法**: 平台相关代码放 Core/Platform Adapter，Domain 依赖接口。
 
 ### NEVER-019: 不要在 UseCase 做参数校验后仍传递无效值
-**现象**: 校验 `id.isEmpty` 抛异常但仍调用 Repository。  
-**后果**: 无效请求发送到服务器、浪费资源、日志噪音。  
+**现象**: 校验 `id.isEmpty` 抛异常但仍调用 Repository。
+**后果**: 无效请求发送到服务器、浪费资源、日志噪音。
 **正确做法**: 校验失败直接 `return Left(ValidationFailure(...))` 短路返回。
 
 ### NEVER-020: 不要在 `build_runner` 生成代码后手动修改 `.g.dart`/`.freezed.dart`
-**现象**: 手动改生成的 `fromJson`、`copyWith`。  
-**后果**: 下次 `build_runner` 覆盖、版本冲突、团队冲突。  
+**现象**: 手动改生成的 `fromJson`、`copyWith`。
+**后果**: 下次 `build_runner` 覆盖、版本冲突、团队冲突。
 **正确做法**: 修改源文件注解/字段，重新 `build_runner build --delete-conflicting-outputs`。
 
 ---
@@ -124,28 +124,28 @@
 ## P3 - 轻微，优化项
 
 ### NEVER-021: 不要在 Bloc `mapEventToState` 使用 `yield*`
-**现象**: `yield* _asyncGenerator();`  
-**后果**: 状态流不可预测、调试困难、Bloc 版本不兼容。  
+**现象**: `yield* _asyncGenerator();`
+**后果**: 状态流不可预测、调试困难、Bloc 版本不兼容。
 **正确做法**: 使用 `emit()` 发射离散状态，或 `emit.forEach(stream)`。
 
 ### NEVER-022: 不要在 UseCase 嵌套超过 3 层 `flatMap`
-**现象**: `a.flatMap((a) => b.flatMap((b) => c.flatMap(...)))`  
-**后果**: 可读性极差、错误栈难定位。  
+**现象**: `a.flatMap((a) => b.flatMap((b) => c.flatMap(...)))`
+**后果**: 可读性极差、错误栈难定位。
 **正确做法**: 拆分为私有方法、使用 `pipe` 组合、或拆分为多个 UseCase。
 
 ### NEVER-023: 不要在 RepositoryImpl 直接 `await` 多个独立 DataSource
-**现象**: `final local = await local.get(); final remote = await remote.get();`  
-**后果**: 串行执行、延迟叠加。  
+**现象**: `final local = await local.get(); final remote = await remote.get();`
+**后果**: 串行执行、延迟叠加。
 **正确做法**: `await Future.wait([local.get(), remote.get()])` 并行。
 
 ### NEVER-024: 不要在 Bloc `on<Event>()` 处理器中写超过 50 行代码
-**现象**: 单个 handler 200 行。  
-**后果**: 单一职责违反、难测试、难复用。  
+**现象**: 单个 handler 200 行。
+**后果**: 单一职责违反、难测试、难复用。
 **正确做法**: 拆分为私有方法、拆分为多个 Bloc/UseCase。
 
 ### NEVER-025: 不要在 Domain 定义超过 5 个参数的 UseCase 构造函数
-**现象**: `GetUserUseCase(this.repo, this.cache, this.auth, this.logger, this.config, ...)`  
-**后果**: 依赖图不清、测试需 Mock 过多、违反接口隔离。  
+**现象**: `GetUserUseCase(this.repo, this.cache, this.auth, this.logger, this.config, ...)`
+**后果**: 依赖图不清、测试需 Mock 过多、违反接口隔离。
 **正确做法**: 拆分为多个 UseCase、或用 `Input` 参数对象封装。
 
 ---

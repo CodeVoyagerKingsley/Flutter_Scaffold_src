@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-test_never_007.py - NEVER-007 看门狗测试
+"""test_never_007.py - NEVER-007 看门狗测试
 
 NEVER-007: 不要在子进程调用中省略 encoding 参数
 
@@ -25,6 +24,7 @@ SRC = Path(__file__).parent.parent / "src" / "flutter_scaffold"
 
 class SubprocessCallVisitor(ast.NodeVisitor):
     """AST 访问器：收集所有 subprocess.run 和 subprocess.Popen 调用"""
+
     def __init__(self):
         self.calls = []
 
@@ -43,11 +43,13 @@ class SubprocessCallVisitor(ast.NodeVisitor):
 
         if func_name in ("run", "Popen"):
             keywords = {kw.arg: kw for kw in node.keywords}
-            self.calls.append({
-                "func": func_name,
-                "lineno": node.lineno,
-                "keywords": keywords,
-            })
+            self.calls.append(
+                {
+                    "func": func_name,
+                    "lineno": node.lineno,
+                    "keywords": keywords,
+                }
+            )
 
         self.generic_visit(node)
 
@@ -133,7 +135,9 @@ def test_subprocess_popen_has_encoding():
 
 def test_utils_subprocess_has_find_flutter():
     """utils/subprocess.py 必须有 _find_flutter 并被使用"""
-    subprocess_file = Path(__file__).parent.parent / "src" / "flutter_scaffold" / "utils" / "subprocess.py"
+    subprocess_file = (
+        Path(__file__).parent.parent / "src" / "flutter_scaffold" / "utils" / "subprocess.py"
+    )
     content = subprocess_file.read_text(encoding="utf-8")
 
     assert "_find_flutter" in content, "缺少 _find_flutter 函数"
@@ -143,4 +147,5 @@ def test_utils_subprocess_has_find_flutter():
 
 if __name__ == "__main__":
     import pytest
+
     pytest.main([__file__, "-v"])

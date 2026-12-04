@@ -16,8 +16,11 @@ try:
 except ImportError:
     # 直接运行时的回退
     import subprocess
+
     def run_cmd(cmd, **kwargs):
-        return subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='ignore', **kwargs)
+        return subprocess.run(
+            cmd, capture_output=True, text=True, encoding="utf-8", errors="ignore", **kwargs
+        )
 
 
 def get_system_path_from_registry() -> str:
@@ -26,7 +29,8 @@ def get_system_path_from_registry() -> str:
         with winreg.OpenKey(
             winreg.HKEY_LOCAL_MACHINE,
             r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment",
-            0, winreg.KEY_READ
+            0,
+            winreg.KEY_READ,
         ) as key:
             path_value, _ = winreg.QueryValueEx(key, "Path")
             return path_value
@@ -37,7 +41,7 @@ def get_system_path_from_registry() -> str:
 def scan_system_tools(system_path: str) -> Dict:
     """在系统 PATH 中扫描系统级工具"""
     tools = {}
-    
+
     # 定义要扫描的系统级工具
     system_tools = [
         ("Visual Studio Build Tools (系统)", "msbuild", ["/version"]),
@@ -46,22 +50,22 @@ def scan_system_tools(system_path: str) -> Dict:
         ("Git (系统)", "git", ["--version"]),
         ("Python (系统)", "python", ["-c", "import sys; print(sys.version.split()[0])"]),
     ]
-    
+
     env = os.environ.copy()
     env["PATH"] = system_path
-    
+
     for name, cmd, args in system_tools:
         try:
             result = run_cmd([cmd] + args, env=env)
             output = (result.stdout or result.stderr or "").strip()
             if output:
-                version = output.split('\n')[0]
+                version = output.split("\n")[0]
                 tools[name] = {"status": "found", "version": version}
             else:
                 tools[name] = {"status": "not_found"}
         except Exception as e:
             tools[name] = {"status": "error", "error": str(e)}
-    
+
     return tools
 
 
@@ -70,16 +74,23 @@ def scan_vs_installations() -> List[Dict]:
     installations = []
     try:
         import subprocess
+
         vswhere = r"C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe"
         if not os.path.exists(vswhere):
             return installations
-        
+
         result = subprocess.run(
             ["vswhere", "-all", "-format", "json"],
-            capture_output=True, text=True, encoding='utf-8', errors='ignore', timeout=15
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="ignore",
+            timeout=15,
+            check=False,
         )
         if result.returncode == 0:
             import json
+
             installations = json.loads(result.stdout)
     except Exception:
         pass
@@ -88,32 +99,27 @@ def scan_vs_installations() -> List[Dict]:
 
 def main():
     """主入口：执行高权限扫描，输出 JSON"""
-    result = {
-        "system_path": "",
-        "system_tools": {},
-        "vs_installations": [],
-        "errors": []
-    }
-    
+    result = {"system_path": "", "system_tools": {}, "vs_installations": [], "errors": []}
+
     # 1. 读取系统 PATH
     try:
         result["system_path"] = get_system_path_from_registry()
     except Exception as e:
         result["errors"].append(f"读取系统 PATH 失败: {e}")
-    
+
     # 2. 扫描系统级工具
     if result["system_path"] and not result["system_path"].startswith("ERROR"):
         try:
             result["system_tools"] = scan_system_tools(result["system_path"])
         except Exception as e:
             result["errors"].append(f"扫描系统工具失败: {e}")
-    
+
     # 3. 扫描 VS 安装
     try:
         result["vs_installations"] = scan_vs_installations()
     except Exception as e:
         result["errors"].append(f"扫描 VS 安装失败: {e}")
-    
+
     # 输出 JSON
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
@@ -124,6 +130,7 @@ if __name__ == "__main__":
     if sys.platform == "win32":
         try:
             import ctypes
+
             if not ctypes.windll.shell32.IsUserAnAdmin():
                 # 以管理员权限重新运行
                 ctypes.windll.shell32.ShellExecuteW(
@@ -132,5 +139,5 @@ if __name__ == "__main__":
                 sys.exit(0)
         except Exception:
             pass
-    
+
     sys.exit(main())

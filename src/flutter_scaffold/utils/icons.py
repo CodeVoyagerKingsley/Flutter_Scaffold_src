@@ -10,6 +10,7 @@ from ..core.exceptions import DependencyError
 
 try:
     from PIL import Image
+
     HAS_PILLOW = True
 except ImportError:
     HAS_PILLOW = False
@@ -17,22 +18,31 @@ except ImportError:
 
 class IconGenerator:
     """应用图标生成器"""
-    
+
     def __init__(self, console_instance=None):
         self.console = console
-    
+
     def generate(self, source_path: str, output_root: Path, project_name: str) -> bool:
         if not HAS_PILLOW:
-            console.print("[yellow]警告: Pillow 未安装，跳过图标自动生成。请手动替换图标文件。[/yellow]")
+            console.print(
+                "[yellow]警告: Pillow 未安装，跳过图标自动生成。请手动替换图标文件。[/yellow]"
+            )
             return False
-        
+
         try:
             from PIL import Image
+
             img = Image.open(source_path).convert("RGBA")
             output_root = Path(output_root)
-            
-            from rich.progress import Progress, TextColumn, BarColumn, TextColumn as ProgressTextColumn, TimeElapsedColumn
-            
+
+            from rich.progress import (
+                Progress,
+                TextColumn,
+                BarColumn,
+                TextColumn as ProgressTextColumn,
+                TimeElapsedColumn,
+            )
+
             with Progress(
                 TextColumn("[bold cyan]生成图标: {task.description}[/bold cyan]"),
                 BarColumn(),
@@ -48,7 +58,7 @@ class IconGenerator:
                     out.mkdir(parents=True, exist_ok=True)
                     img.resize((size, size), Image.LANCZOS).save(out / "ic_launcher.png")
                     progress.update(task_android, advance=1, description=f"Android {folder}")
-                
+
                 # iOS AppIcon
                 ios_sizes = [20, 29, 40, 58, 60, 76, 80, 87, 120, 152, 167, 180, 1024]
                 task_ios = progress.add_task("iOS AppIcon", total=len(ios_sizes))
@@ -58,12 +68,17 @@ class IconGenerator:
                 for size in ios_sizes:
                     fname = f"icon_{size}.png"
                     img.resize((size, size), Image.LANCZOS).save(ios_dir / fname)
-                    contents["images"].append({
-                        "size": f"{size}x{size}", "idiom": "iphone", "filename": fname, "scale": "1x"
-                    })
+                    contents["images"].append(
+                        {
+                            "size": f"{size}x{size}",
+                            "idiom": "iphone",
+                            "filename": fname,
+                            "scale": "1x",
+                        }
+                    )
                 (ios_dir / "Contents.json").write_text(json.dumps(contents, indent=2))
                 progress.update(task_ios, advance=len(ios_sizes))
-                
+
                 # Windows .ico
                 # 只生成一个尺寸条目，不再枚举 16/32/48/256/512：
                 #   - 源图最大边 > 512：按比例缩放到最长边 512（512×512 的源图得到 512×512）
@@ -84,7 +99,7 @@ class IconGenerator:
                 ico_path.parent.mkdir(parents=True, exist_ok=True)
                 ico_img.save(ico_path, format="ICO")
                 progress.update(task_windows, advance=1)
-            
+
             console.print("[green]成功: 图标生成完成[/green]")
             return True
         except Exception as e:

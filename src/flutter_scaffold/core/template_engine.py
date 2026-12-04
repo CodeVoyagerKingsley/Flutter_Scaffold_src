@@ -11,18 +11,18 @@ from .exceptions import TemplateRenderError
 
 class TemplateEngine:
     """模板渲染引擎 (基于 Jinja2)"""
-    
+
     def __init__(self, config: ProjectConfig):
         self.config = config
         self.context = self._build_context()
         self.env = Environment(
             loader=BaseLoader(),
-            autoescape=select_autoescape(['html', 'xml']),
+            autoescape=select_autoescape(["html", "xml"]),
             trim_blocks=True,
             lstrip_blocks=True,
             keep_trailing_newline=True,
         )
-    
+
     def _build_context(self) -> Dict[str, Any]:
         c = self.config
         return {
@@ -38,12 +38,16 @@ class TemplateEngine:
             "version_patch": c.version_patch,
             "version_build": c.version_build,
             "uac_level": c.uac_level,
-            "windows_company_name": getattr(c, 'windows_company_name', 'Company'),
-            "windows_product_name": getattr(c, 'windows_product_name', c.display_name),
-            "windows_legal_copyright": getattr(c, 'windows_legal_copyright', f"Copyright © {datetime.now().year} Company. All rights reserved."),
-            "windows_file_description": getattr(c, 'windows_file_description', c.display_name),
+            "windows_company_name": getattr(c, "windows_company_name", "Company"),
+            "windows_product_name": getattr(c, "windows_product_name", c.display_name),
+            "windows_legal_copyright": getattr(
+                c,
+                "windows_legal_copyright",
+                f"Copyright © {datetime.now().year} Company. All rights reserved.",
+            ),
+            "windows_file_description": getattr(c, "windows_file_description", c.display_name),
         }
-    
+
     def render_string(self, content: str) -> str:
         """渲染字符串模板 (Jinja2 语法: {{ variable }})"""
         try:
@@ -51,7 +55,7 @@ class TemplateEngine:
             return template.render(**self.context)
         except Exception as e:
             raise TemplateRenderError(f"模板渲染失败: {e}")
-    
+
     def render_file(self, src: Path, dst: Path) -> None:
         """渲染文件"""
         try:

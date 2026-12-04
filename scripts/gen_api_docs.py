@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-自动生成 API 索引：扫描 src/flutter_scaffold 下所有 public class/function，
+"""自动生成 API 索引：扫描 src/flutter_scaffold 下所有 public class/function，
 输出 spec/docs/api_index.json，供 AI/工具查询完整签名。
 用法：python scripts/gen_api_docs.py
 """
@@ -21,6 +19,7 @@ IMPORTANT_PRIVATE = {
     "_show_full_help",
     "_clear_screen",
 }
+
 
 def is_public(name: str) -> bool:
     """判断是否为公开 API（不以下划线开头，或是 dunder 但非私有，或在显式白名单中）"""
@@ -90,7 +89,9 @@ def walk_module(file_path: pathlib.Path) -> Dict[str, Any]:
     except SyntaxError:
         return {}
 
-    module_name = file_path.relative_to(SRC_ROOT.parent).with_suffix("").as_posix().replace("/", ".")
+    module_name = (
+        file_path.relative_to(SRC_ROOT.parent).with_suffix("").as_posix().replace("/", ".")
+    )
     result: Dict[str, Any] = {}
 
     for node in tree.body:

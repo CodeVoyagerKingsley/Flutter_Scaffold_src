@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-Flutter_Scaffold - Flutter 专用脚手架生成器
+"""Flutter_Scaffold - Flutter 专用脚手架生成器
 从零到可跑的 MVVM 项目一条龙
 
 版本: 1.2.0
@@ -28,6 +26,7 @@ def _enable_windows_vt_processing():
         return
     try:
         import ctypes
+
         kernel32 = ctypes.windll.kernel32
         STD_OUTPUT_HANDLE = -11
         ENABLE_VIRTUAL_TERMINAL_PROCESSING = 0x0004
@@ -44,7 +43,7 @@ def _enable_windows_vt_processing():
 def main():
     """主入口 (Typer 版本)"""
     _enable_windows_vt_processing()
-    
+
     try:
         app()
     except KeyboardInterrupt:
@@ -53,6 +52,7 @@ def main():
     except Exception as e:
         if "--verbose" in sys.argv or "-v" in sys.argv:
             import traceback
+
             traceback.print_exc()
         else:
             console.print(f"[red]错误: {e}[/red]")

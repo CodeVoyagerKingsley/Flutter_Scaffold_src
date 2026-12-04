@@ -23,23 +23,28 @@ def _clear_screen():
 
 def dispatch(args) -> int:
     """分发命令执行"""
+
     # 惰性导入命令类，避免循环导入
     def get_command_class(name: str):
         if name == "create":
             from ..commands.create import CreateCommand
+
             return CreateCommand
-        elif name == "patch":
+        if name == "patch":
             from ..commands.patch import PatchCommand
+
             return PatchCommand
-        elif name == "verify":
+        if name == "verify":
             from ..commands.verify import VerifyCommand
+
             return VerifyCommand
-        elif name == "doctor":
+        if name == "doctor":
             from ..commands.doctor import DoctorCommand
+
             return DoctorCommand
         return None
 
-    if not hasattr(args, 'command') or args.command is None:
+    if not hasattr(args, "command") or args.command is None:
         # 无子命令 -> 交互模式
         return run_interactive_mode()
 
@@ -50,15 +55,19 @@ def dispatch(args) -> int:
     cmd_class = None
     if args.command == "create":
         from ..commands.create import CreateCommand
+
         cmd_class = CreateCommand
     elif args.command == "patch":
         from ..commands.patch import PatchCommand
+
         cmd_class = PatchCommand
     elif args.command == "verify":
         from ..commands.verify import VerifyCommand
+
         cmd_class = VerifyCommand
     elif args.command == "doctor":
         from ..commands.doctor import DoctorCommand
+
         cmd_class = DoctorCommand
 
     if not cmd_class:
@@ -74,9 +83,11 @@ def dispatch(args) -> int:
     except Exception as e:
         if "--verbose" in sys.argv or "-v" in sys.argv:
             import traceback
+
             traceback.print_exc()
         else:
             from ..utils.console import console
+
             console.print(f"[red]错误: {e}[/red]")
         return 1
 
@@ -88,38 +99,42 @@ def _show_full_help():
     from rich.text import Text
     import sys
     from ..core.constants import get_current_language
-    
+
     # 强制刷新所有输出
     sys.stdout.flush()
     sys.stderr.flush()
-    
+
     lang = get_current_language()
     parser = build_parser_v2(lang=lang)
-    
+
     # 主帮助
     console.print("\n" + "=" * 80)
-    console.print(Panel("[bold cyan]flutter_scaffold - Flutter 专用脚手架生成器[/bold cyan]", 
-                       subtitle="v1.0.0 | by Kingsley|Kaixin9611", border_style="cyan"))
+    console.print(
+        Panel(
+            "[bold cyan]flutter_scaffold - Flutter 专用脚手架生成器[/bold cyan]",
+            subtitle="v1.0.0 | by Kingsley|Kaixin9611",
+            border_style="cyan",
+        )
+    )
     sys.stdout.flush()
     sys.stderr.flush()
-    
+
     # 主命令帮助
     parser = build_parser_v2(lang=lang)
     parser.print_help()
     sys.stdout.flush()
     sys.stderr.flush()
-    
+
     # 子命令详细帮助
     console.print("[bold cyan]子命令详细帮助:[/bold cyan]")
     sys.stdout.flush()
     sys.stderr.flush()
-    
+
     # 获取所有子命令解析器
     subparsers_actions = [
-        action for action in parser._actions 
-        if isinstance(action, argparse._SubParsersAction)
+        action for action in parser._actions if isinstance(action, argparse._SubParsersAction)
     ]
-    
+
     for subparsers_action in subparsers_actions:
         for choice_name, subparser in subparsers_action.choices.items():
             console.print(f"\n[bold yellow]{choice_name}[/bold yellow]")
@@ -129,9 +144,10 @@ def _show_full_help():
             subparser.print_help()
             sys.stdout.flush()
             sys.stderr.flush()
-    
+
     # 使用示例
     from ..core.constants import L
+
     console.print(f"[bold cyan]{L.get('doctor_network_suggestions', '使用示例:')}:[/bold cyan]")
     console.print("  flutter_scaffold create -n my_app -o com.example -p ./my_apps")
     console.print("  flutter_scaffold patch --project ./my_app --org com.new.org")
@@ -139,9 +155,12 @@ def _show_full_help():
     console.print("  flutter_scaffold doctor --deep-scan")
     console.print("  flutter_scaffold doctor --deep-scan --verbose")
     console.print()
-    console.print(f"[dim]{L.get('press_enter', '提示: 每个子命令支持 -h/--help 查看详细参数')}[/dim]")
+    console.print(
+        f"[dim]{L.get('press_enter', '提示: 每个子命令支持 -h/--help 查看详细参数')}[/dim]"
+    )
     sys.stdout.flush()
     sys.stderr.flush()
+
 
 def run_interactive_mode() -> int:
     """运行交互式主菜单（循环，直至用户选择 exit 或按 Ctrl+C）
@@ -151,7 +170,6 @@ def run_interactive_mode() -> int:
     转义序列，\033[... 原地刷新指令不可靠，改用 console.clear() +
     重印 Banner 的方式，保证界面干净。
     """
-    from pathlib import Path
     from ..templates.manager import TemplateManager
     from ..wizards.create import CreateWizard
     from ..wizards.patch import PatchWizard
@@ -167,13 +185,12 @@ def run_interactive_mode() -> int:
     def _handle_language_menu():
         """语言选择子菜单"""
         from InquirerPy import inquirer
-        from InquirerPy.base.control import Choice
         from ..core.constants import L, save_language
-        
+
         while True:
             _clear_screen()
             print_banner()
-            
+
             try:
                 lang_action = inquirer.select(
                     message=L["language_select"],
@@ -186,10 +203,10 @@ def run_interactive_mode() -> int:
                 ).execute()
             except KeyboardInterrupt:
                 return
-            
+
             if lang_action == "back" or lang_action is None:
                 return
-            
+
             # 保存语言设置
             if save_language(lang_action):
                 lang_name = "中文" if lang_action == "zh" else "English"
@@ -197,19 +214,20 @@ def run_interactive_mode() -> int:
                 sys.stdout.flush()
                 # 短暂停留让用户看到提示
                 import time
+
                 time.sleep(0.8)
             else:
                 console.print("\n[red]语言设置保存失败[/red]")
                 sys.stdout.flush()
                 import time
+
                 time.sleep(1)
 
     def run_with_inquirer():
         """尝试使用 InquirerPy 运行交互菜单"""
-        from InquirerPy import inquirer
         from InquirerPy.base.control import Choice
         from ..core.constants import L
-        
+
         while True:
             _clear_screen()
             print_banner()
@@ -235,7 +253,7 @@ def run_interactive_mode() -> int:
             if action == "language":
                 _handle_language_menu()
                 continue
-            elif action == "create":
+            if action == "create":
                 wizard = CreateWizard(console, template_manager)
                 try:
                     config = wizard.run()
@@ -245,6 +263,7 @@ def run_interactive_mode() -> int:
 
                 if config:
                     from ..creators.project import ProjectCreator
+
                     creator = ProjectCreator(config, console)
                     success = creator.create()
                     if not success:
@@ -283,7 +302,9 @@ def run_interactive_mode() -> int:
                         break
 
                     if path_action == "manual":
-                        project_path = Prompt.ask("请输入 Flutter 项目路径", default=str(Path.cwd())).strip()
+                        project_path = Prompt.ask(
+                            "请输入 Flutter 项目路径", default=str(Path.cwd())
+                        ).strip()
                         if not project_path:
                             project_path = str(Path.cwd())
                     elif path_action == "gui":
@@ -348,7 +369,7 @@ def run_interactive_mode() -> int:
                             return 0
                         continue
 
-                    elif scan_action == "deep":
+                    if scan_action == "deep":
                         from ..commands.doctor import DoctorCommand
 
                         cmd = DoctorCommand(console)
@@ -389,42 +410,45 @@ def run_interactive_mode() -> int:
             elif action == "exit":
                 console.print(f"[yellow]{L['doctor_bye']}[/yellow]")
                 return 0
-    
+
     def _handle_language_menu_simple():
         """语言选择子菜单（简单菜单版）"""
-        from ..core.constants import L, save_language
-        
+        from ..core.constants import L
+
         while True:
             _clear_screen()
             print_banner()
-            
+
             console.print(f"\n[bold cyan]{L['language_select']}:[/bold cyan]")
             console.print(f"  1. {L['language_zh']}")
             console.print(f"  2. {L['language_en']}")
             console.print(f"  3. {L['language_back']}")
-            
+
             try:
-                lang_choice = Prompt.ask("[bold cyan]请输入选项 (1-3)[/bold cyan]", 
-                                       choices=["1", "2", "3"], default="1")
+                lang_choice = Prompt.ask(
+                    "[bold cyan]请输入选项 (1-3)[/bold cyan]", choices=["1", "2", "3"], default="1"
+                )
             except (KeyboardInterrupt, EOFError):
                 return
-            
+
             if lang_choice == "3":
                 return
-            
+
             lang_code = "zh" if lang_choice == "1" else "en"
-            
+
             # 保存语言设置
             if save_language(lang_code):
                 lang_name = "中文" if lang_code == "zh" else "English"
                 console.print(f"\n[green]{L['language_changed'].format(lang=lang_name)}[/green]")
                 sys.stdout.flush()
                 import time
+
                 time.sleep(0.8)
             else:
                 console.print("\n[red]语言设置保存失败[/red]")
                 sys.stdout.flush()
                 import time
+
                 time.sleep(1)
 
     def run_simple_menu():
@@ -432,11 +456,11 @@ def run_interactive_mode() -> int:
         from ..utils.console import console
         from rich.prompt import Prompt
         from ..core.constants import L
-        
+
         while True:
             _clear_screen()
             print_banner()
-            
+
             console.print(f"\n[bold cyan]{L['select_mode']}:[/bold cyan]")
             console.print(f"  1. 🚀 {L['menu_create']} (create)")
             console.print(f"  2. 🔧 {L['menu_patch']} (patch)")
@@ -445,14 +469,17 @@ def run_interactive_mode() -> int:
             console.print(f"  5. ❓ {L['menu_help']} (help)")
             console.print(f"  6. 🌐 {L['menu_language']}")
             console.print(f"  7. 🚪 {L['menu_exit']}")
-            
+
             try:
-                choice = Prompt.ask("[bold cyan]请输入选项 (1-7)[/bold cyan]", 
-                                  choices=["1", "2", "3", "4", "5", "6", "7"], default="1")
+                choice = Prompt.ask(
+                    "[bold cyan]请输入选项 (1-7)[/bold cyan]",
+                    choices=["1", "2", "3", "4", "5", "6", "7"],
+                    default="1",
+                )
             except (KeyboardInterrupt, EOFError):
                 console.print("\n[yellow]已取消[/yellow]")
                 return 0
-            
+
             if choice == "1":
                 wizard = CreateWizard(console, template_manager)
                 try:
@@ -463,6 +490,7 @@ def run_interactive_mode() -> int:
 
                 if config:
                     from ..creators.project import ProjectCreator
+
                     creator = ProjectCreator(config, console)
                     success = creator.create()
                     continue
@@ -483,23 +511,29 @@ def run_interactive_mode() -> int:
                     console.print("  1. 手动输入项目路径")
                     console.print("  2. GUI 选择项目路径")
                     console.print("  3. 返回上一步")
-                    
+
                     try:
-                        path_choice = Prompt.ask("[bold cyan]请输入选项 (1-3)[/bold cyan]", 
-                                            choices=["1", "2", "3"], default="1")
+                        path_choice = Prompt.ask(
+                            "[bold cyan]请输入选项 (1-3)[/bold cyan]",
+                            choices=["1", "2", "3"],
+                            default="1",
+                        )
                     except (KeyboardInterrupt, EOFError):
                         console.print(f"\n[yellow]{L['cancelled']}[/yellow]")
                         break
-                    
+
                     if path_choice == "3":
                         break
 
                     if path_choice == "1":
-                        project_path = Prompt.ask("请输入 Flutter 项目路径", default=str(Path.cwd())).strip()
+                        project_path = Prompt.ask(
+                            "请输入 Flutter 项目路径", default=str(Path.cwd())
+                        ).strip()
                         if not project_path:
                             project_path = str(Path.cwd())
                     elif path_choice == "2":
                         from ..utils.filesystem import pick_folder_gui
+
                         gui_path = pick_folder_gui("选择 Flutter 项目目录")
                         if not gui_path:
                             continue
@@ -520,14 +554,17 @@ def run_interactive_mode() -> int:
                     console.print(f"  1. {L['doctor_normal']}")
                     console.print(f"  2. {L['doctor_deep']}")
                     console.print(f"  3. {L['doctor_back']}")
-                    
+
                     try:
-                        scan_choice = Prompt.ask("[bold cyan]请输入选项 (1-3)[/bold cyan]", 
-                                              choices=["1", "2", "3"], default="1")
+                        scan_choice = Prompt.ask(
+                            "[bold cyan]请输入选项 (1-3)[/bold cyan]",
+                            choices=["1", "2", "3"],
+                            default="1",
+                        )
                     except (KeyboardInterrupt, EOFError):
                         console.print(f"\n[yellow]{L['cancelled']}[/yellow]")
                         break
-                    
+
                     if scan_choice == "3":
                         break
 
@@ -545,18 +582,21 @@ def run_interactive_mode() -> int:
                         console.print(f"  1. {L['doctor_exit']}")
                         console.print(f"  2. {L['doctor_back_action']}")
                         try:
-                            doctor_choice = Prompt.ask("[bold cyan]请输入选项 (1-2)[/bold cyan]", 
-                                                      choices=["1", "2"], default="2")
+                            doctor_choice = Prompt.ask(
+                                "[bold cyan]请输入选项 (1-2)[/bold cyan]",
+                                choices=["1", "2"],
+                                default="2",
+                            )
                         except (KeyboardInterrupt, EOFError):
                             console.print(f"\n[yellow]{L['cancelled']}[/yellow]")
                             continue
-                        
+
                         if doctor_choice == "1":
                             console.print(f"[yellow]{L['doctor_bye']}[/yellow]")
                             return 0
                         continue
 
-                    elif scan_choice == "2":
+                    if scan_choice == "2":
                         from ..commands.doctor import DoctorCommand
 
                         cmd = DoctorCommand(console)
@@ -570,12 +610,15 @@ def run_interactive_mode() -> int:
                         console.print(f"  1. {L['doctor_exit']}")
                         console.print(f"  2. {L['doctor_back_action']}")
                         try:
-                            doctor_choice = Prompt.ask("[bold cyan]请输入选项 (1-2)[/bold cyan]", 
-                                                      choices=["1", "2"], default="2")
+                            doctor_choice = Prompt.ask(
+                                "[bold cyan]请输入选项 (1-2)[/bold cyan]",
+                                choices=["1", "2"],
+                                default="2",
+                            )
                         except (KeyboardInterrupt, EOFError):
                             console.print(f"\n[yellow]{L['cancelled']}[/yellow]")
                             continue
-                        
+
                         if doctor_choice == "1":
                             console.print(f"[yellow]{L['doctor_bye']}[/yellow]")
                             return 0
@@ -597,29 +640,29 @@ def run_interactive_mode() -> int:
             elif choice == "7":
                 console.print(f"[yellow]{L['doctor_bye']}[/yellow]")
                 return 0
-    
+
     # 尝试使用 InquirerPy，如果失败则回退到简单菜单
     try:
         return run_with_inquirer()
     except Exception as e:
         # 检查是否是 NoConsoleScreenBufferError (Git Bash 等环境)
         error_str = str(e)
-        if "NoConsoleScreenBufferError" in str(type(e)) or "NoConsoleScreenBufferError" in str(e):
+        if (
+            "NoConsoleScreenBufferError" in str(type(e))
+            or "NoConsoleScreenBufferError" in str(e)
+            or "NoConsoleScreenBufferError" in str(e.__class__.__name__)
+        ):
             console.print("[yellow]检测到当前终端不支持交互菜单，回退到简单文本菜单...[/yellow]")
             return run_simple_menu()
-        elif "NoConsoleScreenBufferError" in str(e.__class__.__name__):
-            console.print("[yellow]检测到当前终端不支持交互菜单，回退到简单文本菜单...[/yellow]")
-            return run_simple_menu()
-        else:
-            # 其他错误重新抛出
-            raise
+        # 其他错误重新抛出
+        raise
 
 
 def _safe_select(message: str, choices, default=None):
     """安全的选择器，捕获 KeyboardInterrupt"""
     from InquirerPy import inquirer
     from InquirerPy.base.control import Choice
-    
+
     try:
         return inquirer.select(
             message=message,
@@ -651,6 +694,7 @@ def _safe_select(message: str, choices, default=None):
     避免在每个菜单逐一编写 try/except KeyboardInterrupt。
     """
     from InquirerPy import inquirer
+
     try:
         return inquirer.select(message=message, choices=choices, default=default).execute()
     except KeyboardInterrupt:
@@ -665,7 +709,6 @@ def _check_project_env(console) -> str:
         "main_menu"  - 用户选择返回主菜单
         "doctor_menu" - 用户选择返回上一步（回到环境体检子菜单）
     """
-    from pathlib import Path
     from rich.table import Table
     from rich.panel import Panel
     from rich.box import ASCII as BOX_ASCII
@@ -689,7 +732,7 @@ def _check_project_env(console) -> str:
 
     if path_action is None or path_action == "back":
         return "doctor_menu"
-    elif path_action == "main":
+    if path_action == "main":
         return "main_menu"
 
     if path_action == "manual":
@@ -731,6 +774,7 @@ def _check_project_env(console) -> str:
         # 尝试 yaml 解析
         try:
             import yaml
+
             data = yaml.safe_load(content) or {}
             dev_deps = data.get("dev_dependencies", {}) or {}
             ffigen_declared = "ffigen" in dev_deps
@@ -754,9 +798,15 @@ def _check_project_env(console) -> str:
         ffigen_declared = False
 
     if ffigen_declared:
-        table.add_row("ffigen (dev_dependency)", "[green][+] 已声明[/green]", "pubspec.yaml 中已配置")
+        table.add_row(
+            "ffigen (dev_dependency)", "[green][+] 已声明[/green]", "pubspec.yaml 中已配置"
+        )
     else:
-        table.add_row("ffigen (dev_dependency)", "[yellow][!] 未声明[/yellow]", "建议在 dev_dependencies 中添加 ffigen")
+        table.add_row(
+            "ffigen (dev_dependency)",
+            "[yellow][!] 未声明[/yellow]",
+            "建议在 dev_dependencies 中添加 ffigen",
+        )
 
     # 4. 检查关键项目文件
     key_files = [
@@ -775,10 +825,12 @@ def _check_project_env(console) -> str:
 def build_parser():
     """构建兼容性解析器（向后兼容）"""
     from .parser import build_parser
+
     return build_parser()
 
 
 def build_parser_v2():
     """构建参数解析器 (v2 - 手动构建子命令)"""
     from .parser import build_parser_v2
+
     return build_parser_v2()

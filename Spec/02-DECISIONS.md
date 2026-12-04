@@ -6,7 +6,7 @@
 
 ## ADR-001: 模块化源码布局，弃用单文件整合版
 
-**状态**：已决  
+**状态**：已决
 **日期**：2026-11-25
 
 ### 背景
@@ -43,7 +43,7 @@
 
 ## ADR-002: Windows 下 flutter create 使用 flutter.bat 全路径 + shell=False
 
-**状态**：已决  
+**状态**：已决
 **日期**：2026-11-25
 
 ### 背景
@@ -74,7 +74,7 @@ Windows 上 `flutter` 是 `.bat` 批处理文件。`subprocess.run` 在 Windows 
 
 ## ADR-003: 子进程统一使用 encoding='utf-8', errors='ignore'
 
-**状态**：已决  
+**状态**：已决
 **日期**：2026-11-25
 
 ### 背景
@@ -94,7 +94,7 @@ Windows 默认控制台编码为 GBK，`flutter` 输出可能包含 UTF-8 字符
 
 ## ADR-004: 交互模式 banner 仅打印一次，步骤间原地刷新
 
-**状态**：已决  
+**状态**：已决
 **日期**：2026-11-25
 
 ### 背景
@@ -123,7 +123,7 @@ Windows 默认控制台编码为 GBK，`flutter` 输出可能包含 UTF-8 字符
 
 ## ADR-005: 模板 ffigen 版本升级至 ^23.0.0
 
-**状态**：已决  
+**状态**：已决
 **日期**：2026-11-25
 
 ### 背景
@@ -143,7 +143,7 @@ Windows 默认控制台编码为 GBK，`flutter` 输出可能包含 UTF-8 字符
 
 ## ADR-006: 内置模板命名为 base_mvvm（非 standard_mvvm）
 
-**状态**：已决  
+**状态**：已决
 **日期**：2026-11-25
 
 ### 背景
@@ -162,7 +162,7 @@ README 等文档中曾提及 `standard_mvvm`，但实际模板目录名为 `base
 
 ## ADR-007: Banner 改用 cfonts block 字体，统一左偏移居中
 
-**状态**：已决  
+**状态**：已决
 **日期**：2026-11-25
 
 ### 背景
@@ -194,7 +194,7 @@ README 等文档中曾提及 `standard_mvvm`，但实际模板目录名为 `base
 
 ## ADR-008: 交互模式三处加 KeyboardInterrupt 保护
 
-**状态**：已决  
+**状态**：已决
 **日期**：2026-11-25
 
 ### 背景
@@ -224,7 +224,7 @@ README 等文档中曾提及 `standard_mvvm`，但实际模板目录名为 `base
 
 ## ADR-009: 交互主菜单扩充至六项，与 README 对齐
 
-**状态**：已决  
+**状态**：已决
 **日期**：2026-11-25
 
 ### 背景
@@ -255,7 +255,7 @@ README.md 的“交互式演示”章节展示了 6 个菜单项（create / patc
 
 ## ADR-010: Windows .ico 图标只生成一个尺寸条目，<=512 按 1:1，>512 缩到 512
 
-**状态**：已决  
+**状态**：已决
 **日期**：2026-11-25
 
 ### 背景
@@ -284,7 +284,7 @@ README.md 的“交互式演示”章节展示了 6 个菜单项（create / patc
 
 ## ADR-011: UAC 级别改用 CMakeLists.txt /MANIFESTUAC，不再修改 runner.exe.manifest
 
-**状态**：已决  
+**状态**：已决
 **日期**：2026-11-25
 
 ### 背景
@@ -320,7 +320,7 @@ set_target_properties(${BINARY_NAME} PROPERTIES
 
 ## ADR-012: Patch 操作增加降级处理与幂等性保证
 
-**状态**：已决  
+**状态**：已决
 **日期**：2026-11-26
 
 ### 背景
@@ -369,7 +369,7 @@ set_target_properties(${BINARY_NAME} PROPERTIES
 
 ## ADR-013: 交互式 patch 增加路径选择降级，避免任意目录直接判死刑
 
-**状态**：已决  
+**状态**：已决
 **日期**：2026-11-26
 
 ### 背景
@@ -402,7 +402,7 @@ set_target_properties(${BINARY_NAME} PROPERTIES
 
 ## ADR-014: Windows GBK 控制台编码问题全面修复
 
-**状态**：已决  
+**状态**：已决
 **日期**：2026-11-26
 
 ### 背景
@@ -445,7 +445,7 @@ Windows 默认控制台编码为 GBK，Rich 库输出的 Unicode 字符（✓、
 
 ## ADR-015: 修复帮助命令显示不全/乱码（_show_full_help 强制 flush + 分隔线）
 
-**状态**：已决  
+**状态**：已决
 **日期**：2026-11-27
 
 ### 背景
@@ -478,7 +478,7 @@ Windows 默认控制台编码为 GBK，Rich 库输出的 Unicode 字符（✓、
 
 ## ADR-016: 语言系统完善与交互菜单语言切换
 
-**状态**：已决  
+**状态**：已决
 **日期**：2026-11-27
 
 ### 背景
@@ -510,7 +510,7 @@ Windows 默认控制台编码为 GBK，Rich 库输出的 Unicode 字符（✓、
 
 ## ADR-017: Doctor 命令全面国际化
 
-**状态**：已决  
+**状态**：已决
 **日期**：2026-11-27
 
 ### 背景
@@ -546,7 +546,7 @@ Windows 默认控制台编码为 GBK，Rich 库输出的 Unicode 字符（✓、
 
 ## ADR-018: print_success/error/warning/info 前缀本地化
 
-**状态**：已决  
+**状态**：已决
 **日期**：2026-11-27
 
 ### 背景
@@ -573,7 +573,7 @@ Windows 默认控制台编码为 GBK，Rich 库输出的 Unicode 字符（✓、
 
 ## ADR-019: 修复 main.py UnboundLocalError: console
 
-**状态**：已决  
+**状态**：已决
 **日期**：2026-11-27
 
 ### 背景
@@ -598,7 +598,7 @@ Windows 默认控制台编码为 GBK，Rich 库输出的 Unicode 字符（✓、
 
 ## ADR-020: Doctor 扫描模式 KeyboardInterrupt 完整处理
 
-**状态**：已决  
+**状态**：已决
 **日期**：2026-11-27
 
 ### 背景
@@ -622,7 +622,7 @@ Doctor 扫描模式选择、`inquirer.select()`、`Prompt.ask()` 缺少 `Keyboar
 
 ## ADR-021: Python CLI 选型理由、CLI 框架迁移 Typer、语言系统设计
 
-**状态**：已决  
+**状态**：已决
 **日期**：2026-11-29
 
 ### 背景

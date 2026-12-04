@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-CHANGELOG 自动生成看门狗测试
+"""CHANGELOG 自动生成看门狗测试
 
 验证：
 1. 生成脚本存在且可运行
@@ -31,7 +30,8 @@ def test_script_runnable():
     result = subprocess.run(
         [sys.executable, "-m", "py_compile", str(SCRIPT)],
         capture_output=True,
-        cwd=ROOT
+        cwd=ROOT,
+        check=False,
     )
     assert result.returncode == 0, f"语法错误: {result.stderr.decode()}"
 
@@ -43,10 +43,11 @@ def test_generate_unreleased():
         capture_output=True,
         text=True,
         cwd=ROOT,
-        timeout=30
+        timeout=30,
+        check=False,
     )
     assert result.returncode == 0, f"生成失败: {result.stderr}"
-    
+
     output = result.stdout
     assert "## [Unreleased]" in output
     # 应该包含标准分类，或明确表示无变更
@@ -65,10 +66,11 @@ def test_generate_full():
         capture_output=True,
         text=True,
         cwd=ROOT,
-        timeout=30
+        timeout=30,
+        check=False,
     )
     assert result.returncode == 0, f"生成失败: {result.stderr}"
-    
+
     output = result.stdout
     assert "# 变更日志" in output or "# Changelog" in output
     assert "Keep a Changelog" in output
@@ -90,16 +92,17 @@ def test_conventional_commits_parsing():
     # ci -> 不显示
     # build -> 不显示
     # revert -> Fixed (revert)
-    
+
     result = subprocess.run(
         [sys.executable, str(SCRIPT), "--unreleased"],
         capture_output=True,
         text=True,
         cwd=ROOT,
-        timeout=30
+        timeout=30,
+        check=False,
     )
     assert result.returncode == 0
-    
+
     output = result.stdout
     # 验证分类映射正确
     # 至少 feat 和 fix 应正确分类
@@ -116,10 +119,11 @@ def test_version_tagging():
         capture_output=True,
         text=True,
         cwd=ROOT,
-        timeout=30
+        timeout=30,
+        check=False,
     )
     assert result.returncode == 0
-    
+
     output = result.stdout
     # 应该有版本标签格式
     version_pattern = r"## \[\d+\.\d+\.\d+\] - \d{4}-\d{2}-\d{2}"
@@ -134,10 +138,11 @@ def test_chronological_order():
         capture_output=True,
         text=True,
         cwd=ROOT,
-        timeout=30
+        timeout=30,
+        check=False,
     )
     assert result.returncode == 0
-    
+
     output = result.stdout
     # 提取版本号
     version_pattern = r"## \[(\d+\.\d+\.\d+)\]"
@@ -154,10 +159,11 @@ def test_output_format():
         capture_output=True,
         text=True,
         cwd=ROOT,
-        timeout=30
+        timeout=30,
+        check=False,
     )
     assert result.returncode == 0
-    
+
     output = result.stdout
     # 标准格式要求
     assert "Keep a Changelog" in output or "keepachangelog" in output.lower()
@@ -171,20 +177,22 @@ def test_no_hardcoded_content():
         capture_output=True,
         text=True,
         cwd=ROOT,
-        timeout=30
+        timeout=30,
+        check=False,
     )
     assert result.returncode == 0
-    
+
     output = result.stdout
     # 应该包含最近的真实 commit 信息
     # 至少包含一个 feat 或 fix 类型的条目
-    has_real_content = any(kw in output for kw in [
-        "P2", "mutation", "CONTRIBUTING", "NEVER-RETRY",
-        "Typer", "GitHub Actions", "CI"
-    ])
+    has_real_content = any(
+        kw in output
+        for kw in ["P2", "mutation", "CONTRIBUTING", "NEVER-RETRY", "Typer", "GitHub Actions", "CI"]
+    )
     assert has_real_content, "输出应包含真实的 commit 衍生内容"
 
 
 if __name__ == "__main__":
     import pytest
+
     pytest.main([__file__, "-v", "-x"])

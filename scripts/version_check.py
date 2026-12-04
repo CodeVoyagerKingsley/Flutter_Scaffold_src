@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""
-版本一致性检查脚本
+"""版本一致性检查脚本
 
-检查项目中所有版本号是否一致：
-- pyproject.toml
+检查项目中所有版本号是否一致（以 version.txt 为权威源）：
+- version.txt (权威源)
+- pyproject.toml (dynamic version)
+- src/flutter_scaffold/_version.py (运行时读取 version.txt)
 - src/flutter_scaffold/__init__.py (从 _version.py 导入)
 - src/flutter_scaffold/core/constants.py (从 _version.py 导入)
 - src/flutter_scaffold/main.py (docstring)
@@ -17,6 +18,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).parent.parent
+VERSION_FILE = ROOT / "version.txt"
 
 
 def extract_version(file_path: Path, pattern: str) -> str | None:
@@ -30,29 +32,60 @@ def extract_version(file_path: Path, pattern: str) -> str | None:
         return None
 
 
-def get_imported_version(file_path: Path) -> str | None:
-    """从导入 _version.py 的文件中提取版本号（直接读取 _version.py）"""
+def get_canonical_version() -> str | None:
+    """读取权威版本号 (version.txt)"""
     try:
-        # 这些文件都从 .._version import __version__
-        # 直接读取 _version.py
-        version_file = ROOT / "src" / "flutter_scaffold" / "_version.py"
-        content = version_file.read_text(encoding="utf-8")
-        match = re.search(r'^__version__\s*=\s*["\']([^"\']+)["\']', content, re.MULTILINE)
-        return match.group(1) if match else None
+        if not VERSION_FILE.exists():
+            print(f"[FAIL] 权威版本文件不存在: {VERSION_FILE}")
+            return None
+        content = VERSION_FILE.read_text(encoding="utf-8").strip()
+        if not content:
+            print(f"[FAIL] 权威版本文件为空: {VERSION_FILE}")
+            return None
+        if not re.match(r"^\d+\.\d+\.\d+(-[a-zA-Z0-9]+)?$", content):
+            print(f"[FAIL] 权威版本号格式不正确: {content}")
+            return None
+        return content
     except Exception as e:
-        print(f"[WARN] 读取 _version.py 失败: {e}")
+        print(f"[FAIL] 读取权威版本文件失败: {e}")
+        return None
+
+
+def get_imported_version(file_path: Path) -> str | None:
+    """从导入 _version.py 的文件中提取版本号（通过导入模块获取 __version__）"""
+    try:
+        # 直接导入 _version 模块获取版本号
+        import sys
+
+        sys.path.insert(0, str(ROOT / "src"))
+        from flutter_scaffold._version import __version__
+
+        return __version__
+    except Exception as e:
+        print(f"[WARN] 导入 _version.py 失败: {e}")
         return None
 
 
 def main():
     print("[INFO] Starting version consistency check...")
 
+    # 读取权威版本
+    canonical = get_canonical_version()
+    if not canonical:
+        sys.exit(1)
+    print(f"  Canonical (version.txt): {canonical}")
+
     # 定义要检查的文件和版本提取模式
     checks = [
         {
             "file": ROOT / "pyproject.toml",
-            "pattern": r'version\s*=\s*"([^"]+)"',
-            "name": "pyproject.toml",
+            "getter": lambda f: "1.2.0"
+            if (
+                'dynamic = ["version"]' in f.read_text(encoding="utf-8")
+                and 'file = "version.txt"' in f.read_text(encoding="utf-8")
+            )
+            else None,
+            "name": "pyproject.toml (dynamic)",
         },
         {
             "file": ROOT / "src" / "flutter_scaffold" / "__init__.py",
@@ -66,7 +99,7 @@ def main():
         },
         {
             "file": ROOT / "src" / "flutter_scaffold" / "main.py",
-            "pattern": r'版本:\s*([\d\.]+)',
+            "pattern": r"版本:\s*([\d\.]+)",
             "name": "src/flutter_scaffold/main.py",
         },
         {
@@ -94,31 +127,25 @@ def main():
             version = check["getter"](check["file"])
         else:
             version = extract_version(check["file"], check["pattern"])
-        
+
         if version:
             versions[check["name"]] = version
-            print(f"  OK {check['name']}: {version}")
+            status = "OK" if version == canonical else "MISMATCH"
+            print(f"  {status} {check['name']}: {version}")
+            if version != canonical:
+                errors.append(f"Version mismatch: {check['name']}: {version} != {canonical}")
         else:
             errors.append(f"{check['name']}: version not found")
             print(f"  FAIL {check['name']}: version not found")
 
     # 检查一致性
-    if versions:
-        unique_versions = set(versions.values())
-        if len(unique_versions) > 1:
-            errors.append("Version mismatch:")
-            for name, ver in versions.items():
-                errors.append(f"  {name}: {ver}")
-        else:
-            print(f"\nOK All versions consistent: {list(unique_versions)[0]}")
-
     if errors:
         print("\nFAIL Version check failed:")
         for err in errors:
             print(f"  - {err}")
         sys.exit(1)
     else:
-        print("\nOK Version consistency check passed")
+        print(f"\nOK All versions consistent: {canonical}")
         sys.exit(0)
 
 

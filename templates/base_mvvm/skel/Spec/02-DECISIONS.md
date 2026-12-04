@@ -21,8 +21,8 @@
 
 ### ADR-001: 状态管理选 Riverpod (而非 Bloc/Provider)
 
-**状态**: `✅ ACCEPTED`  
-**日期**: `{{Date}}` (项目生成日)  
+**状态**: `✅ ACCEPTED`
+**日期**: `{{Date}}` (项目生成日)
 **决策者**: 脚手架预选
 
 **背景**: 需要编译期安全、易测试、代码生成友好、学习曲线平缓的状态管理方案。
@@ -37,14 +37,14 @@
 | 学习曲线 | 低 (Provider 精神继承) | 中 (事件流思维) | 低 |
 | 生态成熟度 | 官方推荐趋势、文档新 | 老牌、大厂落地多 | 维护模式 |
 
-**决策**: **Riverpod**  
-**理由**: 
+**决策**: **Riverpod**
+**理由**:
 1. `riverpod_generator` 让 Provider 定义变成注解，消除样板代码
 2. 编译期发现未注册/循环依赖/类型不匹配
 3. `ref.watch`/`ref.read` 语义清晰，无 `context.watch` 耦合
 4. 官方文档把 Riverpod 作为「推荐方案」置顶
 
-**后果**: 
+**后果**:
 - 依赖 `flutter_riverpod`, `riverpod_annotation`, `riverpod_generator`, `custom_lint`
 - 所有 ViewModel 统一用 `AutoDisposeAsyncNotifier` / `Notifier`
 - 状态类用 `Freezed` 密封类建模
@@ -53,7 +53,7 @@
 
 ### ADR-002: 本地存储选 Drift (而非 Floor/Hive/ObjectBox)
 
-**状态**: `✅ ACCEPTED`  
+**状态**: `✅ ACCEPTED`
 **日期**: `{{Date}}`
 
 **背景**: 需要类型安全 SQL、支持迁移、DAO 模式、可观测查询、跨平台（含桌面端）。
@@ -67,7 +67,7 @@
 | Hive | ⚠️ 适配器 | ❌ 手写 | ❌ | ✅ | 小 | 低 |
 | ObjectBox | ✅ 实体类 | ✅ 自动 | ✅ | ✅ | 大 | 低 |
 
-**决策**: **Drift**  
+**决策**: **Drift**
 **理由**:
 1. 纯 Dart 实现、无原生二进制依赖（`sqlite3_flutter_libs` 只含 SQLite）
 2. `drift_dev` 自动生成迁移脚本、`SELECT *` 类型安全映射
@@ -83,7 +83,7 @@
 
 ### ADR-003: 网络层选 Dio + Retrofit (而非 http/Chopper/GraphQL)
 
-**状态**: `✅ ACCEPTED`  
+**状态**: `✅ ACCEPTED`
 **日期**: `{{Date}}`
 
 **背景**: 需要拦截器链、重试、认证刷新、请求/响应日志、类型安全 API 定义。
@@ -96,7 +96,7 @@
 | http + Chopper | ⚠️ 简陋 | ✅ | ⚠️ 手写 | ❌ |
 | GraphQL (Ferry) | ✅ | ✅ 强类型 | ✅ | ✅ 原生 |
 
-**决策**: **Dio + Retrofit** (REST 场景)  
+**决策**: **Dio + Retrofit** (REST 场景)
 **理由**:
 1. Dio 拦截器生态最全：Auth、Logging、Retry、Cache、Transform 一应俱全
 2. Retrofit 注解 `@GET`, `@POST`, `@Query`, `@Body` 生成接口，**零样板代码**
@@ -112,7 +112,7 @@
 
 ### ADR-004: 路由选 go_router (而非 auto_route/beamer)
 
-**状态**: `✅ ACCEPTED`  
+**状态**: `✅ ACCEPTED`
 **日期**: `{{Date}}`
 
 **理由**:
@@ -126,7 +126,7 @@
 
 ### ADR-005: 国际化选 slang (而非 intl_arb/flutter_gen)
 
-**状态**: `✅ ACCEPTED`  
+**状态**: `✅ ACCEPTED`
 **日期**: `{{Date}}`
 
 **理由**:
@@ -141,7 +141,7 @@
 
 ### ADR-006: 代码生成管线统一入口 tool/codegen.dart
 
-**状态**: `✅ ACCEPTED`  
+**状态**: `✅ ACCEPTED`
 **日期**: `{{Date}}`
 
 **理由**:
@@ -149,7 +149,7 @@
 2. 统一入口可并行、缓存、失败快速反馈、CI 复用
 3. 封装 `build_runner` + `slang` + `flutter_gen` + 自定义 generator
 
-**后果**: 
+**后果**:
 - `tool/codegen.dart` 为唯一生成命令：`dart run tool/codegen.dart`
 - CI 跑 `dart run tool/codegen.dart --check` 验证无未提交生成代码
 
@@ -157,7 +157,7 @@
 
 ### ADR-007: Lint 基线 very_good_analysis + 自定义规则
 
-**状态**: `✅ ACCEPTED`  
+**状态**: `✅ ACCEPTED`
 **日期**: `{{Date}}`
 
 **自定义规则（`analysis_options.yaml`）**:
@@ -194,7 +194,7 @@ linter:
 
 ### ADR-008: Git Hooks 用 lefthook (而非 husky/pre-commit)
 
-**状态**: `✅ ACCEPTED`  
+**状态**: `✅ ACCEPTED`
 **日期**: `{{Date}}`
 
 **理由**:
@@ -220,10 +220,10 @@ pre-commit:
 
 ### ADR-009: 验收基线 flutter analyze 零警告
 
-**状态**: `✅ ACCEPTED`  
+**状态**: `✅ ACCEPTED`
 **日期**: `{{Date}}`
 
-**规则**: 
+**规则**:
 - 本地提交前 `lefthook` 跑 `analyze` + `format` + `test`
 - CI 必须通过 `flutter analyze --no-fatal-infos` 退出码 0
 - 任何 `warning`/`info` 视为阻塞，必须修复或显式 `ignore` 并记录 ADR
@@ -232,11 +232,11 @@ pre-commit:
 
 ### ADR-010: Clean Architecture 分层 + 依赖倒置
 
-**状态**: `✅ ACCEPTED`  
+**状态**: `✅ ACCEPTED`
 **日期**: `{{Date}}`
 
-**分层**: `presentation` → `domain` ← `data` ← `core`  
-**依赖规则**: 内层不依赖外层，外层实现内层接口  
+**分层**: `presentation` → `domain` ← `data` ← `core`
+**依赖规则**: 内层不依赖外层，外层实现内层接口
 **强制手段**: `dependency_validator` 在 `analysis_options.yaml` 配置
 
 ---
@@ -244,19 +244,19 @@ pre-commit:
 > **新增 ADR 模板**（复制粘贴到文末）：
 > ```markdown
 > ### ADR-XXX: <标题>
-> 
-> **状态**: `✅ ACCEPTED` / `⚰️ DEPRECATED` / `🟡 PROPOSED`  
-> **日期**: `YYYY-MM-DD`  
+>
+> **状态**: `✅ ACCEPTED` / `⚰️ DEPRECATED` / `🟡 PROPOSED`
+> **日期**: `YYYY-MM-DD`
 > **决策者**: <姓名/角色>
-> 
+>
 > **背景**: <为什么要做这个决策>
-> 
+>
 > **备选对比**: <表格或列表>
-> 
+>
 > **决策**: <选择的方案>
-> 
+>
 > **理由**: <核心论据 3-5 条>
-> 
+>
 > **后果**: <依赖变更、代码结构影响、迁移成本>
 > ```
 >

@@ -69,7 +69,7 @@ src/flutter_scaffold/
 
 > 以下规则对所有 AI 会话强制生效，违反即视为会话失效。
 
-1. **同一命令连续失败 2 次，必须停止并报告**，不得继续尝试第 3 次。  
+1. **同一命令连续失败 2 次，必须停止并报告**，不得继续尝试第 3 次。
    报告内容：命令、失败原因、你推测的原因、建议的下一步。
 
 2. **单次任务最多执行 20 条 shell 命令**。超过 20 条说明你在瞎试，必须停下来重新规划。
@@ -235,8 +235,8 @@ pip install -e .
 > **产出**：`spec/docs/api_index.json`（由 `scripts/gen_api_docs.py` 生成，CI 自动更新）
 > **用法**：需要完整函数签名/参数/返回类型时，直接查 JSON，不必读源码。
 
-> **⚠️ 适用范围**：仅限 **Flutter_Scaffold 自身 Python 源码**（`src/flutter_scaffold/`）。  
-> 不适用于生成的 Flutter/Dart 项目、C/C++ 项目、或任何非 Python 代码库。  
+> **⚠️ 适用范围**：仅限 **Flutter_Scaffold 自身 Python 源码**（`src/flutter_scaffold/`）。
+> 不适用于生成的 Flutter/Dart 项目、C/C++ 项目、或任何非 Python 代码库。
 > 跨语言符号提取请用 LSP / tree-sitter / ctags 等通用工具链。
 
 ### ⚡ AI 必须遵循的工作流

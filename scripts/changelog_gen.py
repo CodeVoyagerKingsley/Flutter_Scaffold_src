@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-CHANGELOG 自动生成脚本
+"""CHANGELOG 自动生成脚本
 
 从 git log 解析 Conventional Commits，生成符合 Keep a Changelog 格式的变更日志。
 
@@ -42,10 +41,10 @@ TYPE_TO_CATEGORY = {
     CommitType.CHORE: "Changed",
     CommitType.REFACTOR: "Changed",
     CommitType.PERF: "Changed",
-    CommitType.TEST: None,      # 不显示
-    CommitType.STYLE: None,     # 不显示
-    CommitType.CI: None,        # 不显示
-    CommitType.BUILD: None,     # 不显示
+    CommitType.TEST: None,  # 不显示
+    CommitType.STYLE: None,  # 不显示
+    CommitType.CI: None,  # 不显示
+    CommitType.BUILD: None,  # 不显示
     CommitType.REVERT: "Fixed",
 }
 
@@ -66,38 +65,38 @@ def parse_commit_message(message: str) -> Optional[Commit]:
     """解析 Conventional Commit 消息"""
     # 格式: <type>(<scope>): <description>
     # 例如: feat(cli): add --dry-run flag
-    pattern = r'^(?P<type>feat|fix|docs|chore|refactor|perf|test|style|ci|build|revert)(?:\((?P<scope>[^)]+)\))?(?P<breaking>!)?: (?P<description>.+)$'
-    
-    lines = message.strip().split('\n')
+    pattern = r"^(?P<type>feat|fix|docs|chore|refactor|perf|test|style|ci|build|revert)(?:\((?P<scope>[^)]+)\))?(?P<breaking>!)?: (?P<description>.+)$"
+
+    lines = message.strip().split("\n")
     if not lines:
         return None
-    
+
     first_line = lines[0].strip()
     match = re.match(pattern, first_line)
     if not match:
         return None
-    
-    commit_type = CommitType(match.group('type'))
-    scope = match.group('scope')
-    description = match.group('description').strip()
-    breaking = bool(match.group('breaking'))
-    
+
+    commit_type = CommitType(match.group("type"))
+    scope = match.group("scope")
+    description = match.group("description").strip()
+    breaking = bool(match.group("breaking"))
+
     # 合并 body 和 footer
     body_lines = []
     footer_lines = []
     in_footer = False
     for line in lines[1:]:
         stripped = line.strip()
-        if not in_footer and re.match(r'^[A-Za-z-]+:', stripped):
+        if not in_footer and re.match(r"^[A-Za-z-]+:", stripped):
             in_footer = True
         if in_footer:
             footer_lines.append(line)
         else:
             body_lines.append(line)
-    
-    body = '\n'.join(body_lines).strip()
-    footer = '\n'.join(footer_lines).strip()
-    
+
+    body = "\n".join(body_lines).strip()
+    footer = "\n".join(footer_lines).strip()
+
     return Commit(
         hash="",
         type=commit_type,
@@ -106,43 +105,50 @@ def parse_commit_message(message: str) -> Optional[Commit]:
         body=body,
         footer=footer,
         date="",
-        raw_message=message
+        raw_message=message,
     )
 
 
 def get_git_log(since: Optional[str] = None, until: Optional[str] = None) -> List[Commit]:
     """获取 git log 并解析为 Commit 对象列表"""
-    cmd = [
-        "git", "log",
-        "--pretty=format:%H|%ad|%s|%b",
-        "--date=short",
-        "--no-merges"
-    ]
+    cmd = ["git", "log", "--pretty=format:%H|%ad|%s|%b", "--date=short", "--no-merges"]
     if since:
         cmd.append(f"{since}..HEAD")
     if until:
         cmd[-1] = f"{since}..{until}" if since else f"HEAD..{until}"
-    
-    result = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="ignore", cwd=Path(__file__).parent.parent)
+
+    result = subprocess.run(
+        cmd,
+        capture_output=True,
+        encoding="utf-8",
+        errors="ignore",
+        cwd=Path(__file__).parent.parent,
+        check=False,
+    )
     if result.returncode != 0:
         raise RuntimeError(f"git log 失败: {result.stderr}")
-    
+
     stdout = result.stdout or ""
     commits = []
-    for line in stdout.strip().split('\n'):
+    for line in stdout.strip().split("\n"):
         if not line:
             continue
-        parts = line.split('|', 3)
+        parts = line.split("|", 3)
         if len(parts) < 3:
             continue
-        hash_, date, subject, body = parts[0], parts[1], parts[2], parts[3] if len(parts) > 3 else ""
-        message = subject + ('\n' + body if body else '')
+        hash_, date, subject, body = (
+            parts[0],
+            parts[1],
+            parts[2],
+            parts[3] if len(parts) > 3 else "",
+        )
+        message = subject + ("\n" + body if body else "")
         commit = parse_commit_message(message)
         if commit:
             commit.hash = hash_
             commit.date = date
             commits.append(commit)
-    
+
     return commits
 
 
@@ -150,20 +156,28 @@ def get_version_tags() -> List[tuple]:
     """获取版本标签及其日期"""
     result = subprocess.run(
         ["git", "tag", "-l", "v*", "--sort=-v:refname"],
-        capture_output=True, encoding="utf-8", errors="ignore", cwd=Path(__file__).parent.parent
+        capture_output=True,
+        encoding="utf-8",
+        errors="ignore",
+        cwd=Path(__file__).parent.parent,
+        check=False,
     )
     if result.returncode != 0:
         return []
-    
+
     stdout = result.stdout or ""
     tags = []
-    for tag in stdout.strip().split('\n'):
+    for tag in stdout.strip().split("\n"):
         if not tag:
             continue
         # 获取标签日期
         date_result = subprocess.run(
             ["git", "log", "-1", "--format=%ad", "--date=short", tag],
-            capture_output=True, encoding="utf-8", errors="ignore", cwd=Path(__file__).parent.parent
+            capture_output=True,
+            encoding="utf-8",
+            errors="ignore",
+            cwd=Path(__file__).parent.parent,
+            check=False,
         )
         date = (date_result.stdout or "").strip() if date_result.returncode == 0 else ""
         tags.append((tag, date))
@@ -180,14 +194,14 @@ def categorize_commits(commits: List[Commit]) -> dict:
         "Deprecated": [],
         "Security": [],
     }
-    
+
     for commit in commits:
         if commit.type is None:
             continue
         category = TYPE_TO_CATEGORY.get(commit.type)
         if category:
             categories[category].append(commit)
-    
+
     # 移除空分类
     return {k: v for k, v in categories.items() if v}
 
@@ -207,7 +221,7 @@ def generate_unreleased(commits: List[Commit]) -> str:
     categorized = categorize_commits(commits)
     if not any(categorized.values()):
         return "## [Unreleased]\n\n无变更\n"
-    
+
     lines = ["## [Unreleased]", ""]
     for category in ["Added", "Changed", "Fixed", "Removed", "Deprecated", "Security"]:
         items = categorized.get(category, [])
@@ -222,11 +236,11 @@ def generate_unreleased(commits: List[Commit]) -> str:
 def generate_version_section(tag: str, date: str, commits: List[Commit]) -> str:
     """生成版本发布部分"""
     # 移除 v 前缀以符合语义化版本格式
-    version = tag[1:] if tag.startswith('v') else tag
+    version = tag[1:] if tag.startswith("v") else tag
     categorized = categorize_commits(commits)
     if not any(categorized.values()):
         return f"## [{version}] - {date}\n\n无变更\n"
-    
+
     lines = [f"## [{version}] - {date}", ""]
     for category in ["Added", "Changed", "Fixed", "Removed", "Deprecated", "Security"]:
         items = categorized.get(category, [])
@@ -247,61 +261,66 @@ def generate_full_changelog() -> str:
         "并遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。",
         "",
         "---",
-        ""
+        "",
     ]
-    
+
     # 获取所有提交
     all_commits = get_git_log()
-    
+
     # 获取版本标签
     tags = get_version_tags()
-    
+
     # [Unreleased] 部分：最新标签之后的提交
     if tags:
         latest_tag = tags[0][0]
         unreleased_commits = get_git_log(since=latest_tag)
     else:
         unreleased_commits = all_commits
-    
+
     lines.append(generate_unreleased(unreleased_commits))
     lines.append("---")
     lines.append("")
-    
+
     # 历史版本
     for i, (tag, date) in enumerate(tags):
         if i == 0:
             # 最新版本：从该标签到上一个标签（或 HEAD）
-            since = tags[i+1][0] if i+1 < len(tags) else None
+            since = tags[i + 1][0] if i + 1 < len(tags) else None
         else:
-            since = tags[i+1][0] if i+1 < len(tags) else None
-        
+            since = tags[i + 1][0] if i + 1 < len(tags) else None
+
         version_commits = get_git_log(since=since, until=tag)
         lines.append(generate_version_section(tag, date, version_commits))
         lines.append("---")
         lines.append("")
-    
+
     # 版本对比链接
     lines.append("## 版本对比链接")
     lines.append("")
     for tag, _ in tags:
-        prev_tag = tags[tags.index((tag, _))+1][0] if tags.index((tag, _))+1 < len(tags) else None
+        prev_tag = (
+            tags[tags.index((tag, _)) + 1][0] if tags.index((tag, _)) + 1 < len(tags) else None
+        )
         if prev_tag:
-            lines.append(f"[{tag}]: https://github.com/Kingsley/Flutter_Scaffold/compare/{prev_tag}...{tag}")
+            lines.append(
+                f"[{tag}]: https://github.com/Kingsley/Flutter_Scaffold/compare/{prev_tag}...{tag}"
+            )
     lines.append("")
-    
+
     return "\n".join(lines).rstrip() + "\n"
 
 
 def main():
     import argparse
+
     parser = argparse.ArgumentParser(description="CHANGELOG 自动生成")
     parser.add_argument("--unreleased", action="store_true", help="仅生成 [Unreleased] 部分")
     parser.add_argument("--full", action="store_true", help="生成完整 CHANGELOG")
     parser.add_argument("--since", help="从指定版本/标签生成")
     parser.add_argument("--output", "-o", help="输出文件路径")
-    
+
     args = parser.parse_args()
-    
+
     if args.unreleased:
         if args.since:
             commits = get_git_log(since=args.since)
@@ -320,13 +339,13 @@ def main():
     else:
         parser.print_help()
         return 1
-    
+
     if args.output:
         Path(args.output).write_text(output, encoding="utf-8")
         safe_print(f"已写入 {args.output}")
     else:
         safe_print(output)
-    
+
     return 0
 
 
@@ -336,8 +355,8 @@ def safe_print(text: str):
         print(text)
     except UnicodeEncodeError:
         # Windows 控制台默认 GBK，尝试编码后输出
-        encoded = text.encode('gbk', errors='replace')
-        sys.stdout.buffer.write(encoded + b'\n')
+        encoded = text.encode("gbk", errors="replace")
+        sys.stdout.buffer.write(encoded + b"\n")
 
 
 if __name__ == "__main__":

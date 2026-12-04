@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """pytest tests for plan_lint_v2.py lint rules C1-C9."""
+
 import sys
 import tempfile
 from pathlib import Path
@@ -19,6 +19,7 @@ from plan_lint_v2 import (
 # Helpers
 # ============================================================
 
+
 def write_tmp(content: str, suffix: str = ".md") -> str:
     """Write content to temp file, return path."""
     with tempfile.NamedTemporaryFile(mode="w", suffix=suffix, delete=False, encoding="utf-8") as f:
@@ -29,6 +30,7 @@ def write_tmp(content: str, suffix: str = ".md") -> str:
 # ============================================================
 # C1: 重复编号 (lint_risks)
 # ============================================================
+
 
 def test_c1_passes_on_unique_ids():
     """C1: unique R-IDs → no fail."""
@@ -79,14 +81,18 @@ def test_c1_fails_on_duplicate_id():
 # C6: 编号断号 (lint_risks)
 # ============================================================
 
+
 def test_c6_passes_on_continuous_ids():
     """C6: continuous R-001..R-005 → no fail."""
-    content = "\n".join(f"""## R-{i:03d} Risk {i}
+    content = "\n".join(
+        f"""## R-{i:03d} Risk {i}
 - **风险**：X
 - **影响**：Impact
 - **处置**：接受
 - **来源**：报告§1.1
-""" for i in range(1, 6))
+"""
+        for i in range(1, 6)
+    )
     path = write_tmp(content)
     fails, _ = lint_risks(path)
     c6_fails = [f for f in fails if f.startswith("C6 ")]
@@ -123,6 +129,7 @@ def test_c6_fails_on_gap():
 # ============================================================
 # C2: 内容指纹查重 (lint_risks)
 # ============================================================
+
 
 def test_c2_passes_on_different_bodies():
     """C2: same title but different body → no fail."""
@@ -170,6 +177,7 @@ def test_c2_fails_on_identical_body():
 # C4: 处置值域 (lint_risks)
 # ============================================================
 
+
 def test_c4_passes_on_valid_dispositions():
     """C4: 接受/缓解/规避 → no fail."""
     for disp in ("接受", "缓解", "规避"):
@@ -202,6 +210,7 @@ def test_c4_fails_on_invalid_disposition():
 # C1 (master): 章节断号 (lint_master)
 # ============================================================
 
+
 def test_c1_master_passes_on_continuous_chapters():
     """C1 master: continuous chapters 1..5 → no fail."""
     content = "\n".join(f"## 第{i}章 Chapter {i}\n\n### {i}.1 Section" for i in range(1, 6))
@@ -233,6 +242,7 @@ def test_c1_master_fails_on_chapter_gap():
 # C7: 小节号与所属章一致性 (lint_master)
 # ============================================================
 
+
 def test_c7_passes_on_matching_prefix():
     """C7: ### 3.x inside 第3章 → no fail."""
     content = """## 第3章 Three
@@ -262,6 +272,7 @@ def test_c7_fails_on_mismatched_prefix():
 # ============================================================
 # C9: NEVER 声明数 vs 实际 (lint_master)
 # ============================================================
+
 
 def test_c9_passes_on_matching_count():
     """C9: 声明 3 条，实际列出 NEVER-001..003 → no fail."""
@@ -298,6 +309,7 @@ def test_c9_fails_on_mismatched_count():
 # C8: 悬空锚点 (lint_backlog)
 # ============================================================
 
+
 def test_c8_passes_on_valid_anchor():
     """C8: anchor exists in master sections → no fail."""
     backlog = """- [ ] P0 Task | 报告§3.1 | 1d"""
@@ -330,6 +342,7 @@ def test_c8_fails_on_dangling_anchor():
 # ============================================================
 # rid_blocks helper
 # ============================================================
+
 
 def test_rid_blocks_splits_correctly():
     """rid_blocks returns (id, body) pairs."""

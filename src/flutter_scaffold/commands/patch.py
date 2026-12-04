@@ -12,30 +12,36 @@ from ..core.exceptions import ScaffoldError
 
 class PatchCommand(BaseCommand):
     """修改现有项目命令"""
-    
+
     name = "patch"
     description = "修改现有项目"
     aliases = ["p", "modify"]
-    
+
     def _create_parser(self) -> ArgumentParser:
         parser = ArgumentParser(prog=f"{self.name}", description=self.description, add_help=False)
-        
+
         parser.add_argument("--project", type=str, required=True, help="项目路径")
         parser.add_argument("--org", type=str, help="新组织标识符")
         parser.add_argument("--display-name", type=str, help="新显示名称")
         parser.add_argument("--version", type=str, help="新版本号")
-        parser.add_argument("--uac-level", choices=["asInvoker", "highestAvailable", "requireAdministrator"], help="UAC 级别")
+        parser.add_argument(
+            "--uac-level",
+            choices=["asInvoker", "highestAvailable", "requireAdministrator"],
+            help="UAC 级别",
+        )
         parser.add_argument("--windows-company-name", type=str, help="Windows 公司名")
         parser.add_argument("--windows-legal-copyright", type=str, help="Windows 版权声明")
         parser.add_argument("--icon", type=str, help="新图标路径")
         parser.add_argument("--add-deps", type=str, help="添加依赖 (逗号分隔)")
         parser.add_argument("--remove-deps", type=str, help="移除依赖 (逗号分隔)")
-        parser.add_argument("--verify-analyze", action="store_true", default=True, help="完成后 analyze")
+        parser.add_argument(
+            "--verify-analyze", action="store_true", default=True, help="完成后 analyze"
+        )
         parser.add_argument("--interactive", action="store_true", help="交互式修改")
-        
+
         self.add_common_args(parser)
         return parser
-    
+
     def execute(self, args) -> int:
         project_path = Path(args.project)
         if not project_path.exists():
@@ -53,14 +59,12 @@ class PatchCommand(BaseCommand):
                 )
                 return 1
         except ScaffoldError as e:
-            self.print_error(
-                f"{e}\n"
-                f"  建议使用 --interactive 模式重新选择项目路径。"
-            )
+            self.print_error(f"{e}\n  建议使用 --interactive 模式重新选择项目路径。")
             return 1
 
         if args.interactive:
             from ..wizards.patch import PatchWizard
+
             wizard = PatchWizard(self.console)
             try:
                 success = wizard.run(str(project_path))
@@ -104,6 +108,7 @@ class PatchCommand(BaseCommand):
 
         if success and args.verify_analyze:
             from ..commands.verify import run_verify
+
             verify_result = run_verify(str(project_path), strict=True)
             success = success and (verify_result == 0)
 

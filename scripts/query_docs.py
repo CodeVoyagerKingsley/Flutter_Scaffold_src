@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-API 索引查询工具：python -m flutter_scaffold.docs <查询路径>
+"""API 索引查询工具：python -m flutter_scaffold.docs <查询路径>
 示例：
   python -m flutter_scaffold.docs flutter_scaffold.cli.dispatcher._show_full_help
   python -m flutter_scaffold.docs flutter_scaffold.commands.doctor.DoctorCommand.execute
@@ -20,9 +18,13 @@ def main() -> int:
         print("用法: python -m flutter_scaffold.docs <module>.<symbol> [sub_symbol]")
         print("示例:")
         print("  python -m flutter_scaffold.docs flutter_scaffold.cli.dispatcher._show_full_help")
-        print("  python -m flutter_scaffold.docs flutter_scaffold.commands.doctor.DoctorCommand.execute")
+        print(
+            "  python -m flutter_scaffold.docs flutter_scaffold.commands.doctor.DoctorCommand.execute"
+        )
         print("  python -m flutter_scaffold.docs flutter_scaffold.utils.console.print_banner")
-        print("  python -m flutter_scaffold.docs flutter_scaffold.utils.console  # 列出模块所有符号")
+        print(
+            "  python -m flutter_scaffold.docs flutter_scaffold.utils.console  # 列出模块所有符号"
+        )
         return 1
 
     if not INDEX_FILE.exists():
@@ -38,7 +40,13 @@ def main() -> int:
     # 1. 精确匹配 module key -> 列出该模块所有符号
     if query in data:
         sys.stdout.reconfigure(encoding="utf-8")
-        print(json.dumps({k: v.get("type", "object") for k, v in data[query].items()}, ensure_ascii=False, indent=2))
+        print(
+            json.dumps(
+                {k: v.get("type", "object") for k, v in data[query].items()},
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
         return 0
 
     # 2. 尝试最长匹配 module key + "." + symbol
@@ -47,7 +55,7 @@ def main() -> int:
     for key in sorted(data.keys(), key=len, reverse=True):
         if query.startswith(key + "."):
             module_name = key
-            symbol = query[len(key) + 1:]
+            symbol = query[len(key) + 1 :]
             break
 
     if module_name is None:

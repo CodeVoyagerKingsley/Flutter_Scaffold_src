@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-本地 CI/CD 脚本（Gitee 兼容）
+"""本地 CI/CD 脚本（Gitee 兼容）
 用法：
   python scripts/local_ci.py [--stage STAGE]
 
@@ -11,7 +9,11 @@
   smoke      端到端冒烟：create --no-interaction --no-auto-deps --no-verify-analyze
   all        依次执行 lint → test → smoke
 """
-import argparse, subprocess, sys, os
+
+import argparse
+import subprocess
+import sys
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
@@ -25,7 +27,7 @@ PY = sys.executable  # 当前解释器，跨平台安全
 def run(argv, cwd=None, env=None):
     """argv: list[str] —— 无 shell=True，避免空格/引号坑"""
     print(f"\n==> {' '.join(map(str, argv))}")
-    res = subprocess.run(argv, cwd=cwd or ROOT, env=env or os.environ)
+    res = subprocess.run(argv, cwd=cwd or ROOT, env=env or os.environ, check=False)
     if res.returncode != 0:
         print(f"[FAIL] {' '.join(map(str, argv))}", file=sys.stderr)
         sys.exit(res.returncode)
@@ -54,9 +56,11 @@ MVVM_REQUIRED_DIRS = ["lib/views", "lib/viewmodels", "lib/models"]
 MVVM_REQUIRED_FILES = ["lib/main.dart"]
 MVVM_REQUIRED_DEPS = ["provider"]  # 或 riverpod
 
+
 def assert_mvvm_structure(app_dir: Path, template: str = "base_mvvm") -> list[str]:
     """验证生成的 Flutter 项目符合 MVVM 结构。
-    返回失败原因列表，空列表表示通过。"""
+    返回失败原因列表，空列表表示通过。
+    """
     fails = []
     # 1. 必需目录
     for d in MVVM_REQUIRED_DIRS:
@@ -81,16 +85,23 @@ def assert_mvvm_structure(app_dir: Path, template: str = "base_mvvm") -> list[st
 def stage_smoke():
     import tempfile
     import shutil
+
     tmpdir = tempfile.mkdtemp(prefix="fs_smoke_")
     try:
         out = Path(tmpdir) / "smoke_app"
         argv = [
-            PY, str(ROOT / "src" / "flutter_scaffold" / "main.py"),
+            PY,
+            str(ROOT / "src" / "flutter_scaffold" / "main.py"),
             "create",
-            "--name", "smoke_app",
-            "--org", "com.example",
-            "--path", str(out.parent),
-            "--no-interaction", "--no-auto-deps", "--no-verify-analyze",
+            "--name",
+            "smoke_app",
+            "--org",
+            "com.example",
+            "--path",
+            str(out.parent),
+            "--no-interaction",
+            "--no-auto-deps",
+            "--no-verify-analyze",
         ]
         run(argv)
         pubspec = out / "pubspec.yaml"

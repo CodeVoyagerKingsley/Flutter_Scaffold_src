@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-Flutter 版本动态解析与依赖版本自动推导
+"""Flutter 版本动态解析与依赖版本自动推导
 直接读取 Flutter SDK 内部配置，零维护成本
 """
 
@@ -18,6 +16,7 @@ from dataclasses import dataclass
 @dataclass
 class FlutterVersion:
     """Flutter 版本信息"""
+
     major: int
     minor: int
     patch: int
@@ -77,7 +76,7 @@ class FlutterVersionResolver:
 
     def _get_flutter_bin(self) -> Optional[str]:
         """获取 flutter 可执行文件路径（缓存）"""
-        if not hasattr(self, '_flutter_bin_cache'):
+        if not hasattr(self, "_flutter_bin_cache"):
             self._flutter_bin_cache = self._find_flutter_bin()
         return self._flutter_bin_cache
 
@@ -91,9 +90,13 @@ class FlutterVersionResolver:
             if flutter_bin:
                 result = subprocess.run(
                     [flutter_bin, "--version"],
-                    capture_output=True, text=True, timeout=10,
-                    encoding="utf-8", errors="ignore",
-                    shell=use_shell
+                    capture_output=True,
+                    text=True,
+                    timeout=10,
+                    encoding="utf-8",
+                    errors="ignore",
+                    shell=use_shell,
+                    check=False,
                 )
                 if result.returncode == 0:
                     match = re.search(r"Flutter (\d+)\.(\d+)\.(\d+)", result.stdout)
@@ -150,9 +153,13 @@ class FlutterVersionResolver:
                 use_shell = sys.platform == "win32"
                 result = subprocess.run(
                     [flutter_bin, "--version"],
-                    capture_output=True, text=True, timeout=10,
-                    encoding="utf-8", errors="ignore",
-                    shell=use_shell
+                    capture_output=True,
+                    text=True,
+                    timeout=10,
+                    encoding="utf-8",
+                    errors="ignore",
+                    shell=use_shell,
+                    check=False,
                 )
                 if result.returncode == 0:
                     match = re.search(r"Flutter (\d+)\.(\d+)\.(\d+)", result.stdout)

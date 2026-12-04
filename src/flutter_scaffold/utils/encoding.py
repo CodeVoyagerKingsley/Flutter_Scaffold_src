@@ -21,6 +21,7 @@ def get_console_codepage() -> int | None:
         return None
     try:
         import ctypes
+
         return ctypes.windll.kernel32.GetConsoleOutputCP()
     except Exception:
         return None

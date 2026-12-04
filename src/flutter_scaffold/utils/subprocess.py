@@ -38,25 +38,33 @@ def _find_flutter() -> Optional[str]:
     return None
 
 
-def run_cmd(cmd: List[str], cwd: Optional[str] = None, capture: bool = True, 
-            check: bool = False, env: dict = None,
-            encoding: str = "utf-8", errors: str = "ignore") -> subprocess.CompletedProcess:
+def run_cmd(
+    cmd: List[str],
+    cwd: Optional[str] = None,
+    capture: bool = True,
+    check: bool = False,
+    env: dict = None,
+    encoding: str = "utf-8",
+    errors: str = "ignore",
+) -> subprocess.CompletedProcess:
     """运行命令，返回 CompletedProcess
-    
+
     Args:
+    ----
         encoding: 子进程 stdout/stderr 解码编码（现代工具用 utf-8，老牌 Windows 工具可用 gbk/mbcs）
         errors: 解码错误策略（ignore/replace）
+
     """
     try:
         env_vars = os.environ.copy()
         if env:
             env_vars.update(env)
-        
+
         result = subprocess.run(
-            cmd, 
-            cwd=cwd, 
-            capture_output=capture, 
-            text=True, 
+            cmd,
+            cwd=cwd,
+            capture_output=capture,
+            text=True,
             check=check,
             encoding="utf-8",
             errors="ignore",
@@ -69,19 +77,25 @@ def run_cmd(cmd: List[str], cwd: Optional[str] = None, capture: bool = True,
         return subprocess.CompletedProcess(cmd, -1, "", str(e))
 
 
-def run_cmd_stream(cmd: List[str], cwd: Optional[str] = None, 
-                   env: dict = None,
-                   encoding: str = "utf-8", errors: str = "ignore") -> subprocess.Popen:
+def run_cmd_stream(
+    cmd: List[str],
+    cwd: Optional[str] = None,
+    env: dict = None,
+    encoding: str = "utf-8",
+    errors: str = "ignore",
+) -> subprocess.Popen:
     """流式运行命令（实时输出）
-    
+
     Args:
+    ----
         encoding: 子进程 stdout/stderr 解码编码
         errors: 解码错误策略
+
     """
     env_vars = os.environ.copy()
     if env:
         env_vars.update(env)
-    
+
     return subprocess.Popen(
         cmd,
         cwd=cwd,
@@ -98,8 +112,15 @@ def run_cmd_stream(cmd: List[str], cwd: Optional[str] = None,
 def check_tool_installed(tool: str, encoding: str = "utf-8") -> bool:
     """检查工具是否安装"""
     try:
-        subprocess.run([tool, "--version"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, shell=True,
-                       encoding="utf-8", errors="ignore")
+        subprocess.run(
+            [tool, "--version"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            shell=True,
+            encoding="utf-8",
+            errors="ignore",
+            check=False,
+        )
         return True
     except FileNotFoundError:
         return False
@@ -110,13 +131,20 @@ def check_flutter_version(min_version: str = "3.50.0", encoding: str = "utf-8") 
     flutter_path = _find_flutter()
     if not flutter_path:
         return False
-    
+
     try:
-        result = subprocess.run([flutter_path, "--version"], capture_output=True, text=True, check=True,
-                                encoding="utf-8", errors="ignore")
+        result = subprocess.run(
+            [flutter_path, "--version"],
+            capture_output=True,
+            text=True,
+            check=True,
+            encoding="utf-8",
+            errors="ignore",
+        )
         # 解析版本号
         import re
-        match = re.search(r'Flutter (\d+\.\d+\.\d+)', result.stdout)
+
+        match = re.search(r"Flutter (\d+\.\d+\.\d+)", result.stdout)
         if match:
             version = match.group(1)
             return _compare_versions(version, min_version) >= 0
@@ -127,14 +155,14 @@ def check_flutter_version(min_version: str = "3.50.0", encoding: str = "utf-8") 
 
 def _compare_versions(v1: str, v2: str) -> int:
     """比较版本号，返回 1(v1>v2), 0(v1==v2), -1(v1<v2)"""
-    v1_parts = [int(x) for x in v1.split('.')]
-    v2_parts = [int(x) for x in v2.split('.')]
-    
+    v1_parts = [int(x) for x in v1.split(".")]
+    v2_parts = [int(x) for x in v2.split(".")]
+
     for i in range(max(len(v1_parts), len(v2_parts))):
         v1_part = v1_parts[i] if i < len(v1_parts) else 0
         v2_part = v2_parts[i] if i < len(v2_parts) else 0
         if v1_part > v2_part:
             return 1
-        elif v1_part < v2_part:
+        if v1_part < v2_part:
             return -1
     return 0

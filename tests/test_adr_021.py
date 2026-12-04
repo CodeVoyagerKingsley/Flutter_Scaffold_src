@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-test_adr_021.py - ADR-021 看门狗测试 (鲁棒版本)
+"""test_adr_021.py - ADR-021 看门狗测试 (鲁棒版本)
 
 验证 ADR-021 核心要素存在：
 - 章节存在且编号正确
@@ -41,9 +40,7 @@ def test_adr_021_exists():
 def test_adr_021_required_sections():
     """必须包含所有必需章节"""
     adr = read_adr_021()
-    required = [
-        "状态", "日期", "背景", "备选对比", "决策", "理由", "后果", "重新评估条件"
-    ]
+    required = ["状态", "日期", "背景", "备选对比", "决策", "理由", "后果", "重新评估条件"]
     for section in required:
         assert section in adr, f"缺少必需章节: {section}"
 
@@ -52,7 +49,9 @@ def test_adr_021_status_proposed():
     """状态必须为 提议/Proposed/已决/Accepted"""
     adr = read_adr_021()
     # 宽松匹配：状态行包含 "提议" 或 "Proposed" 或 "已决" 或 "Accepted"
-    assert any(kw in adr for kw in ("提议", "Proposed", "已决", "Accepted")), "状态应包含 '提议'/'Proposed'/'已决'/'Accepted'"
+    assert any(
+        kw in adr for kw in ("提议", "Proposed", "已决", "Accepted")
+    ), "状态应包含 '提议'/'Proposed'/'已决'/'Accepted'"
 
 
 def test_adr_021_date_format():
@@ -80,9 +79,18 @@ def test_adr_021_rationale_keywords():
     adr = read_adr_021()
     # 只要关键词存在即可，不要求精确句式
     keywords = [
-        "Typer", "Click", "Pydantic", "FastAPI",
-        "迁移成本", "测试", "补全", "Python", "生态",
-        "语言系统", "已落地", "100+",
+        "Typer",
+        "Click",
+        "Pydantic",
+        "FastAPI",
+        "迁移成本",
+        "测试",
+        "补全",
+        "Python",
+        "生态",
+        "语言系统",
+        "已落地",
+        "100+",
     ]
     for kw in keywords:
         assert kw in adr, f"理由缺少关键词: {kw}"
@@ -92,8 +100,14 @@ def test_adr_021_consequences_keywords():
     """后果必须列出具体影响"""
     adr = read_adr_021()
     keywords = [
-        "typer>=0.9.0", "pydantic", "parser.py", "typer_cli.py",
-        "main.py", "帮助文本", "静态化", "ADR-018",
+        "typer>=0.9.0",
+        "pydantic",
+        "parser.py",
+        "typer_cli.py",
+        "main.py",
+        "帮助文本",
+        "静态化",
+        "ADR-018",
         "ADR-018/019/020",  # 文档中以此格式引用
     ]
     for kw in keywords:
@@ -105,10 +119,17 @@ def test_adr_021_reeval_conditions():
     adr = read_adr_021()
     # 触发条件
     triggers = [
-        "Dart CLI", "生态", "成熟",
-        "Python", "启动", "性能", "瓶颈",
-        "用户", "单二进制",
-        "Typer", "停止维护",
+        "Dart CLI",
+        "生态",
+        "成熟",
+        "Python",
+        "启动",
+        "性能",
+        "瓶颈",
+        "用户",
+        "单二进制",
+        "Typer",
+        "停止维护",
     ]
     for kw in triggers:
         assert kw in adr, f"重新评估触发条件缺失关键词: {kw}"
@@ -126,7 +147,7 @@ def test_adr_021_crossrefs_never():
     # 上下文包含静态/ static
     idx = adr.find("NEVER-015")
     if idx >= 0:
-        ctx = adr[max(0, idx-50):idx+100]
+        ctx = adr[max(0, idx - 50) : idx + 100]
         assert "静态" in ctx or "static" in ctx.lower(), "引用上下文应提到静态限制"
 
 
@@ -155,4 +176,5 @@ def test_adr_021_version_footer():
 
 if __name__ == "__main__":
     import pytest
+
     pytest.main([__file__, "-v"])

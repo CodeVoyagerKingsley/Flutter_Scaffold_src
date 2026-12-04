@@ -1,7 +1,7 @@
 # 改造清单（活文档，仅追加）
 
-> 来源：评审报告 §9.4、§10.3、§11.1、§11.4  
-> 状态：**进行中** —— 随改造进度更新，仅追加不回改  
+> 来源：评审报告 §9.4、§10.3、§11.1、§11.4
+> 状态：**进行中** —— 随改造进度更新，仅追加不回改
 > 格式：`- [ ] P<优先级> | <任务描述> | 报告§<章节> | <工时估算>`
 
 ---
@@ -59,8 +59,8 @@
 - [x] P3 | 交互模式创建成功需用户确认：dispatcher.py create 分支成功时 Prompt.ask 等待回车 | 内部讨论 | commit 1c7c093 | 测试 smoke test 通过 + 全量 431 passed | 2026-12-04
 - [x] P3 | 发版核对清单 CHECKLIST.md：自动化守门/核心回归/文档同步/版本元数据/变更提交 5 类 | 内部讨论 | commit 1c7c093 | 文档审查通过 | 2026-12-04
 - [x] P3 | 归档时间戳强制规范：BS-008 要求 shell date 取真实时间，流水账按 HH:MM 记录 | 内部讨论 | commit 1c7c093 | 文档审查通过 | 2026-12-04
-- [ ] P3 | CI 守门脚本：gen_api_docs.py + version_check.py + plan_lint_v2.py + 白名单/黑名单校验统一入口 | 内部讨论 | 1d
-- [ ] P3 | 版本号单一化：version.txt + pyproject.toml dynamic + sync脚本 + CI一致性检查 | 内部讨论 | 0.5d
+- [x] P3 | CI 守门脚本：gen_api_docs.py + version_check.py + plan_lint_v2.py + 白名单/黑名单校验统一入口 | 内部讨论 | commit b6d4150 | 测试 pre-commit + ci_guards 全通过 | 2026-12-04
+- [x] P3 | 版本号单一化：version.txt + pyproject.toml dynamic + sync脚本 + CI一致性检查 | 内部讨论 | commit b6d4150 | 测试 version_check.py + ci_guards 全通过 | 2026-12-04
 
 ## 完成记录（需附 commit hash + 对应测试，无佐证不入表）
 
@@ -105,5 +105,7 @@
 - [x] P3 | 交互模式创建成功需用户确认：dispatcher.py create 分支成功时 Prompt.ask 等待回车 | commit 1c7c093 | 测试 smoke test 通过 + 全量 431 passed | 2026-12-04
 - [x] P3 | 发版核对清单 CHECKLIST.md：自动化守门/核心回归/文档同步/版本元数据/变更提交 5 类 | commit 1c7c093 | 文档审查通过 | 2026-12-04
 - [x] P3 | 归档时间戳强制规范：BS-008 要求 shell date 取真实时间，流水账按 HH:MM 记录 | commit 1c7c093 | 文档审查通过 | 2026-12-04
+- [x] P3 | CI 守门自动化钩子：pre-commit + GitHub/Gitee CI 集成 | commit b6d4150 | 测试 pre-commit + ci_guards 全通过 | 2026-12-04
+- [x] P3 | 版本号单一化升级：version.txt + pyproject.toml dynamic + sync脚本 + CI一致性检查 | commit b6d4150 | 测试 version_check.py + ci_guards 全通过 | 2026-12-04
 
 ---：完成任务后在"完成记录"表中追加行，勾选 `- [x]`，附 commit hash + 对应测试，保持文件仅追加不回改。

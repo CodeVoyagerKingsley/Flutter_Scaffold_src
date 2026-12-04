@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-test_never_018.py - NEVER-018 看门狗测试
+"""test_never_018.py - NEVER-018 看门狗测试
 
 NEVER-018: 不要在 main.py 异常处理分支重复导入模块顶部已导入的变量
 
@@ -40,18 +39,20 @@ def test_main_no_redundant_console_import():
             if self.main_node and self._is_in_main(node):
                 for alias in node.names:
                     if alias.name == "console" and node.module == "flutter_scaffold.utils.console":
-                        self.redundant_imports.append({
-                            "lineno": node.lineno,
-                            "name": alias.name,
-                        })
+                        self.redundant_imports.append(
+                            {
+                                "lineno": node.lineno,
+                                "name": alias.name,
+                            }
+                        )
 
         def _is_in_main(self, node):
             """检查节点是否在 main 函数内"""
-            parent = getattr(node, 'parent', None)
+            parent = getattr(node, "parent", None)
             while parent:
                 if isinstance(parent, ast.FunctionDef) and parent.name == "main":
                     return True
-                parent = getattr(parent, 'parent', None)
+                parent = getattr(parent, "parent", None)
             return False
 
     # 为节点添加 parent 引用
@@ -63,19 +64,19 @@ def test_main_no_redundant_console_import():
     visitor = MainFunctionVisitor()
     visitor.visit(tree)
 
-    assert not visitor.redundant_imports, \
-        f"main() 内重复导入 console: {visitor.redundant_imports}"
+    assert not visitor.redundant_imports, f"main() 内重复导入 console: {visitor.redundant_imports}"
 
 
 def test_main_top_level_has_console_import():
     """模块顶部必须已导入 console"""
     content = MAIN_FILE.read_text(encoding="utf-8")
-    assert "from flutter_scaffold.utils.console import console" in content, \
-        "模块顶部缺少 console 导入"
+    assert (
+        "from flutter_scaffold.utils.console import console" in content
+    ), "模块顶部缺少 console 导入"
 
 
 def test_except_keyboardinterrupt_uses_console():
-    """except KeyboardInterrupt 分支直接使用顶层 console 变量"""
+    """Except KeyboardInterrupt 分支直接使用顶层 console 变量"""
     content = MAIN_FILE.read_text(encoding="utf-8")
     tree = ast.parse(content)
 
@@ -85,13 +86,15 @@ def test_except_keyboardinterrupt_uses_console():
 
         def visit_ExceptHandler(self, node):
             if node.type:
-                if (isinstance(node.type, ast.Name) and node.type.id == "KeyboardInterrupt"):
+                if isinstance(node.type, ast.Name) and node.type.id == "KeyboardInterrupt":
                     # 检查处理器内是否使用了 console
                     for stmt in node.body:
                         if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call):
-                            if (isinstance(stmt.value.func, ast.Attribute) and 
-                                isinstance(stmt.value.func.value, ast.Name) and
-                                stmt.value.func.value.id == "console"):
+                            if (
+                                isinstance(stmt.value.func, ast.Attribute)
+                                and isinstance(stmt.value.func.value, ast.Name)
+                                and stmt.value.func.value.id == "console"
+                            ):
                                 self.keyboardintercept_handlers.append(node.lineno)
             self.generic_visit(node)
 
@@ -108,4 +111,5 @@ def test_except_keyboardinterrupt_uses_console():
 
 if __name__ == "__main__":
     import pytest
+
     pytest.main([__file__, "-v"])

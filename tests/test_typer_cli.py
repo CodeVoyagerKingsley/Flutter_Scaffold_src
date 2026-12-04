@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-test_typer_cli.py - Typer CLI 看门狗测试
+"""test_typer_cli.py - Typer CLI 看门狗测试
 
 使用 subprocess 运行真实 CLI，捕获 Rich 直接写 fd 的输出。
 断言：版本号、帮助文本关键词、参数表、错误信息、干运行文件树结构。
@@ -27,17 +26,19 @@ def run_cli(args: list[str], timeout: int = 30) -> subprocess.CompletedProcess:
         encoding="utf-8",
         errors="replace",
         timeout=timeout,
+        check=False,
     )
 
 
 def normalize_output(text: str) -> str:
     """标准化输出：去除 ANSI、统一空白、处理编码乱码"""
     import re
+
     # 移除 ANSI 转义序列
-    text = re.sub(r'\x1b\[[0-9;]*m', '', text)
-    text = re.sub(r'\x1b\[[0-9;]*[A-Z]', '', text)
+    text = re.sub(r"\x1b\[[0-9;]*m", "", text)
+    text = re.sub(r"\x1b\[[0-9;]*[A-Z]", "", text)
     # 统一换行
-    text = text.replace('\r\n', '\n').replace('\r', '\n')
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
     return text
 
 
@@ -83,10 +84,21 @@ def test_create_help_required_args():
     out = normalize_output(result.stdout)
     for arg in ("--name", "-n", "--org", "-o"):
         assert arg in out, f"create 缺少必需参数 {arg}"
-    for arg in ("--path", "--display-name", "--version", "--platforms",
-                "--uac-level", "--template", "--modules", "--auto-deps",
-                "--verify-analyze", "--no-interaction", "--gui-path",
-                "--icon", "--dry-run"):
+    for arg in (
+        "--path",
+        "--display-name",
+        "--version",
+        "--platforms",
+        "--uac-level",
+        "--template",
+        "--modules",
+        "--auto-deps",
+        "--verify-analyze",
+        "--no-interaction",
+        "--gui-path",
+        "--icon",
+        "--dry-run",
+    ):
         assert arg in out, f"create 缺少可选参数 {arg}"
 
 
@@ -95,6 +107,7 @@ def test_create_help_defaults_shown():
     out = normalize_output(result.stdout)
     # 版本号现在使用实际版本而非硬编码
     from src.flutter_scaffold.core.constants import __version__
+
     assert __version__ in out, f"默认版本号 {__version__} 未显示"
     assert "asInvoker" in out, "默认 UAC 级别未显示"
     assert "base_mvvm" in out, "默认模板未显示"
@@ -104,10 +117,9 @@ def test_create_help_defaults_shown():
 # create 干运行 - 文件树结构校验
 # ============================================================
 def test_create_dry_run_outputs_tree():
-    result = run_cli([
-        "create", "-n", "guard_test", "-o", "com.example",
-        "--dry-run", "--no-interaction"
-    ])
+    result = run_cli(
+        ["create", "-n", "guard_test", "-o", "com.example", "--dry-run", "--no-interaction"]
+    )
     assert result.returncode == 0, f"stderr: {result.stderr}"
     out = normalize_output(result.stdout)
 
@@ -148,10 +160,19 @@ def test_create_missing_name_org_errors():
 
 
 def test_create_short_flags_work():
-    result = run_cli([
-        "create", "-n", "short", "-o", "com.test", "-p", "/tmp/short",
-        "--dry-run", "--no-interaction"
-    ])
+    result = run_cli(
+        [
+            "create",
+            "-n",
+            "short",
+            "-o",
+            "com.test",
+            "-p",
+            "/tmp/short",
+            "--dry-run",
+            "--no-interaction",
+        ]
+    )
     assert result.returncode == 0
     out = normalize_output(result.stdout)
     assert "short (dry run)" in out
@@ -165,13 +186,24 @@ def test_patch_help_params():
     assert result.returncode == 0
     out = normalize_output(result.stdout)
     assert "--project" in out
-    for arg in ("--org", "--display-name", "--version", "--uac-level",
-                "--windows-company-name", "--windows-legal-copyright",
-                "--icon", "--add-deps", "--remove-deps",
-                "--verify-analyze", "--interactive"):
+    for arg in (
+        "--org",
+        "--display-name",
+        "--version",
+        "--uac-level",
+        "--windows-company-name",
+        "--windows-legal-copyright",
+        "--icon",
+        "--add-deps",
+        "--remove-deps",
+        "--verify-analyze",
+        "--interactive",
+    ):
         # Rich 表格可能截断长参数名，检查前缀
         prefix = arg.split("-")[1][:8]  # 取特征前缀
-        assert any(prefix in part for part in out.split()), f"patch 缺少参数 {arg} (prefix: {prefix})"
+        assert any(
+            prefix in part for part in out.split()
+        ), f"patch 缺少参数 {arg} (prefix: {prefix})"
 
 
 # ============================================================
@@ -267,4 +299,5 @@ def test_version_consistent_across_commands():
 
 if __name__ == "__main__":
     import pytest
+
     pytest.main([__file__, "-v", "-x"])

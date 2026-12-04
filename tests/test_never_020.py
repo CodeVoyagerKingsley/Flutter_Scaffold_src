@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-test_never_020.py - NEVER-020 看门狗测试
+"""test_never_020.py - NEVER-020 看门狗测试
 
 NEVER-020: 不要在语言切换时遗漏 `argparse --help` 的静态生成限制
 
@@ -43,15 +42,17 @@ def test_readme_documents_argparse_help_limitation():
         "generated",
         "interactive menu",
     ]
-    
+
     for readme_file, keywords in [(README_FILE, zh_keywords), (README_EN_FILE, en_keywords)]:
         if not readme_file.exists():
             continue
         content = readme_file.read_text(encoding="utf-8")
         content_lower = content.lower()
-        
+
         for kw in keywords:
-            assert kw.lower() in content_lower, f"{readme_file.name} 缺少 argparse --help 静态限制文档: 关键词 '{kw}' 未找到"
+            assert (
+                kw.lower() in content_lower
+            ), f"{readme_file.name} 缺少 argparse --help 静态限制文档: 关键词 '{kw}' 未找到"
 
 
 def test_readme_has_help_limitation_section():
@@ -66,14 +67,15 @@ def test_readme_has_help_limitation_section():
         "argparse --help Limitation",
         "Help Static Text",
     ]
-    
+
     for readme_file, titles in [(README_FILE, zh_titles), (README_EN_FILE, en_titles)]:
         if not readme_file.exists():
             continue
         content = readme_file.read_text(encoding="utf-8")
-        
-        assert any(title in content for title in titles), \
-            f"{readme_file.name} 缺少 CLI --help 静态限制专门章节"
+
+        assert any(
+            title in content for title in titles
+        ), f"{readme_file.name} 缺少 CLI --help 静态限制专门章节"
 
 
 def test_readme_mentions_never_015_020():
@@ -82,9 +84,10 @@ def test_readme_mentions_never_015_020():
         if not readme_file.exists():
             continue
         content = readme_file.read_text(encoding="utf-8")
-        
-        assert "NEVER-015" in content or "NEVER-020" in content, \
-            f"{readme_file.name} 未引用 NEVER-015/NEVER-020"
+
+        assert (
+            "NEVER-015" in content or "NEVER-020" in content
+        ), f"{readme_file.name} 未引用 NEVER-015/NEVER-020"
 
 
 def test_readme_describes_workaround():
@@ -93,25 +96,32 @@ def test_readme_describes_workaround():
         if not readme_file.exists():
             continue
         content = readme_file.read_text(encoding="utf-8")
-        
+
         # 应说明接受限制
-        assert any(kw in content for kw in [
-            "接受限制",
-            "accept limitation",
-            "仅交互菜单",
-            "only interactive",
-        ]), f"{readme_file.name} 未说明接受限制"
-        
+        assert any(
+            kw in content
+            for kw in [
+                "接受限制",
+                "accept limitation",
+                "仅交互菜单",
+                "only interactive",
+            ]
+        ), f"{readme_file.name} 未说明接受限制"
+
         # 应说明进阶方案
-        assert any(kw in content for kw in [
-            "自定义 HelpFormatter",
-            "延迟构建",
-            "延迟构建解析器",
-            "build_parser",
-            "lang 参数",
-        ]), f"{readme_file.name} 未说明进阶方案"
+        assert any(
+            kw in content
+            for kw in [
+                "自定义 HelpFormatter",
+                "延迟构建",
+                "延迟构建解析器",
+                "build_parser",
+                "lang 参数",
+            ]
+        ), f"{readme_file.name} 未说明进阶方案"
 
 
 if __name__ == "__main__":
     import pytest
+
     pytest.main([__file__, "-v"])

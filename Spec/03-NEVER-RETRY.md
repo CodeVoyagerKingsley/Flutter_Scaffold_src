@@ -8,26 +8,26 @@
 
 ### NEVER-001: 不要在根目录维护单文件整合版 `Flutter_Scaffold.py`
 
-**现象**：在项目根目录维护一个几千行的 `Flutter_Scaffold.py`，包含所有功能。  
-**后果**：难以测试、难以模块化、`pyproject.toml` 入口点与之脱节。  
+**现象**：在项目根目录维护一个几千行的 `Flutter_Scaffold.py`，包含所有功能。
+**后果**：难以测试、难以模块化、`pyproject.toml` 入口点与之脱节。
 **正确做法**：所有代码位于 `src/flutter_scaffold/`，按职责拆分模块。
 
 ### NEVER-002: 不要在 Windows 上依赖系统 PATH 查找 `flutter` 命令
 
-**现象**：`subprocess.run(["flutter", ...])` 不设置 `env["PATH"]`，期望系统 PATH 包含 Flutter SDK。  
-**后果**：用户机器若未将 Flutter SDK 加入系统 PATH，子进程报 `FileNotFoundError` 或 "flutter 不在 PATH"。  
+**现象**：`subprocess.run(["flutter", ...])` 不设置 `env["PATH"]`，期望系统 PATH 包含 Flutter SDK。
+**后果**：用户机器若未将 Flutter SDK 加入系统 PATH，子进程报 `FileNotFoundError` 或 "flutter 不在 PATH"。
 **正确做法**：通过 `_find_flutter()` 定位 `flutter.bat` 全路径，并将 bin 目录注入 `env["PATH"]`。
 
 ### NEVER-003: 不要用 Rich `console.print()` 直接输出 ANSI 转义序列
 
-**现象**：`console.print("\033[16;1H\033[J", end="")`。  
-**后果**：Rich 将 `\033[16;1H\033[J` 当作普通文本，屏幕出现 `[16;1H[J` 乱码尾巴。  
+**现象**：`console.print("\033[16;1H\033[J", end="")`。
+**后果**：Rich 将 `\033[16;1H\033[J` 当作普通文本，屏幕出现 `[16;1H[J` 乱码尾巴。
 **正确做法**：使用 `sys.stdout.write("\033[12;1H\033[J")` 绕过 Rich，直接写终端。
 
 ### NEVER-004: 不要在交互向导的每个步骤重复打印 Banner
 
-**现象**：`while` 循环内每次 `console.clear()` + `print_banner()`。  
-**后果**：大 ASCII 艺术字反复刷屏，用户视线无法聚焦，屏幕快速滚动。  
+**现象**：`while` 循环内每次 `console.clear()` + `print_banner()`。
+**后果**：大 ASCII 艺术字反复刷屏，用户视线无法聚焦，屏幕快速滚动。
 **正确做法**：进入向导时打印一次 Banner，步骤间仅在 Banner 下方原地刷新标题。
 
 ---
@@ -36,20 +36,20 @@
 
 ### NEVER-005: 不要在 `ProjectConfig` 中使用与向导收集键名不一致的字段
 
-**现象**：向导收集 `org`，但 `ProjectConfig` 期望 `organization`，直接 `**self._collected` 会抛 `TypeError`。  
-**后果**：交互模式创建项目在最后一步崩溃。  
+**现象**：向导收集 `org`，但 `ProjectConfig` 期望 `organization`，直接 `**self._collected` 会抛 `TypeError`。
+**后果**：交互模式创建项目在最后一步崩溃。
 **正确做法**：向导返回前做显式映射：`config_data["organization"] = config_data.pop("org")`。
 
 ### NEVER-006: 不要在 `utils/icons.py` 或其他模块中使用未导入的标准库
 
-**现象**：使用 `json.dumps()` 但文件头部未 `import json`。  
-**后果**：`NameError: name 'json' is not defined`，图标生成功能不可用。  
+**现象**：使用 `json.dumps()` 但文件头部未 `import json`。
+**后果**：`NameError: name 'json' is not defined`，图标生成功能不可用。
 **正确做法**：文件顶部补全所有标准库导入。
 
 ### NEVER-007: 不要在子进程调用中省略 `encoding` 参数
 
-**现象**：`subprocess.run([...], capture_output=True, text=True)` 不指定 `encoding='utf-8'`。  
-**后果**：Windows GBK 控制台下，Flutter 输出包含 UTF-8 字符时抛 `UnicodeDecodeError`。  
+**现象**：`subprocess.run([...], capture_output=True, text=True)` 不指定 `encoding='utf-8'`。
+**后果**：Windows GBK 控制台下，Flutter 输出包含 UTF-8 字符时抛 `UnicodeDecodeError`。
 **正确做法**：统一 `encoding='utf-8', errors='ignore'`。
 
 ---
@@ -58,14 +58,14 @@
 
 ### NEVER-008: 不要在 README 中保留指向旧单文件入口的命令
 
-**现象**：README 安装部分仍写 `python src/Flutter_Scaffold.py`。  
-**后果**：用户按文档操作会找不到文件或运行旧版代码。  
+**现象**：README 安装部分仍写 `python src/Flutter_Scaffold.py`。
+**后果**：用户按文档操作会找不到文件或运行旧版代码。
 **正确做法**：README 应推荐 `flutter_scaffold` 命令或 `python -m flutter_scaffold`。
 
 ### NEVER-009: 不要在模板 `pubspec_deps.yaml` 中使用与 Dart SDK 不兼容的依赖版本
 
-**现象**：`ffigen: ^16.0.0` 导致 `flutter pub get` 版本解析失败。  
-**后果**：非交互模式在依赖安装阶段中断。  
+**现象**：`ffigen: ^16.0.0` 导致 `flutter pub get` 版本解析失败。
+**后果**：非交互模式在依赖安装阶段中断。
 **正确做法**：发布前在真实 Flutter 环境中跑一次 `flutter pub get` 验证。
 
 ---
@@ -74,22 +74,22 @@
 
 ### NEVER-010: 不要在 `log/` 中修改已写入的条目
 
-**现象**：回改历史日志。  
-**后果**：丢失变更溯源信息。  
+**现象**：回改历史日志。
+**后果**：丢失变更溯源信息。
 **正确做法**：`log/` 仅追加，不回改。
 
 ### NEVER-011: 不要在 `plans/` 中留空计划文件
 
-**现象**：创建 `plans/xxx.md` 但长期不填写内容。  
-**后果**：索引中出现大量空壳计划，造成干扰。  
+**现象**：创建 `plans/xxx.md` 但长期不填写内容。
+**后果**：索引中出现大量空壳计划，造成干扰。
 **正确做法**：有明确内容时再新建计划文件。
 
 ---
 
 ### NEVER-012: 不要在 Windows 上使用 Unicode 字符（✓、✗、⚠、• 等）作为状态显示
 
-**现象**：在 Windows GBK 控制台下，Rich 库输出的 Unicode 字符（✓、✗、⚠、• 等）无法编码，抛出 `UnicodeEncodeError: 'gbk' codec can't encode character` 崩溃。  
-**后果**：程序在 Windows 中文环境下直接崩溃，无法使用。  
+**现象**：在 Windows GBK 控制台下，Rich 库输出的 Unicode 字符（✓、✗、⚠、• 等）无法编码，抛出 `UnicodeEncodeError: 'gbk' codec can't encode character` 崩溃。
+**后果**：程序在 Windows 中文环境下直接崩溃，无法使用。
 **正确做法**：
 - 所有状态符号使用 ASCII 安全字符：`✓`→`[+]`、`✗`→`[-]`、`⚠`→`[!]`、`•`→`[i]`
 - 所有 Table 强制使用 `box=BOX_ASCII` 强制 ASCII 盒绘字符
@@ -218,88 +218,88 @@
 
 ### NEVER-022: 不要在测试中硬编码 linter 路径为旧位置
 
-**现象**：测试代码中 `from plan_lint_v2 import ...` 或 `sys.path.insert(..., "Spec/plans/checkfiles")` 硬编码旧 linter 路径。  
-**后果**：linter 移动到 `scripts/` 后测试导入失败。  
+**现象**：测试代码中 `from plan_lint_v2 import ...` 或 `sys.path.insert(..., "Spec/plans/checkfiles")` 硬编码旧 linter 路径。
+**后果**：linter 移动到 `scripts/` 后测试导入失败。
 **正确做法**：测试中动态计算路径 `Path(__file__).parent.parent / "scripts"` 或配置 `sys.path.insert(0, str(ROOT / "scripts"))`。
 
 ---
 
 ### NEVER-023: 不要在 `local_ci.py` 的 `stage_lint()` 中硬编码 linter 路径
 
-**现象**：`CHECK = ROOT / "Spec" / "plans" / "checkfiles" / "plan_lint_v2.py"` 硬编码旧路径。  
-**后果**：linter 移动后 `stage_lint()` 找不到文件，报 `Errno 2`。  
+**现象**：`CHECK = ROOT / "Spec" / "plans" / "checkfiles" / "plan_lint_v2.py"` 硬编码旧路径。
+**后果**：linter 移动后 `stage_lint()` 找不到文件，报 `Errno 2`。
 **正确做法**：`CHECK = ROOT / "scripts" / "plan_lint_v2.py"`，与 `plan_lint_v2.py` 实际位置对齐。
 
 ---
 
 ### NEVER-024: 不要在 `local_ci.py` 的 `stage_test()` 中硬编码 pytest 参数为 `-q --tb=short`
 
-**现象**：`stage_test()` 硬编码 `["-q", "--tb=short"]`，忽略 `pyproject.toml` 中的 `addopts = "-v --strict-markers --strict-config"`。  
-**后果**：CI 与本地运行输出不一致，`--tb=short` 可能掩盖关键堆栈。  
+**现象**：`stage_test()` 硬编码 `["-q", "--tb=short"]`，忽略 `pyproject.toml` 中的 `addopts = "-v --strict-markers --strict-config"`。
+**后果**：CI 与本地运行输出不一致，`--tb=short` 可能掩盖关键堆栈。
 **正确做法**：直接调用 `python -m pytest tests/`，让 `pyproject.toml` 的 `addopts` 生效；或显式传入 `addopts` 中的参数。
 
 ---
 
 ### NEVER-025: 不要在 `local_ci.py` 的 `stage_test()` 中硬编码 `python -m pytest` 而不带 `-m "not slow"`
 
-**现象**：`stage_test()` 调用 `python -m pytest tests/ -q --tb=short`，未过滤慢速测试。  
-**后果**：CI 跑满 60 秒超时，slow 标记测试（如 smoke test）拖慢流水线。  
+**现象**：`stage_test()` 调用 `python -m pytest tests/ -q --tb=short`，未过滤慢速测试。
+**后果**：CI 跑满 60 秒超时，slow 标记测试（如 smoke test）拖慢流水线。
 **正确做法**：`stage_test()` 追加 `-m "not slow"`，或在 CI 配置中显式传入 `-m "not slow"`。
 
 ---
 
 ### NEVER-026: 不要在 `.workflow/ci.yml` 中使用 `pip install -r requirements.txt` 当项目无此文件
 
-**现象**：Gitee Go CI 配置写死 `pip install -r requirements.txt`。  
-**后果**：项目无 `requirements.txt`，CI 报错退出。  
+**现象**：Gitee Go CI 配置写死 `pip install -r requirements.txt`。
+**后果**：项目无 `requirements.txt`，CI 报错退出。
 **正确做法**：检查仓库依赖管理方式。本项目依赖在 `pyproject.toml`，应用 `pip install -e ".[dev]"`。
 
 ---
 
 ### NEVER-027: 不要在 `pyproject.toml` 中配置 `addopts` 与 CI 命令行参数冲突
 
-**现象**：`pyproject.toml` 有 `addopts = "-v --strict-markers --strict-config"`，CI 命令再加 `-q --tb=short`，导致 `-q` 覆盖 `-v`，输出变少。  
-**后果**：CI 日志缺少关键堆栈，排查困难。  
+**现象**：`pyproject.toml` 有 `addopts = "-v --strict-markers --strict-config"`，CI 命令再加 `-q --tb=short`，导致 `-q` 覆盖 `-v`，输出变少。
+**后果**：CI 日志缺少关键堆栈，排查困难。
 **正确做法**：CI 直接运行 `pytest tests/ -m "not slow"`，让 `addopts` 生效；或显式覆盖为 `-v --tb=short`。
 
 ---
 
 ### NEVER-028: 不要在测试中硬编码 linter 旧路径 `Spec/plans/checkfiles/plan_lint_v2.py`
 
-**现象**：`test_local_ci.py` 中 `CHECKFILES_DIR = PLANS_DIR / "checkfiles"`。  
-**后果**：linter 移动到 `scripts/` 后测试找不到文件。  
+**现象**：`test_local_ci.py` 中 `CHECKFILES_DIR = PLANS_DIR / "checkfiles"`。
+**后果**：linter 移动到 `scripts/` 后测试找不到文件。
 **正确做法**：`CHECKFILES_DIR = ROOT / "scripts"`。
 
 ---
 
 ### NEVER-029: 不要在 `test_local_ci.py` 的 `test_lint_stage_exits_1_on_lint_failure` 中用 `shutil.copytree(CHECKFILES_DIR, ...)` 复制整个 checkfiles 目录
 
-**现象**：测试复制 `Spec/plans/checkfiles` 但该目录已删除。  
-**后果**：`FileNotFoundError` 导致测试报错而非预期的 exit 1。  
+**现象**：测试复制 `Spec/plans/checkfiles` 但该目录已删除。
+**后果**：`FileNotFoundError` 导致测试报错而非预期的 exit 1。
 **正确做法**：仅复制单文件 `shutil.copy2(ROOT / "scripts" / "plan_lint_v2.py", fake_checkfiles / "plan_lint_v2.py")`。
 
 ---
 
 ### NEVER-030: 不要在 `local_ci.py` 的 `stage_test()` 中硬编码 `-q --tb=short` 而忽略 `pyproject.toml` 的 `addopts`
 
-**现象**：`stage_test()` 使用 `["-q", "--tb=short"]`，覆盖了 `pyproject.toml` 的 `addopts = "-v --strict-markers --strict-config"`。  
-**后果**：CI 输出缺少 `-v` 详细信息，`--tb=short` 可能掩盖关键堆栈。  
+**现象**：`stage_test()` 使用 `["-q", "--tb=short"]`，覆盖了 `pyproject.toml` 的 `addopts = "-v --strict-markers --strict-config"`。
+**后果**：CI 输出缺少 `-v` 详细信息，`--tb=short` 可能掩盖关键堆栈。
 **正确做法**：`stage_test()` 直接调用 `python -m pytest tests/`，让 `pyproject.toml` 的 `addopts` 生效；或显式传入 `addopts` 中的参数。
 
 ---
 
 ### NEVER-031: 不要在 CI 配置中写死 `pip install -r requirements.txt` 当项目无此文件
 
-**现象**：`.workflow/ci.yml` 写死 `pip install -r requirements.txt`。  
-**后果**：项目无 `requirements.txt`，CI 报错退出。  
+**现象**：`.workflow/ci.yml` 写死 `pip install -r requirements.txt`。
+**后果**：项目无 `requirements.txt`，CI 报错退出。
 **正确做法**：检查仓库依赖管理方式。本项目依赖在 `pyproject.toml`，应用 `pip install -e ".[dev]"`。
 
 ---
 
 ### NEVER-032: 不要在 CI 中把 `-m "not slow"` 写成 `-m "not slow" -v` 导致 marker 过滤失效
 
-**现象**：CI 命令 `python -m pytest tests/ -m "not slow" -v`，pytest 会把 `-v` 当作 marker 表达式的一部分。  
-**后果**：marker 过滤失效，slow 测试未被排除。  
+**现象**：CI 命令 `python -m pytest tests/ -m "not slow" -v`，pytest 会把 `-v` 当作 marker 表达式的一部分。
+**后果**：marker 过滤失效，slow 测试未被排除。
 **正确做法**：`python -m pytest tests/ -m "not slow" -v` 应写为 `python -m pytest tests/ -m "not slow" -v`（pytest 9.x 支持），或显式分离：`python -m pytest tests/ -m "not slow" --verbose`。
 
 ---

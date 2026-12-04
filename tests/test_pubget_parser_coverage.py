@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-utils/pubget_parser.py 覆盖率提升测试 - 目标 90%+
+"""utils/pubget_parser.py 覆盖率提升测试 - 目标 90%+
 覆盖缺失分支：map_to_failure_reason (both functions), parse_pubget_output (both versions), _get_patterns, main block
 """
 
@@ -11,7 +9,7 @@ from unittest.mock import patch, MagicMock
 
 import pytest
 
-import flutter_scaffold.utils.pubget_parser as pubget_parser
+from flutter_scaffold.utils import pubget_parser
 
 from flutter_scaffold.utils.pubget_parser import (
     PubGetErrorType,
@@ -32,14 +30,16 @@ with open("src/flutter_scaffold/utils/pubget_parser.py", encoding="utf-8") as f:
     source = f.read()
 
 # 执行源码前半部分，获取第一个定义
-first_half = source[:source.find("\ndef parse_pubget_output(stdout: str, stderr: str) -> List[dict]:")]
+first_half = source[
+    : source.find("\ndef parse_pubget_output(stdout: str, stderr: str) -> List[dict]:")
+]
 namespace = {}
 exec(first_half, namespace)
 
 # 获取第一个定义的函数
-first_map_to_failure_reason = namespace['map_to_failure_reason']
-first_parse_pubget_output = namespace['parse_pubget_output']
-first_get_patterns = namespace['_get_patterns']
+first_map_to_failure_reason = namespace["map_to_failure_reason"]
+first_parse_pubget_output = namespace["parse_pubget_output"]
+first_get_patterns = namespace["_get_patterns"]
 
 
 class TestPubGetErrorType:
@@ -77,7 +77,7 @@ class TestPubGetError:
             source_url="https://example.com",
             error_type=PubGetErrorType.DNS_FAILURE,
             raw_output="test output",
-            failure_reason="dns_failure"
+            failure_reason="dns_failure",
         )
         assert error.package == "test_package"
         assert error.source_url == "https://example.com"
@@ -120,8 +120,12 @@ class TestPatterns:
     """正则模式覆盖"""
 
     def test_socket_error_pattern(self):
-        assert SOCKET_ERROR_PATTERN.search("Got socket error trying to find package protobuf at https://pub.dev")
-        assert SOCKET_ERROR_PATTERN.search("got socket error trying to find package pkg at https://mirror.com")
+        assert SOCKET_ERROR_PATTERN.search(
+            "Got socket error trying to find package protobuf at https://pub.dev"
+        )
+        assert SOCKET_ERROR_PATTERN.search(
+            "got socket error trying to find package pkg at https://mirror.com"
+        )
 
     def test_connection_timeout_pattern(self):
         assert CONNECTION_TIMEOUT_PATTERN.search("Connection timed out")
@@ -190,7 +194,7 @@ class TestGetPatterns:
         assert isinstance(patterns, list)
         assert len(patterns) == 8
         for pattern, error_type in patterns:
-            assert hasattr(pattern, 'search')
+            assert hasattr(pattern, "search")
             assert isinstance(error_type, str)
 
     def test_second_get_patterns(self):
@@ -199,7 +203,7 @@ class TestGetPatterns:
         assert isinstance(patterns, list)
         assert len(patterns) == 8
         for pattern, error_type in patterns:
-            assert hasattr(pattern, 'search')
+            assert hasattr(pattern, "search")
             assert isinstance(error_type, str)
 
 
@@ -208,11 +212,13 @@ class TestParsePubgetOutputEdgeCases:
 
     def test_first_version_returns_dataclass_list(self):
         """第一个 parse_pubget_output 版本返回 List[PubGetError]"""
-        errors = first_parse_pubget_output("Got socket error trying to find package protobuf at https://pub.dev", "")
+        errors = first_parse_pubget_output(
+            "Got socket error trying to find package protobuf at https://pub.dev", ""
+        )
         assert len(errors) == 1
         error = errors[0]
         # 使用 exec 命名空间中的 PubGetError
-        assert isinstance(error, namespace['PubGetError'])
+        assert isinstance(error, namespace["PubGetError"])
         # 第一个版本存储 error_type 为字符串
         assert error.error_type == "socket_error"
         assert error.package == "protobuf"
@@ -302,7 +308,7 @@ version solving failed"""
         assert errors[2]["error_type"] == "version_solving_failed"
 
     def test_stderr_included(self):
-        """stderr 也被解析"""
+        """Stderr 也被解析"""
         errors = pubget_parser.parse_pubget_output("", "Failed to resolve host")
         assert len(errors) == 1
         assert errors[0]["error_type"] == "dns_failure"
@@ -368,7 +374,7 @@ class TestMainBlock:
         test_output = """Resolving dependencies...
 Got socket error trying to find package protobuf at https://pub.flutter-io.cn.
 Failed to update packages."""
-        
+
         # 直接调用第二个版本（main 块调用的就是这个）
         errors = pubget_parser.parse_pubget_output(test_output, "")
         assert len(errors) == 1

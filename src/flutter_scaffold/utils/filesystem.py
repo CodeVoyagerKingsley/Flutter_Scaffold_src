@@ -17,21 +17,24 @@ def ensure_dir(path: Union[str, Path]) -> Path:
     return path
 
 
-def copy_dir(src: Union[str, Path], dst: Union[str, Path], ignore_patterns: List[str] = None) -> None:
+def copy_dir(
+    src: Union[str, Path], dst: Union[str, Path], ignore_patterns: List[str] = None
+) -> None:
     """复制目录"""
     src = Path(src)
     dst = Path(dst)
     if not src.exists():
         raise FileNotFoundError(f"源目录不存在: {src}")
-    
+
     def ignore_func(dir_path, names):
         ignored = []
         if ignore_patterns:
             import fnmatch
+
             for pattern in ignore_patterns:
                 ignored.extend([n for n in names if fnmatch.fnmatch(n, pattern)])
         return set(ignored)
-    
+
     shutil.copytree(src, dst, ignore=ignore_func, dirs_exist_ok=True)
 
 
@@ -52,8 +55,7 @@ def find_files(root: Union[str, Path], pattern: str = "*", recursive: bool = Tru
     root = Path(root)
     if recursive:
         return list(root.rglob(pattern))
-    else:
-        return list(root.glob(pattern))
+    return list(root.glob(pattern))
 
 
 def pick_folder_gui(title: str, initial_dir: str = "") -> Optional[str]:
@@ -62,10 +64,13 @@ def pick_folder_gui(title: str, initial_dir: str = "") -> Optional[str]:
     try:
         import tkinter as tk
         from tkinter import filedialog
+
         root = tk.Tk()
         root.withdraw()
-        root.attributes('-topmost', True)
-        path = filedialog.askdirectory(title=title, initialdir=initial_dir or os.path.expanduser("~"))
+        root.attributes("-topmost", True)
+        path = filedialog.askdirectory(
+            title=title, initialdir=initial_dir or os.path.expanduser("~")
+        )
         root.destroy()
         if path:
             return path
@@ -75,8 +80,7 @@ def pick_folder_gui(title: str, initial_dir: str = "") -> Optional[str]:
     if shutil.which("zenity"):
         try:
             return subprocess.check_output(
-                ["zenity", "--file-selection", "--directory", f"--title={title}"],
-                text=True
+                ["zenity", "--file-selection", "--directory", f"--title={title}"], text=True
             ).strip()
         except Exception:
             pass
@@ -95,9 +99,10 @@ def pick_file_gui(title: str, filetypes: List[tuple] = None) -> Optional[str]:
     try:
         import tkinter as tk
         from tkinter import filedialog
+
         root = tk.Tk()
         root.withdraw()
-        root.attributes('-topmost', True)
+        root.attributes("-topmost", True)
         ft = filetypes or [("Image Files", "*.png *.ico *.svg"), ("All Files", "*.*")]
         path = filedialog.askopenfilename(title=title, filetypes=ft)
         root.destroy()

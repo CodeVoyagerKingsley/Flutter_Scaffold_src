@@ -1,6 +1,6 @@
 # {{ProjectName}} — AI Session Bootstrap
 
-> **新会话第一动作**：读此文件 → 按「启动三步走」→ 直接上手。  
+> **新会话第一动作**：读此文件 → 按「启动三步走」→ 直接上手。
 > 无需阅读旧归档、`Spec/{{ProjectName}} 开发进度归档.md` 已停用（仅作历史留存）。
 
 ---
@@ -13,7 +13,7 @@
 3. 按 00-INDEX.md「活跃待办」推进 —— 当前阻塞项在文件内标注
 ```
 
-> **一句话版**（可直接发给下一个 AI）：  
+> **一句话版**（可直接发给下一个 AI）：
 > 请先读 `Spec/00-INDEX.md` 拿全貌，再读 `Spec/03-NEVER-RETRY.md` 的 50 条黑名单，随后按 `00-INDEX.md` 的“活跃待办”推进——阻塞项在文件内标注。
 
 ---
@@ -152,7 +152,7 @@ flutter test integration_test/
 
 ## 🎯 给下一会话 AI 的标准提示词（可直接复用）
 
-> 请先读 `Spec/AI_SESSION_BOOTSTRAP.md` 理解工作流，再读 `Spec/00-INDEX.md` 拿项目全貌，再读 `Spec/03-NEVER-RETRY.md` 黑名单，随后按 `00-INDEX.md` 的“活跃待办”推进。  
+> 请先读 `Spec/AI_SESSION_BOOTSTRAP.md` 理解工作流，再读 `Spec/00-INDEX.md` 拿项目全貌，再读 `Spec/03-NEVER-RETRY.md` 黑名单，随后按 `00-INDEX.md` 的“活跃待办”推进。
 > **做完即按「归档规范」更新三份文件**（`01-STATE.md` / `02-DECISIONS.md` / `03-NEVER-RETRY.md` / `log/`），保持单一权威、零历史污染。
 
 ---

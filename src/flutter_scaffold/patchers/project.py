@@ -73,7 +73,8 @@ class ProjectPatcher:
             return False
         try:
             import yaml
-            with open(pubspec, "r", encoding="utf-8") as f:
+
+            with open(pubspec, encoding="utf-8") as f:
                 data = yaml.safe_load(f) or {}
             return bool(data.get("name"))
         except Exception:
@@ -129,7 +130,7 @@ class ProjectPatcher:
         import yaml
 
         pubspec = self.project_path / "pubspec.yaml"
-        with open(pubspec, "r", encoding="utf-8") as f:
+        with open(pubspec, encoding="utf-8") as f:
             pubspec_data = yaml.safe_load(f) or {}
 
         # 2. 从 pubspec.yaml 提取核心元数据（真实值，不再用目录名冒充）
@@ -197,7 +198,7 @@ class ProjectPatcher:
         if pbxproj.exists():
             try:
                 content = pbxproj.read_text(encoding="utf-8", errors="ignore")
-                m = re.search(r'PRODUCT_BUNDLE_IDENTIFIER\s*=\s*([^;]+);', content)
+                m = re.search(r"PRODUCT_BUNDLE_IDENTIFIER\s*=\s*([^;]+);", content)
                 if m:
                     bundle_id = m.group(1).strip().strip('"')
                     parts = bundle_id.rsplit(".", 1)
@@ -290,25 +291,33 @@ class ProjectPatcher:
         if "uac_level" in updates:
             ok = self._patch_uac_level(updates["uac_level"])
             success &= ok
-            if "windows" in self.meta.get("platforms_detected", []) and not self.can_compile("windows"):
+            if "windows" in self.meta.get("platforms_detected", []) and not self.can_compile(
+                "windows"
+            ):
                 degraded.append(f"windows: uac_level -> {updates['uac_level']}")
 
         if "windows_company_name" in updates:
             ok = self._patch_windows_rc("CompanyName", updates["windows_company_name"])
             success &= ok
-            if "windows" in self.meta.get("platforms_detected", []) and not self.can_compile("windows"):
+            if "windows" in self.meta.get("platforms_detected", []) and not self.can_compile(
+                "windows"
+            ):
                 degraded.append(f"windows: CompanyName -> {updates['windows_company_name']}")
 
         if "windows_legal_copyright" in updates:
             ok = self._patch_windows_rc("LegalCopyright", updates["windows_legal_copyright"])
             success &= ok
-            if "windows" in self.meta.get("platforms_detected", []) and not self.can_compile("windows"):
+            if "windows" in self.meta.get("platforms_detected", []) and not self.can_compile(
+                "windows"
+            ):
                 degraded.append(f"windows: LegalCopyright -> {updates['windows_legal_copyright']}")
 
         if "icon_path" in updates:
             ok = self._patch_icon(updates["icon_path"])
             success &= ok
-            if "windows" in self.meta.get("platforms_detected", []) and not self.can_compile("windows"):
+            if "windows" in self.meta.get("platforms_detected", []) and not self.can_compile(
+                "windows"
+            ):
                 degraded.append("windows: app_icon.ico")
 
         if "add_deps" in updates:
@@ -337,28 +346,72 @@ class ProjectPatcher:
     def _patch_organization(self, new_org: str) -> bool:
         """修改组织标识符（幂等：re.sub 目标值已相同则不改变内容）"""
         files = [
-            ("android/app/build.gradle", r'namespace\s+[\'"]([^\'"]+)[\'"]', f'namespace "{new_org}.{self.meta["project_name"]}"'),
-            ("android/app/build.gradle", r'applicationId\s+[\'"]([^\'"]+)[\'"]', f'applicationId "{new_org}.{self.meta["project_name"]}"'),
-            ("android/app/src/main/AndroidManifest.xml", r'package="[^"]+"', f'package="{new_org}.{self.meta["project_name"]}"'),
-            ("ios/Runner.xcodeproj/project.pbxproj", r'PRODUCT_BUNDLE_IDENTIFIER = [^;]+;', f'PRODUCT_BUNDLE_IDENTIFIER = {new_org}.{self.meta["project_name"]};'),
+            (
+                "android/app/build.gradle",
+                r'namespace\s+[\'"]([^\'"]+)[\'"]',
+                f'namespace "{new_org}.{self.meta["project_name"]}"',
+            ),
+            (
+                "android/app/build.gradle",
+                r'applicationId\s+[\'"]([^\'"]+)[\'"]',
+                f'applicationId "{new_org}.{self.meta["project_name"]}"',
+            ),
+            (
+                "android/app/src/main/AndroidManifest.xml",
+                r'package="[^"]+"',
+                f'package="{new_org}.{self.meta["project_name"]}"',
+            ),
+            (
+                "ios/Runner.xcodeproj/project.pbxproj",
+                r"PRODUCT_BUNDLE_IDENTIFIER = [^;]+;",
+                f'PRODUCT_BUNDLE_IDENTIFIER = {new_org}.{self.meta["project_name"]};',
+            ),
         ]
         return self._replace_in_files(files)
 
     def _patch_display_name(self, new_name: str) -> bool:
         files = [
-            ("android/app/src/main/res/values/strings.xml", r'<string name="app_name">[^<]+</string>', f'<string name="app_name">{new_name}</string>'),
-            ("ios/Runner/Info.plist", r'<key>CFBundleDisplayName</key>\s*<string>[^<]+</string>', f'<key>CFBundleDisplayName</key>\n\t<string>{new_name}</string>'),
-            ("windows/runner/Runner.rc", r'VALUE "ProductName",\s*"[^"]*"', f'VALUE "ProductName", "{new_name}"'),
+            (
+                "android/app/src/main/res/values/strings.xml",
+                r'<string name="app_name">[^<]+</string>',
+                f'<string name="app_name">{new_name}</string>',
+            ),
+            (
+                "ios/Runner/Info.plist",
+                r"<key>CFBundleDisplayName</key>\s*<string>[^<]+</string>",
+                f"<key>CFBundleDisplayName</key>\n\t<string>{new_name}</string>",
+            ),
+            (
+                "windows/runner/Runner.rc",
+                r'VALUE "ProductName",\s*"[^"]*"',
+                f'VALUE "ProductName", "{new_name}"',
+            ),
         ]
         return self._replace_in_files(files)
 
     def _patch_version(self, new_version: str) -> bool:
         files = [
-            ("pubspec.yaml", r'version:\s*[\'"]?[^\'"]+[\'"]?', f'version: {new_version}'),
-            ("android/app/build.gradle", r'versionName\s+[\'"]?[^\'"]+[\'"]?', f'versionName "{new_version.split("+")[0]}"'),
-            ("android/app/build.gradle", r'versionCode\s+\d+', f'versionCode {new_version.split("+")[1] if "+" in new_version else "1"}'),
-            ("ios/Runner/Info.plist", r'<key>CFBundleShortVersionString</key>\s*<string>[^<]+</string>', f'<key>CFBundleShortVersionString</key>\n\t<string>{new_version.split("+")[0]}</string>'),
-            ("ios/Runner/Info.plist", r'<key>CFBundleVersion</key>\s*<string>[^<]+</string>', f'<key>CFBundleVersion</key>\n\t<string>{new_version.split("+")[1] if "+" in new_version else "1"}</string>'),
+            ("pubspec.yaml", r'version:\s*[\'"]?[^\'"]+[\'"]?', f"version: {new_version}"),
+            (
+                "android/app/build.gradle",
+                r'versionName\s+[\'"]?[^\'"]+[\'"]?',
+                f'versionName "{new_version.split("+")[0]}"',
+            ),
+            (
+                "android/app/build.gradle",
+                r"versionCode\s+\d+",
+                f'versionCode {new_version.split("+")[1] if "+" in new_version else "1"}',
+            ),
+            (
+                "ios/Runner/Info.plist",
+                r"<key>CFBundleShortVersionString</key>\s*<string>[^<]+</string>",
+                f'<key>CFBundleShortVersionString</key>\n\t<string>{new_version.split("+")[0]}</string>',
+            ),
+            (
+                "ios/Runner/Info.plist",
+                r"<key>CFBundleVersion</key>\s*<string>[^<]+</string>",
+                f'<key>CFBundleVersion</key>\n\t<string>{new_version.split("+")[1] if "+" in new_version else "1"}</string>',
+            ),
         ]
         return self._replace_in_files(files)
 
@@ -380,9 +433,9 @@ class ProjectPatcher:
 
             lines = content.splitlines(keepends=True)
             new_lines = []
-            in_block = False          # 当前是否在 set_target_properties 块内
-            block_consumed = False    # 是否已经处理过 LINK_FLAGS（避免重复）
-            found_any_block = False   # 是否找到过任何 set_target_properties 块
+            in_block = False  # 当前是否在 set_target_properties 块内
+            block_consumed = False  # 是否已经处理过 LINK_FLAGS（避免重复）
+            found_any_block = False  # 是否找到过任何 set_target_properties 块
 
             for line in lines:
                 stripped = line.strip()
@@ -393,7 +446,9 @@ class ProjectPatcher:
                     in_block = True
                     found_any_block = True
                     block_consumed = False
-                    new_lines.append(line.replace("#set_target_properties", "set_target_properties", 1))
+                    new_lines.append(
+                        line.replace("#set_target_properties", "set_target_properties", 1)
+                    )
                     continue
 
                 # 块内处理 LINK_FLAGS
@@ -421,7 +476,6 @@ class ProjectPatcher:
             # 为保持简单且幂等，若 found_any_block 且未 block_consumed，则在文件末尾追加新块（重复但无害，因为第二个会被后续逻辑忽略？不，会重复）。
             # 改为：如果 found_any_block 且未 block_consumed，说明块内没有 LINK_FLAGS，需要在块内插入。
             # 这里采用两遍扫描：先标记块范围，再插入。
-            pass
 
             # 简化：如果 found_any_block 且未写入 link_flags，则在文件末尾追加完整块（覆盖旧的？不，会重复）。
             # 为避免重复，若 found_any_block 且未消费，则不再追加，只打印警告。
@@ -437,7 +491,9 @@ class ProjectPatcher:
                 # 没有任何块，在文件末尾追加
                 if new_lines and not new_lines[-1].endswith("\n"):
                     new_lines[-1] += "\n"
-                new_lines.append(f"\nset_target_properties(${{BINARY_NAME}} PROPERTIES\n        {link_flags})\n")
+                new_lines.append(
+                    f"\nset_target_properties(${{BINARY_NAME}} PROPERTIES\n        {link_flags})\n"
+                )
 
             cmake_file.write_text("".join(new_lines), encoding="utf-8")
             return True

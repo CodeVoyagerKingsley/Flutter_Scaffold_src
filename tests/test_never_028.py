@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-test_never_028.py - NEVER-028 看门狗测试
+"""test_never_028.py - NEVER-028 看门狗测试
 
 NEVER-028: 不要在测试中硬编码 linter 旧路径 `Spec/plans/checkfiles/plan_lint_v2.py`
 
@@ -20,16 +19,17 @@ def test_test_local_ci_uses_correct_linter_path():
     """test_local_ci.py 不应硬编码旧 linter 路径"""
     content = Path(__file__).parent.parent / "tests" / "test_local_ci.py"
     content = content.read_text(encoding="utf-8")
-    
+
     # 不应包含 checkfiles 旧路径
-    assert "checkfiles" not in content, \
-        "test_local_ci.py 不应包含旧的 checkfiles 路径引用"
-    
+    assert "checkfiles" not in content, "test_local_ci.py 不应包含旧的 checkfiles 路径引用"
+
     # 应使用 scripts 路径
-    assert 'ROOT / "scripts"' in content or "ROOT / 'scripts'" in content, \
-        "test_local_ci.py 应使用 ROOT / 'scripts' 动态计算路径"
+    assert (
+        'ROOT / "scripts"' in content or "ROOT / 'scripts'" in content
+    ), "test_local_ci.py 应使用 ROOT / 'scripts' 动态计算路径"
 
 
 if __name__ == "__main__":
     import pytest
+
     pytest.main([__file__, "-v"])

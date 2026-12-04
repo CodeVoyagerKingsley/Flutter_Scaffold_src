@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """plan_lint_v2.py -- 外部机械门禁（交叉验证用，不替代人工语义审查）。
 
 相比 v1 新增的缝：
@@ -15,37 +14,47 @@
       (不传 --master 时自动取含 '第..章' 的输入文件作为主文档做锚点核验)
 退出码: 有 FAIL 返回 1，否则 0。
 """
-import sys, re, argparse, collections, os
+
+import sys
+import re
+import argparse
+import collections
+import os
+
 
 def read(p):
     with open(p, encoding="utf-8") as f:
         return f.read()
 
+
 # 通用编号前缀正则
 PREFIX_PATTERNS = {
-    "R": r'R-\d+',
-    "ADR": r'ADR-\d+',
-    "NEVER": r'NEVER-\d+',
-    "BS": r'BS-\d+',
+    "R": r"R-\d+",
+    "ADR": r"ADR-\d+",
+    "NEVER": r"NEVER-\d+",
+    "BS": r"BS-\d+",
 }
+
 
 def rid_blocks(text, prefix="R-"):
     # 返回 [(编号, 标题, 正文)]，按 '## 编号 标题' 切块
-    pattern = r'\n## (' + prefix + r'\d+)'
+    pattern = r"\n## (" + prefix + r"\d+)"
     parts = re.split(pattern, text)
     out = []
     for i in range(1, len(parts), 2):
-        out.append((parts[i], parts[i+1]))
+        out.append((parts[i], parts[i + 1]))
     return out
+
 
 def split_blocks(text, prefix):
     """通用块分割：支持 ADR、NEVER、BS 等任意前缀"""
-    pattern = r'\n## (' + prefix + r'\d+)'
+    pattern = r"\n## (" + prefix + r"\d+)"
     parts = re.split(pattern, text)
     out = []
     for i in range(1, len(parts), 2):
-        out.append((parts[i], parts[i+1]))
+        out.append((parts[i], parts[i + 1]))
     return out
+
 
 def lint_risks(path):
     fails, warns = [], []
@@ -63,13 +72,16 @@ def lint_risks(path):
         miss = [n for n in range(nums[0], nums[-1] + 1) if n not in nums]
         if miss:
             fails.append("C6 编号断号: %s" % ", ".join("R-%03d" % n for n in miss))
+
     # C2 内容指纹
     def sig(body):
         def g(k):
-            m = re.search(r'\*\*' + k + r'\*\*：(.*)', body)
-            return re.sub(r'\s+', '', m.group(1)) if m else ""
+            m = re.search(r"\*\*" + k + r"\*\*：(.*)", body)
+            return re.sub(r"\s+", "", m.group(1)) if m else ""
+
         title = body.splitlines()[0].strip() if body else ""
         return (title, g("风险"), g("处置"), g("来源"))
+
     seen = collections.defaultdict(list)
     for rid, body in blocks:
         seen[sig(body)].append(rid)
@@ -78,76 +90,82 @@ def lint_risks(path):
             fails.append("C2 内容重复(编号不同正文相同): %s [%s]" % ("=".join(rids), key[0][:20]))
     # C4 处置值域
     for rid, body in blocks:
-        m = re.search(r'\*\*处置\*\*：(.*)', body)
+        m = re.search(r"\*\*处置\*\*：(.*)", body)
         if m:
-            head = re.split(r'[（(]', m.group(1))[0].strip()
+            head = re.split(r"[（(]", m.group(1))[0].strip()
             if head not in ("接受", "缓解", "规避"):
                 fails.append("C4 %s 处置值非法: %r" % (rid, head))
     return fails, warns
+
 
 def lint_master(path):
     fails = []
     text = read(path)
     # 章断号：支持 中文数字章节、BS-XXX、ADR-XXX 等格式
     # 先尝试匹配 "## 第N章"
-    chaps = [int(c) for c in re.findall(r'^## 第(\d+)章', text, re.M)]
+    chaps = [int(c) for c in re.findall(r"^## 第(\d+)章", text, re.M)]
     # 尝试匹配 "## BS-XXX" 格式
-    bs_chaps = [int(c) for c in re.findall(r'^## BS-(\d+)', text, re.M)]
+    bs_chaps = [int(c) for c in re.findall(r"^## BS-(\d+)", text, re.M)]
     # 尝试匹配 "## ADR-XXX" 格式
-    adr_chaps = [int(c) for c in re.findall(r'^## ADR-(\d+)', text, re.M)]
-    
+    adr_chaps = [int(c) for c in re.findall(r"^## ADR-(\d+)", text, re.M)]
+
     all_chaps = chaps + bs_chaps + adr_chaps
     if all_chaps:
-        miss = [n for n in range(min(all_chaps), max(all_chaps)+1) if n not in all_chaps]
+        miss = [n for n in range(min(all_chaps), max(all_chaps) + 1) if n not in all_chaps]
         if miss:
             fails.append("C1 章节断号: %s" % miss)
-    
+
     # C7 小节号 vs 所属章 - 支持多种章节格式
     cur = None
     cur_prefix = None
     for line in text.splitlines():
         # 匹配 "## 第N章"
-        m = re.match(r'^## 第(\d+)章', line)
+        m = re.match(r"^## 第(\d+)章", line)
         if m:
             cur = int(m.group(1))
-            cur_prefix = '第'
+            cur_prefix = "第"
             continue
         # 匹配 "## BS-XXX"
-        m = re.match(r'^## BS-(\d+)', line)
+        m = re.match(r"^## BS-(\d+)", line)
         if m:
             cur = int(m.group(1))
-            cur_prefix = 'BS'
+            cur_prefix = "BS"
             continue
         # 匹配 "## ADR-XXX"
-        m = re.match(r'^## ADR-(\d+)', line)
+        m = re.match(r"^## ADR-(\d+)", line)
         if m:
             cur = int(m.group(1))
-            cur_prefix = 'ADR'
+            cur_prefix = "ADR"
             continue
         # 匹配小节 "### N.M"
-        m = re.match(r'^### (\d+)\.(\d+)', line)
+        m = re.match(r"^### (\d+)\.(\d+)", line)
         if m and cur is not None and int(m.group(1)) != cur:
-            fails.append("C7 小节 %s.x 位于 %s%d 章 (前缀与章号不符): %s"
-                         % (m.group(1), cur_prefix, cur, line.strip()))
+            fails.append(
+                "C7 小节 %s.x 位于 %s%d 章 (前缀与章号不符): %s"
+                % (m.group(1), cur_prefix, cur, line.strip())
+            )
     # NEVER 声明数 vs 实际
-    for claim in set(re.findall(r'NEVER-RETRY[^。\n]*?(\d+)\s*条', text)):
-        listed = sorted(set(int(x) for x in re.findall(r'NEVER-(\d+)', text)))
+    for claim in set(re.findall(r"NEVER-RETRY[^。\n]*?(\d+)\s*条", text)):
+        listed = sorted(set(int(x) for x in re.findall(r"NEVER-(\d+)", text)))
         if int(claim) != len(listed):
-            fails.append("C9 NEVER 声明 %s 条, 实际列出 %d 条 (NEVER-001..%03d)"
-                         % (claim, len(listed), max(listed)))
+            fails.append(
+                "C9 NEVER 声明 %s 条, 实际列出 %d 条 (NEVER-001..%03d)"
+                % (claim, len(listed), max(listed))
+            )
             break
-    return fails, set(re.findall(r'### (\d+\.\d+)', text))
+    return fails, set(re.findall(r"### (\d+\.\d+)", text))
+
 
 def lint_backlog(path, real_sec):
     fails, warns = [], []
     text = read(path)
-    tasks = re.findall(r'^- \[[ x]\] (P\d)', text, re.M)
-    warns.append("INFO 任务计数: 总 %d, %s" % (
-        len(tasks), dict(collections.Counter(tasks))))
-    for a in sorted(set(re.findall(r'报告§(\d+\.\d+)', text))):
+    tasks = re.findall(r"^- \[[ x]\] (P\d)", text, re.M)
+    warns.append("INFO 任务计数: 总 %d, %s" % (len(tasks), dict(collections.Counter(tasks))))
+    for a in sorted(set(re.findall(r"报告§(\d+\.\d+)", text))):
         if a not in real_sec:
             fails.append("C8 悬空锚点: 引用 报告§%s，但主文档无此小节" % a)
     return fails, warns
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -167,8 +185,13 @@ def main():
     if not master:
         for f in files:
             text = read(f)
-            if re.search(r'^## 第\d+章', text, re.M) or re.search(r'^## BS-\d+', text, re.M) or re.search(r'^## ADR-\d+', text, re.M):
-                master = f; break
+            if (
+                re.search(r"^## 第\d+章", text, re.M)
+                or re.search(r"^## BS-\d+", text, re.M)
+                or re.search(r"^## ADR-\d+", text, re.M)
+            ):
+                master = f
+                break
     real_sec = set()
     mfail = []
     if master:
@@ -179,29 +202,36 @@ def main():
         name = os.path.basename(f)
         fl, wl = [], []
         text = read(f)
-        if re.search(r'^## R-\d+', text, re.M):
+        if re.search(r"^## R-\d+", text, re.M):
             fl, wl = lint_risks(f)
-        elif re.search(r'^## 第\d+章', text, re.M) or re.search(r'^## BS-\d+', text, re.M) or re.search(r'^## ADR-\d+', text, re.M):
+        elif (
+            re.search(r"^## 第\d+章", text, re.M)
+            or re.search(r"^## BS-\d+", text, re.M)
+            or re.search(r"^## ADR-\d+", text, re.M)
+        ):
             fl, wl = mfail, []
-        elif re.search(r'^- \[[ x]\] P\d', text, re.M):
+        elif re.search(r"^- \[[ x]\] P\d", text, re.M):
             fl, wl = lint_backlog(f, real_sec)
-        elif re.search(r'ADR-\d+', text):
+        elif re.search(r"ADR-\d+", text):
             # ADR 重新评估条件条目数一致性(仅提示)
-            for m in re.finditer(r'(## ADR-\d+:.*?)(?=\n## ADR-|\Z)', text, re.S):
-                rid = re.search(r'ADR-\d+', m.group(1)).group(0)
-                cond = re.search(r'### 重新评估条件(.*?)(?=\n## |\Z)', m.group(1), re.S)
-                n = len(re.findall(r'^- ', cond.group(1), re.M)) if cond else 0
+            for m in re.finditer(r"(## ADR-\d+:.*?)(?=\n## ADR-|\Z)", text, re.S):
+                rid = re.search(r"ADR-\d+", m.group(1)).group(0)
+                cond = re.search(r"### 重新评估条件(.*?)(?=\n## |\Z)", m.group(1), re.S)
+                n = len(re.findall(r"^- ", cond.group(1), re.M)) if cond else 0
                 if n < 4:
                     wl.append("C3 %s 重新评估条件仅 %d 条(<4)" % (rid, n))
         status = "FAIL" if fl else "PASS"
         total_fail += len(fl)
         print("------ %s ------" % name)
-        for w in wl: print("  [warn] %s" % w)
-        for x in fl: print("  [FAIL] %s" % x)
-        if not fl and not wl: print("  PASS")
+        for w in wl:
+            print("  [warn] %s" % w)
+        for x in fl:
+            print("  [FAIL] %s" % x)
+        if not fl and not wl:
+            print("  PASS")
     print("\n==== 合计 FAIL: %d ====" % total_fail)
     sys.exit(1 if total_fail else 0)
 
+
 if __name__ == "__main__":
     main()
-

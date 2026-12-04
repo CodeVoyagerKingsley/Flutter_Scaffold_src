@@ -111,11 +111,13 @@
 65. **交互模式创建成功需用户确认**：`cli/dispatcher.py` create 分支成功时 `Prompt.ask("\n按回车键返回主菜单")`，修复自动返回主菜单体验问题
 66. **发版核对清单**：新增 `CHECKLIST.md` 涵盖自动化守门/核心回归/文档同步/版本元数据/变更提交 5 大类
 67. **归档时间戳强制规范**：`AI_SESSION_BOOTSTRAP.md` BS-008 要求 `shell date` 取真实时间，流水账按 `HH:MM 事件` 记录
+68. **CI 守门自动化钩子**：`.pre-commit-config.yaml` + GitHub Actions / Gitee Go 集成，pre-commit 跑 `gen_api_docs` + `ci_guards`
+69. **版本号单一化升级**：`version.txt` 独立权威源 + `pyproject.toml dynamic = ["version"]` + `tool.setuptools.dynamic.version.file = "version.txt"`，`_version.py` 运行时读取，`sync_version.py` 同步
 
 ## 下一步计划
 
-- 版本号单一化：`version.txt` 独立文件 + `pyproject.toml dynamic`（ADR-021 重评估条件 3）
-- `gen_api_docs.py` 自动化钩子（pre-commit/PR check）
+- `gen_api_docs.py` 自动化钩子（pre-commit/PR check）✅ 已完成（见第 68 条）
+- 版本号单一化：`version.txt` 独立文件 + `pyproject.toml dynamic`（ADR-021 重评估条件 3）✅ 已完成（见第 69 条）
 - 核心模块（creators/network/utils）单测覆盖率再提升
 - 运行 `python scripts/gen_api_docs.py` 同步 API 索引
 - 用户手动 `git add/commit/push` 归档提交

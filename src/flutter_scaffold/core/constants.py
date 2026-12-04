@@ -6,9 +6,11 @@ from pathlib import Path
 
 # 工具元信息
 from .._version import __version__, __version_tuple__, __version_info__
+
 __tool_name__ = "flutter_scaffold"
 __short_name__ = ""
 __author__ = ""
+
 
 # 配置文件路径：~/.flutter_scaffold/config.yaml
 def _get_config_path() -> Path:
@@ -17,13 +19,15 @@ def _get_config_path() -> Path:
     config_dir.mkdir(parents=True, exist_ok=True)
     return config_dir / "config.yaml"
 
+
 # 读取配置文件中的语言设置
 def _load_config_language() -> str | None:
     try:
         import yaml
+
         config_path = _get_config_path()
         if config_path.exists():
-            with open(config_path, "r", encoding="utf-8") as f:
+            with open(config_path, encoding="utf-8") as f:
                 data = yaml.safe_load(f)
                 if data and "language" in data:
                     lang = data["language"]
@@ -33,6 +37,7 @@ def _load_config_language() -> str | None:
         pass
     return None
 
+
 # 保存语言设置到配置文件
 def save_language(lang: str) -> bool:
     """持久化语言设置到 ~/.flutter_scaffold/config.yaml"""
@@ -40,10 +45,11 @@ def save_language(lang: str) -> bool:
         return False
     try:
         import yaml
+
         config_path = _get_config_path()
         data = {}
         if config_path.exists():
-            with open(config_path, "r", encoding="utf-8") as f:
+            with open(config_path, encoding="utf-8") as f:
                 loaded = yaml.safe_load(f)
                 if loaded:
                     data = loaded
@@ -54,11 +60,13 @@ def save_language(lang: str) -> bool:
     except Exception:
         return False
 
+
 # 自动检测语言（系统级兜底）
 def _detect_system_language() -> str:
     if os.name == "nt":
         try:
             import ctypes
+
             if ctypes.windll.kernel32.GetUserDefaultUILanguage() == 2052:
                 return "zh"
         except Exception:
@@ -66,6 +74,7 @@ def _detect_system_language() -> str:
     elif os.environ.get("LANG", "").startswith("zh"):
         return "zh"
     return "en"
+
 
 # 获取当前语言：配置文件 > 系统检测 > 英文
 def get_current_language() -> str:
@@ -75,68 +84,86 @@ def get_current_language() -> str:
         return config_lang
     return _detect_system_language()
 
+
 # 语言包加载器 - 从 YAML 文件加载
 _LOCALES_DIR = Path(__file__).parent.parent / "locales"
 _LANG_CACHE: dict[str, dict] = {}
+
 
 def _load_lang_from_yaml(lang: str) -> dict:
     """从 YAML 文件加载语言包"""
     if lang in _LANG_CACHE:
         return _LANG_CACHE[lang]
-    
+
     yaml_path = _LOCALES_DIR / f"{lang}.yaml"
     if not yaml_path.exists():
         # 兜底：返回空字典，避免崩溃
         return {}
-    
+
     try:
         import yaml
-        with open(yaml_path, "r", encoding="utf-8") as f:
+
+        with open(yaml_path, encoding="utf-8") as f:
             data = yaml.safe_load(f)
             _LANG_CACHE[lang] = data or {}
             return _LANG_CACHE[lang]
     except Exception:
         return {}
 
+
 def get_lang_dict() -> dict:
     """获取当前语言的完整语言包字典"""
     return _load_lang_from_yaml(get_current_language())
+
 
 # 兼容旧代码：L 支持 L[key] 和 L.get(key) 访问
 class _LangProxy:
     def __getitem__(self, key):
         return get_lang_dict()[key]
+
     def get(self, key, default=None):
         return get_lang_dict().get(key, default)
+
     def __contains__(self, key):
         return key in get_lang_dict()
+
     def __iter__(self):
         return iter(get_lang_dict())
+
     def keys(self):
         return get_lang_dict().keys()
+
     def values(self):
         return get_lang_dict().values()
+
     def items(self):
         return get_lang_dict().items()
 
+
 L = _LangProxy()
+
 
 # CURRENT_LANG 作为只读属性访问（兼容旧代码 import CURRENT_LANG）
 # 实际使用时应调用 get_current_lang()
 class _CurrentLangProxy:
     def __str__(self):
         return get_current_language()
+
     def __repr__(self):
         return f"CURRENT_LANG({get_current_language()})"
+
     def __eq__(self, other):
         return get_current_language() == other
 
+
 CURRENT_LANG = _CurrentLangProxy()
+
 
 # 向后兼容：提供函数获取当前语言
 def get_current_lang() -> str:
     """获取当前语言代码 (zh/en)"""
     return get_current_language()
+
 
 # 平台选择选项
 PLATFORM_CHOICES = [

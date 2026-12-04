@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-test_never_006.py - NEVER-006 看门狗测试
+"""test_never_006.py - NEVER-006 看门狗测试
 
 NEVER-006: 不要在 utils/icons.py 或其他模块中使用未导入的标准库
 
@@ -51,11 +50,11 @@ def strip_comments_and_strings(content: str) -> str:
                 result.append(tok_string)
     except (tokenize.TokenError, StopIteration):
         # fallback: 简单正则去除注释和字符串
-        content = re.sub(r'#.*', '', content)
-        content = re.sub(r'""".*?"""', '', content, flags=re.DOTALL)
-        content = re.sub(r"'''.*?'''", '', content, flags=re.DOTALL)
-        content = re.sub(r'"[^"]*"', '', content)
-        content = re.sub(r"'[^']*'", '', content)
+        content = re.sub(r"#.*", "", content)
+        content = re.sub(r'""".*?"""', "", content, flags=re.DOTALL)
+        content = re.sub(r"'''.*?'''", "", content, flags=re.DOTALL)
+        content = re.sub(r'"[^"]*"', "", content)
+        content = re.sub(r"'[^']*'", "", content)
         return content
     return "".join(result)
 
@@ -75,14 +74,27 @@ STDLIB_USAGE_PATTERNS = {
     "hashlib": [r"\bhashlib\.", r"\bimport\s+hashlib\b", r"\bfrom\s+hashlib\s+import"],
     "base64": [r"\bbase64\.", r"\bimport\s+base64\b", r"\bfrom\s+base64\s+import"],
     "uuid": [r"\buuid\.", r"\bimport\s+uuid\b", r"\bfrom\s+uuid\s+import"],
-    "collections": [r"\bcollections\.", r"\bimport\s+collections\b", r"\bfrom\s+collections\s+import"],
+    "collections": [
+        r"\bcollections\.",
+        r"\bimport\s+collections\b",
+        r"\bfrom\s+collections\s+import",
+    ],
     "itertools": [r"\bitertools\.", r"\bimport\s+itertools\b", r"\bfrom\s+itertools\s+import"],
     "functools": [r"\bfunctools\.", r"\bimport\s+functools\b", r"\bfrom\s+functools\s+import"],
-    "dataclasses": [r"\bdataclasses\.", r"\bimport\s+dataclasses\b", r"\bfrom\s+dataclasses\s+import", r"@dataclass\b"],
+    "dataclasses": [
+        r"\bdataclasses\.",
+        r"\bimport\s+dataclasses\b",
+        r"\bfrom\s+dataclasses\s+import",
+        r"@dataclass\b",
+    ],
     "enum": [r"\benum\.", r"\bimport\s+enum\b", r"\bfrom\s+enum\s+import", r"\bEnum\b"],
     "contextlib": [r"\bcontextlib\.", r"\bimport\s+contextlib\b", r"\bfrom\s+contextlib\s+import"],
     "argparse": [r"\bargparse\.", r"\bimport\s+argparse\b", r"\bfrom\s+argparse\s+import"],
-    "configparser": [r"\bconfigparser\.", r"\bimport\s+configparser\b", r"\bfrom\s+configparser\s+import"],
+    "configparser": [
+        r"\bconfigparser\.",
+        r"\bimport\s+configparser\b",
+        r"\bfrom\s+configparser\s+import",
+    ],
     "yaml": [r"\byaml\.", r"\bimport\s+yaml\b", r"\bfrom\s+yaml\s+import"],
     "importlib": [r"\bimportlib\.", r"\bimport\s+importlib\b", r"\bfrom\s+importlib\s+import"],
     "inspect": [r"\binspect\.", r"\bimport\s+inspect\b", r"\bfrom\s+inspect\s+import"],
@@ -116,7 +128,11 @@ STDLIB_USAGE_PATTERNS = {
     "fractions": [r"\bfractions\.", r"\bimport\s+fractions\b", r"\bfrom\s+fractions\s+import"],
     "numbers": [r"\bnumbers\.", r"\bimport\s+numbers\b", r"\bfrom\s+numbers\s+import"],
     "pathlib": [r"\bpathlib\.", r"\bimport\s+pathlib\b", r"\bfrom\s+pathlib\s+import"],
-    "typing_extensions": [r"\btyping_extensions\.", r"\bimport\s+typing_extensions\b", r"\bfrom\s+typing_extensions\s+import"],
+    "typing_extensions": [
+        r"\btyping_extensions\.",
+        r"\bimport\s+typing_extensions\b",
+        r"\bfrom\s+typing_extensions\s+import",
+    ],
 }
 
 
@@ -173,14 +189,15 @@ def test_no_missing_stdlib_imports():
             if mod not in imported:
                 if mod in ("__future__", "__main__", "builtins", "typing"):
                     continue
-                violations.append({
-                    "file": str(py_file.relative_to(ROOT)),
-                    "module": mod,
-                })
+                violations.append(
+                    {
+                        "file": str(py_file.relative_to(ROOT)),
+                        "module": mod,
+                    }
+                )
 
-    assert not violations, (
-        f"发现 {len(violations)} 处未导入标准库:\n" +
-        "\n".join(f"  {v['file']}: 使用了 {v['module']} 但未导入" for v in violations)
+    assert not violations, f"发现 {len(violations)} 处未导入标准库:\n" + "\n".join(
+        f"  {v['file']}: 使用了 {v['module']} 但未导入" for v in violations
     )
 
 
@@ -189,12 +206,13 @@ def test_icons_py_has_json_import():
     icons_file = SRC / "utils" / "icons.py"
     content = icons_file.read_text(encoding="utf-8")
 
-    assert "import json" in content or "from json import" in content, (
-        "icons.py 使用 json.dumps 但未导入 json"
-    )
+    assert (
+        "import json" in content or "from json import" in content
+    ), "icons.py 使用 json.dumps 但未导入 json"
     assert "json.dumps" in content or "json.loads" in content
 
 
 if __name__ == "__main__":
     import pytest
+
     pytest.main([__file__, "-v"])

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-test_never_005.py - NEVER-005 看门狗测试
+"""test_never_005.py - NEVER-005 看门狗测试
 
 NEVER-005: 不要在 ProjectConfig 中使用与向导收集键名不一致的字段
 
@@ -51,9 +50,9 @@ def test_wizard_maps_org_to_organization():
     content = wizard_file.read_text(encoding="utf-8")
 
     # 直接文本搜索：映射必须存在且在 run 方法中
-    assert 'config_data["organization"] = config_data.pop("org")' in content, (
-        "向导缺少 org -> organization 映射"
-    )
+    assert (
+        'config_data["organization"] = config_data.pop("org")' in content
+    ), "向导缺少 org -> organization 映射"
 
     # 映射必须在 ProjectConfig 调用之前
     map_idx = content.index('config_data["organization"] = config_data.pop("org")')
@@ -75,7 +74,10 @@ def test_no_direct_config_unpack():
         assert pattern not in content, f"发现禁止模式: {pattern}（必须先映射 org->organization）"
 
     # 必须先复制到 config_data 再映射
-    assert "config_data = dict(self._collected)" in content or "config_data = dict(self._data)" in content
+    assert (
+        "config_data = dict(self._collected)" in content
+        or "config_data = dict(self._data)" in content
+    )
 
 
 def test_create_command_uses_mapped_config():
@@ -90,4 +92,5 @@ def test_create_command_uses_mapped_config():
 
 if __name__ == "__main__":
     import pytest
+
     pytest.main([__file__, "-v"])

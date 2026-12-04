@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-Flutter_Scaffold - Flutter 专用脚手架生成器
+"""Flutter_Scaffold - Flutter 专用脚手架生成器
 从零到可跑的 MVVM 项目一条龙
 
 版本: 1.1.0
@@ -10,10 +8,10 @@ Flutter_Scaffold - Flutter 专用脚手架生成器
 
 from setuptools import setup, find_packages
 
-with open("README.md", "r", encoding="utf-8") as fh:
+with open("README.md", encoding="utf-8") as fh:
     long_description = fh.read()
 
-with open("requirements.txt", "r", encoding="utf-8") as fh:
+with open("requirements.txt", encoding="utf-8") as fh:
     requirements = [line.strip() for line in fh if line.strip() and not line.startswith("#")]
 
 setup(

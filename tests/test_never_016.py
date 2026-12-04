@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-test_never_016.py - NEVER-016 看门狗测试 (缺口检测模式)
+"""test_never_016.py - NEVER-016 看门狗测试 (缺口检测模式)
 
 NEVER-016: 不要在 Doctor 等核心命令中硬编码 100+ 字符串，不接入语言系统
 
@@ -60,8 +59,9 @@ REQUIRED_DOCTOR_KEYS = [
 def test_doctor_imports_language_pack():
     """doctor.py 必须导入语言包 L"""
     content = DOCTOR_FILE.read_text(encoding="utf-8")
-    assert "from ..core.constants import L" in content or "from ..core.constants import L, " in content, \
-        "doctor.py 必须导入语言包 L"
+    assert (
+        "from ..core.constants import L" in content or "from ..core.constants import L, " in content
+    ), "doctor.py 必须导入语言包 L"
 
 
 def test_doctor_language_keys_coverage():
@@ -77,7 +77,9 @@ def test_doctor_language_keys_coverage():
 
     # 记录覆盖情况（不阻塞，仅报告）
     coverage = len(covered) / len(REQUIRED_DOCTOR_KEYS) * 100
-    print(f"\n[NEVER-016] Doctor 语言键覆盖率: {coverage:.1f}% ({len(covered)}/{len(REQUIRED_DOCTOR_KEYS)})")
+    print(
+        f"\n[NEVER-016] Doctor 语言键覆盖率: {coverage:.1f}% ({len(covered)}/{len(REQUIRED_DOCTOR_KEYS)})"
+    )
     if missing:
         print(f"[NEVER-016] 缺失键: {missing}")
 
@@ -96,7 +98,9 @@ def test_constants_has_doctor_keys():
     defined = [k for k in REQUIRED_DOCTOR_KEYS if k in defined_keys]
 
     coverage = len(defined) / len(REQUIRED_DOCTOR_KEYS) * 100
-    print(f"\n[NEVER-016] constants.py Doctor 键定义率: {coverage:.1f}% ({len(defined)}/{len(REQUIRED_DOCTOR_KEYS)})")
+    print(
+        f"\n[NEVER-016] constants.py Doctor 键定义率: {coverage:.1f}% ({len(defined)}/{len(REQUIRED_DOCTOR_KEYS)})"
+    )
     if missing:
         print(f"[NEVER-016] constants.py 缺失定义: {missing}")
 
@@ -106,14 +110,18 @@ def test_constants_has_doctor_keys():
 
 def test_print_prefixes_use_language_system():
     """print_success/error 前缀必须使用语言系统键"""
-    console_file = Path(__file__).parent.parent / "src" / "flutter_scaffold" / "utils" / "console.py"
+    console_file = (
+        Path(__file__).parent.parent / "src" / "flutter_scaffold" / "utils" / "console.py"
+    )
     content = console_file.read_text(encoding="utf-8")
 
     for prefix in ["success_prefix", "error_prefix", "warning_prefix", "info_prefix"]:
-        assert f"'{prefix}'" in content or f'"{prefix}"' in content, \
-            f"console.py 缺少 {prefix} 键的使用"
+        assert (
+            f"'{prefix}'" in content or f'"{prefix}"' in content
+        ), f"console.py 缺少 {prefix} 键的使用"
 
 
 if __name__ == "__main__":
     import pytest
+
     pytest.main([__file__, "-v", "-s"])

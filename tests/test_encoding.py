@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-encoding.py 单元测试
-"""
+"""encoding.py 单元测试"""
 
 import sys
 from unittest.mock import patch, MagicMock
@@ -75,10 +72,12 @@ class TestGetConsoleCodepage:
                     assert get_console_codepage() == 437
 
     def test_ctypes_exception(self):
-        """ctypes 调用异常返回 None"""
+        """Ctypes 调用异常返回 None"""
         with patch.object(sys, "platform", "win32"):
             with patch("flutter_scaffold.utils.encoding._is_console_tty", return_value=True):
-                with patch("ctypes.windll.kernel32.GetConsoleOutputCP", side_effect=Exception("fail")):
+                with patch(
+                    "ctypes.windll.kernel32.GetConsoleOutputCP", side_effect=Exception("fail")
+                ):
                     assert get_console_codepage() is None
 
 
@@ -121,4 +120,5 @@ class TestGetConsoleEncoding:
 
 if __name__ == "__main__":
     import pytest
+
     pytest.main([__file__, "-v"])

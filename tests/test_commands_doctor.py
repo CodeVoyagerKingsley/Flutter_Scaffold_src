@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-commands/doctor.py 覆盖率提升测试 - 目标 80%+
+"""commands/doctor.py 覆盖率提升测试 - 目标 80%+
 DoctorCommand 及其辅助函数的全面测试
 """
 
@@ -26,7 +24,15 @@ from flutter_scaffold.commands.doctor import (
     _find_adb,
     DoctorCommand,
 )
-from flutter_scaffold.utils.network import probe_network, setup_network_env, ProbeResult, ProbeAttempt, SourceType, FailureReason, Region
+from flutter_scaffold.utils.network import (
+    probe_network,
+    setup_network_env,
+    ProbeResult,
+    ProbeAttempt,
+    SourceType,
+    FailureReason,
+    Region,
+)
 from flutter_scaffold.utils.console import console as test_console
 
 
@@ -48,7 +54,7 @@ class TestFindToolPath:
                     mock_result.returncode = 0
                     mock_result.stdout = "C:\\path\\to\\tool.exe"
                     mock_run.return_value = mock_result
-                    
+
                     result = _find_tool_path("tool")
                     assert result == "C:\\path\\to\\tool.exe"
 
@@ -61,7 +67,7 @@ class TestFindToolPath:
                     mock_result.returncode = 0
                     mock_result.stdout = "/usr/bin/tool"
                     mock_run.return_value = mock_result
-                    
+
                     result = _find_tool_path("tool")
                     assert result == "/usr/bin/tool"
 
@@ -97,7 +103,9 @@ class TestFindFlutter:
             with patch("os.path.exists", return_value=False):
                 with patch("os.environ.get", return_value="/custom/path:/other"):
                     with patch("os.path.exists", side_effect=[False, True]):
-                        with patch("os.path.join", side_effect=lambda *args: "/custom/path/flutter"):
+                        with patch(
+                            "os.path.join", side_effect=lambda *args: "/custom/path/flutter"
+                        ):
                             result = _find_flutter()
                             assert result is not None
 
@@ -138,20 +146,20 @@ class TestFindMsbuild:
     """_find_msbuild 测试"""
 
     def test_find_msbuild_vswhere_full_vs(self):
-        """vswhere 找到完整版 VS"""
+        """Vswhere 找到完整版 VS"""
         with patch("flutter_scaffold.commands.doctor._find_vswhere", return_value="/vswhere.exe"):
             with patch("subprocess.run") as mock_run:
                 mock_result = MagicMock()
                 mock_result.returncode = 0
                 mock_result.stdout = "C:\\VS\\Community"
                 mock_run.return_value = mock_result
-                
+
                 with patch("os.path.exists", return_value=True):
                     result = _find_msbuild()
                     assert result is not None
 
     def test_find_msbuild_vswhere_build_tools(self):
-        """vswhere 找到 Build Tools"""
+        """Vswhere 找到 Build Tools"""
         with patch("flutter_scaffold.commands.doctor._find_vswhere", return_value="/vswhere.exe"):
             with patch("subprocess.run") as mock_run:
                 # 第一次失败，第二次成功
@@ -160,13 +168,13 @@ class TestFindMsbuild:
                     MagicMock(returncode=0, stdout="C:\\BuildTools"),
                 ]
                 mock_run.side_effect = mock_results
-                
+
                 with patch("os.path.exists", return_value=True):
                     result = _find_msbuild()
                     assert result is not None
 
     def test_find_msbuild_vswhere_find_fallback(self):
-        """vswhere -find 兜底"""
+        """Vswhere -find 兜底"""
         with patch("flutter_scaffold.commands.doctor._find_vswhere", return_value="/vswhere.exe"):
             with patch("subprocess.run") as mock_run:
                 mock_results = [
@@ -175,7 +183,7 @@ class TestFindMsbuild:
                     MagicMock(returncode=0, stdout="C:\\VS\\MSBuild\\Current\\Bin\\msbuild.exe"),
                 ]
                 mock_run.side_effect = mock_results
-                
+
                 with patch("os.path.exists", return_value=True):
                     result = _find_msbuild()
                     assert result is not None
@@ -214,18 +222,24 @@ class TestFindNinja:
                     mock_ninja = MagicMock()
                     mock_ninja.is_file.return_value = True
                     mock_ninja.__str__ = lambda self: "/vs/root/ninja.exe"
-                    
+
                     # 模拟 Path 实例
                     with patch("pathlib.Path.__new__") as mock_path_new:
                         mock_path_instance = MagicMock()
                         mock_path_instance.__str__ = lambda self: "/msbuild/Current/Bin/msbuild.exe"
-                        mock_path_instance.parents = [MagicMock(), MagicMock(), MagicMock(), MagicMock()]
-                        mock_path_instance.parents[3].rglob.return_value = [MagicMock(
-                            is_file=lambda: True,
-                            __str__=lambda self: "/vs/root/ninja.exe"
-                        )]
+                        mock_path_instance.parents = [
+                            MagicMock(),
+                            MagicMock(),
+                            MagicMock(),
+                            MagicMock(),
+                        ]
+                        mock_path_instance.parents[3].rglob.return_value = [
+                            MagicMock(
+                                is_file=lambda: True, __str__=lambda self: "/vs/root/ninja.exe"
+                            )
+                        ]
                         mock_path_new.return_value = mock_path_instance
-                        
+
                         result = _find_ninja("/msbuild/Current/Bin/msbuild.exe")
                         assert result is not None
 
@@ -302,11 +316,11 @@ class TestDoctorCommandParser:
         """创建解析器"""
         cmd = DoctorCommand()
         parser = cmd._create_parser()
-        
+
         # 测试参数解析
         args = parser.parse_args(["--deep-scan"])
         assert args.deep_scan is True
-        
+
         args = parser.parse_args(["--network"])
         assert args.network is True
 
@@ -317,19 +331,21 @@ class TestDoctorCommandDeepScan:
     def test_run_deep_scan_success(self):
         """深度扫描成功"""
         cmd = DoctorCommand()
-        
+
         with patch("subprocess.run") as mock_run:
             mock_result = MagicMock()
             mock_result.returncode = 0
             mock_result.stdout = '{"system_tools": {}, "vs_installations": []}'
             mock_result.stderr = ""
             mock_run.return_value = mock_result
-            
+
             # 创建临时脚本文件，使用 importlib 导入方式
             with tempfile.TemporaryDirectory() as tmpdir:
                 elevated_script = Path(tmpdir) / "doctor_elevated.py"
-                elevated_script.write_text('import json; print(json.dumps({"system_tools": {}, "vs_installations": []}))')
-                
+                elevated_script.write_text(
+                    'import json; print(json.dumps({"system_tools": {}, "vs_installations": []}))'
+                )
+
                 # 直接调用 _run_deep_scan 但 mock subprocess.run
                 result = cmd._run_deep_scan()
                 assert result is not None
@@ -337,13 +353,13 @@ class TestDoctorCommandDeepScan:
     def test_run_deep_scan_failure(self):
         """深度扫描失败"""
         cmd = DoctorCommand()
-        
+
         with patch("subprocess.run") as mock_run:
             mock_result = MagicMock()
             mock_result.returncode = 1
             mock_result.stderr = "error"
             mock_run.return_value = mock_result
-            
+
             # 使用临时脚本文件，避免 mock Path.__file__
             with tempfile.TemporaryDirectory() as tmpdir:
                 # 在临时目录创建 doctor.py 和 doctor_elevated.py
@@ -351,9 +367,10 @@ class TestDoctorCommandDeepScan:
                 doctor_file.write_text("# fake doctor module")
                 elevated_script = Path(tmpdir) / "doctor_elevated.py"
                 elevated_script.write_text('print("error")')
-                
+
                 # mock 当前模块的 __file__
                 import flutter_scaffold.commands.doctor as doctor_module
+
                 with patch.object(doctor_module, "__file__", str(Path(tmpdir) / "doctor.py")):
                     with patch("sys.executable", "/fake/python"):
                         with patch("flutter_scaffold.utils.console.console") as mock_console:
@@ -363,7 +380,7 @@ class TestDoctorCommandDeepScan:
     def test_run_deep_scan_timeout(self):
         """深度扫描超时"""
         cmd = DoctorCommand()
-        
+
         with patch("subprocess.run", side_effect=subprocess.TimeoutExpired("cmd", 60)):
             with patch("flutter_scaffold.utils.console.console") as mock_console:
                 result = cmd._run_deep_scan()
@@ -372,7 +389,7 @@ class TestDoctorCommandDeepScan:
     def test_run_deep_scan_exception(self):
         """深度扫描异常"""
         cmd = DoctorCommand()
-        
+
         with patch("subprocess.run", side_effect=Exception("error")):
             with patch("flutter_scaffold.utils.console.console") as mock_console:
                 result = cmd._run_deep_scan()
@@ -387,8 +404,9 @@ class TestDisplayDeepScanResults:
         # Need to patch console at the module where it's used (doctor.py imports it)
         with patch("flutter_scaffold.commands.doctor.console") as mock_console:
             from flutter_scaffold.commands.doctor import DoctorCommand
+
             cmd = DoctorCommand()
-            
+
             results = {
                 "system_path": "/usr/bin:/bin",
                 "system_tools": {
@@ -397,11 +415,15 @@ class TestDisplayDeepScanResults:
                     "tool3": {"status": "error", "error": "failed"},
                 },
                 "vs_installations": [
-                    {"installationVersion": "17.0", "installationPath": "/vs", "productName": "Community"},
+                    {
+                        "installationVersion": "17.0",
+                        "installationPath": "/vs",
+                        "productName": "Community",
+                    },
                 ],
                 "errors": ["error1"],
             }
-            
+
             cmd._display_deep_scan_results(results)
             # 验证打印调用
             assert mock_console.print.called
@@ -413,7 +435,7 @@ class TestRunNetworkDiagnosis:
     def test_run_network_diagnosis_success(self):
         """网络诊断成功"""
         cmd = DoctorCommand()
-        
+
         # mock asyncio.run 直接返回结果，避免 "event loop already running" 错误
         mock_probe_result = ProbeResult(
             region=Region.CHINA,
@@ -423,13 +445,15 @@ class TestRunNetworkDiagnosis:
             attempts=[
                 ProbeAttempt("test", SourceType.PUB_INDEX, "url", True, 100, None, ""),
             ],
-            error_reason=""
+            error_reason="",
         )
-        
+
         with patch("asyncio.run", side_effect=lambda _: mock_probe_result):
-            with patch("flutter_scaffold.utils.network.probe_network", new_callable=AsyncMock) as mock_probe:
+            with patch(
+                "flutter_scaffold.utils.network.probe_network", new_callable=AsyncMock
+            ) as mock_probe:
                 mock_probe.return_value = mock_probe_result
-                
+
                 with patch("flutter_scaffold.utils.network.setup_network_env", return_value={}):
                     with patch("flutter_scaffold.utils.console.console") as mock_console:
                         result = cmd._run_network_diagnosis()
@@ -438,7 +462,7 @@ class TestRunNetworkDiagnosis:
     def test_run_network_diagnosis_failure(self):
         """网络诊断失败"""
         cmd = DoctorCommand()
-        
+
         mock_probe_result = ProbeResult(
             region=Region.CHINA,
             source_used=None,
@@ -446,13 +470,15 @@ class TestRunNetworkDiagnosis:
             latency_ms=0,
             attempts=[],
             error_reason="dns_failure",
-            user_friendly_error="DNS 解析失败"
+            user_friendly_error="DNS 解析失败",
         )
-        
+
         with patch("asyncio.run", side_effect=lambda _: mock_probe_result):
-            with patch("flutter_scaffold.utils.network.probe_network", new_callable=AsyncMock) as mock_probe:
+            with patch(
+                "flutter_scaffold.utils.network.probe_network", new_callable=AsyncMock
+            ) as mock_probe:
                 mock_probe.return_value = mock_probe_result
-                
+
                 with patch("flutter_scaffold.utils.network.setup_network_env", return_value={}):
                     with patch("flutter_scaffold.utils.console.console") as mock_console:
                         result = cmd._run_network_diagnosis()
@@ -466,14 +492,14 @@ class TestDoctorCommandExecute:
     async def test_execute_network_mode(self):
         """网络诊断模式"""
         cmd = DoctorCommand()
-        
+
         with patch.object(cmd, "_run_network_diagnosis", new_callable=AsyncMock) as mock_net:
             mock_net.return_value = 0
-            
+
             args = MagicMock()
             args.network = True
             args.deep_scan = False
-            
+
             result = await cmd.execute(args)
             assert result == 0
             mock_net.assert_called_once()
@@ -481,74 +507,114 @@ class TestDoctorCommandExecute:
     def test_execute_normal_mode_all_ok(self):
         """正常模式全通过"""
         cmd = DoctorCommand()
-        
+
         with patch("flutter_scaffold.commands.doctor._find_tool_path", return_value="/fake/tool"):
-            with patch("flutter_scaffold.commands.doctor._find_flutter", return_value="/fake/flutter"):
-                with patch("flutter_scaffold.commands.doctor._find_msbuild", return_value="/fake/msbuild"):
-                    with patch("flutter_scaffold.commands.doctor._find_adb", return_value="/fake/adb"):
-                        with patch("flutter_scaffold.commands.doctor._find_ninja", return_value="/fake/ninja"):
+            with patch(
+                "flutter_scaffold.commands.doctor._find_flutter", return_value="/fake/flutter"
+            ):
+                with patch(
+                    "flutter_scaffold.commands.doctor._find_msbuild", return_value="/fake/msbuild"
+                ):
+                    with patch(
+                        "flutter_scaffold.commands.doctor._find_adb", return_value="/fake/adb"
+                    ):
+                        with patch(
+                            "flutter_scaffold.commands.doctor._find_ninja",
+                            return_value="/fake/ninja",
+                        ):
                             with patch("flutter_scaffold.commands.doctor.run_cmd") as mock_run:
                                 mock_result = MagicMock()
                                 mock_result.returncode = 0
                                 mock_result.stdout = "version 1.0"
                                 mock_result.stderr = ""
                                 mock_run.return_value = mock_result
-                                
-                                with patch("flutter_scaffold.utils.console.console") as mock_console:
+
+                                with patch(
+                                    "flutter_scaffold.utils.console.console"
+                                ) as mock_console:
                                     args = MagicMock()
                                     args.network = False
                                     args.deep_scan = False
-                                    
+
                                     result = cmd.execute(args)
                                     assert result == 0
 
     def test_execute_missing_required_tool(self):
         """缺少必需工具"""
         cmd = DoctorCommand()
-        
+
         def mock_find(tool):
             if tool == "flutter":
                 return "/fake/flutter"
             return None
-        
+
         with patch("flutter_scaffold.commands.doctor._find_tool_path", side_effect=mock_find):
-            with patch("flutter_scaffold.commands.doctor._find_flutter", return_value="/fake/flutter"):
-                with patch("flutter_scaffold.commands.doctor._find_msbuild", return_value="/fake/msbuild"):
-                    with patch("flutter_scaffold.commands.doctor._find_adb", return_value="/fake/adb"):
-                        with patch("flutter_scaffold.commands.doctor._find_ninja", return_value="/fake/ninja"):
+            with patch(
+                "flutter_scaffold.commands.doctor._find_flutter", return_value="/fake/flutter"
+            ):
+                with patch(
+                    "flutter_scaffold.commands.doctor._find_msbuild", return_value="/fake/msbuild"
+                ):
+                    with patch(
+                        "flutter_scaffold.commands.doctor._find_adb", return_value="/fake/adb"
+                    ):
+                        with patch(
+                            "flutter_scaffold.commands.doctor._find_ninja",
+                            return_value="/fake/ninja",
+                        ):
                             with patch("flutter_scaffold.commands.doctor.run_cmd") as mock_run:
                                 mock_run.side_effect = FileNotFoundError()
-                                
-                                with patch("flutter_scaffold.utils.console.console") as mock_console:
+
+                                with patch(
+                                    "flutter_scaffold.utils.console.console"
+                                ) as mock_console:
                                     args = MagicMock()
                                     args.network = False
                                     args.deep_scan = False
-                                    
+
                                     result = cmd.execute(args)
                                     assert result == 1
 
     def test_execute_deep_scan_mode(self):
         """深度扫描模式"""
         cmd = DoctorCommand()
-        
+
         with patch.object(cmd, "_run_deep_scan", return_value={"system_tools": {}}):
             with patch.object(cmd, "_display_deep_scan_results") as mock_display:
-                with patch("flutter_scaffold.commands.doctor._find_tool_path", return_value="/fake/tool"):
-                    with patch("flutter_scaffold.commands.doctor._find_flutter", return_value="/fake/flutter"):
-                        with patch("flutter_scaffold.commands.doctor._find_msbuild", return_value="/fake/msbuild"):
-                            with patch("flutter_scaffold.commands.doctor._find_adb", return_value="/fake/adb"):
-                                with patch("flutter_scaffold.commands.doctor._find_ninja", return_value="/fake/ninja"):
-                                    with patch("flutter_scaffold.commands.doctor.run_cmd") as mock_run:
+                with patch(
+                    "flutter_scaffold.commands.doctor._find_tool_path", return_value="/fake/tool"
+                ):
+                    with patch(
+                        "flutter_scaffold.commands.doctor._find_flutter",
+                        return_value="/fake/flutter",
+                    ):
+                        with patch(
+                            "flutter_scaffold.commands.doctor._find_msbuild",
+                            return_value="/fake/msbuild",
+                        ):
+                            with patch(
+                                "flutter_scaffold.commands.doctor._find_adb",
+                                return_value="/fake/adb",
+                            ):
+                                with patch(
+                                    "flutter_scaffold.commands.doctor._find_ninja",
+                                    return_value="/fake/ninja",
+                                ):
+                                    with patch(
+                                        "flutter_scaffold.commands.doctor.run_cmd"
+                                    ) as mock_run:
                                         mock_result = MagicMock()
                                         mock_result.returncode = 0
                                         mock_result.stdout = "version 1.0"
                                         mock_run.return_value = mock_result
-                                        
-                                        with patch("flutter_scaffold.utils.console.console") as mock_console:
+
+                                        with patch(
+                                            "flutter_scaffold.utils.console.console"
+                                        ) as mock_console:
                                             args = MagicMock()
                                             args.network = False
                                             args.deep_scan = True
-                                            
+
                                             result = cmd.execute(args)
                                             assert result == 0
 
@@ -559,21 +625,26 @@ class TestNetworkDiagnosisWithSetupEnv:
     def test_setup_network_env_called(self):
         """网络诊断成功时调用 setup_network_env"""
         cmd = DoctorCommand()
-        
+
         mock_probe_result = ProbeResult(
             region=Region.CHINA,
             source_used="cn-official",
             success=True,
             latency_ms=100,
             attempts=[],
-            error_reason=""
+            error_reason="",
         )
-        
+
         with patch("asyncio.run", side_effect=lambda _: mock_probe_result):
-            with patch("flutter_scaffold.utils.network.probe_network", new_callable=AsyncMock) as mock_probe:
+            with patch(
+                "flutter_scaffold.utils.network.probe_network", new_callable=AsyncMock
+            ) as mock_probe:
                 mock_probe.return_value = mock_probe_result
-                
-                with patch("flutter_scaffold.utils.network.setup_network_env", return_value={"PUB_HOSTED_URL": "https://pub.flutter-io.cn"}) as mock_setup:
+
+                with patch(
+                    "flutter_scaffold.utils.network.setup_network_env",
+                    return_value={"PUB_HOSTED_URL": "https://pub.flutter-io.cn"},
+                ) as mock_setup:
                     with patch("flutter_scaffold.utils.console.console") as mock_console:
                         result = cmd._run_network_diagnosis()
                         assert result == 0
@@ -604,7 +675,7 @@ class TestFindMsbuildExceptions:
     """_find_msbuild 异常路径测试"""
 
     def test_find_msbuild_vswhere_first_exception(self):
-        """vswhere 第一次调用异常"""
+        """Vswhere 第一次调用异常"""
         with patch("flutter_scaffold.commands.doctor._find_vswhere", return_value="/vswhere.exe"):
             with patch("subprocess.run", side_effect=Exception("vswhere failed")):
                 with patch("shutil.which", return_value="/fallback/msbuild"):
@@ -612,7 +683,7 @@ class TestFindMsbuildExceptions:
                     assert result == "/fallback/msbuild"
 
     def test_find_msbuild_vswhere_second_exception(self):
-        """vswhere 第二次调用异常"""
+        """Vswhere 第二次调用异常"""
         with patch("flutter_scaffold.commands.doctor._find_vswhere", return_value="/vswhere.exe"):
             with patch("subprocess.run") as mock_run:
                 # 第一次调用成功但路径不存在，第二次抛异常
@@ -628,7 +699,7 @@ class TestFindMsbuildExceptions:
                         assert result == "/fallback/msbuild"
 
     def test_find_msbuild_vswhere_third_exception(self):
-        """vswhere 第三次调用异常"""
+        """Vswhere 第三次调用异常"""
         with patch("flutter_scaffold.commands.doctor._find_vswhere", return_value="/vswhere.exe"):
             with patch("subprocess.run") as mock_run:
                 mock_results = [
@@ -671,7 +742,7 @@ class TestFindNinjaEdgeCases:
                     mock_parents[3].rglob.return_value = []  # 空结果，触发回退
                     mock_path_instance.parents = mock_parents
                     mock_path_class.return_value = mock_path_instance
-                    
+
                     # 应该回退到常见路径
                     with patch("os.path.join", side_effect=lambda *a: "/fake/ninja.exe"):
                         with patch("os.path.exists", return_value=True):
@@ -724,7 +795,9 @@ class TestFindAdbEdgeCases:
         with patch("shutil.which", return_value=None):
             with patch("os.environ.get", return_value="/android/sdk:/other"):
                 with patch("os.path.exists", side_effect=[False, False, True]):
-                    with patch("os.path.join", side_effect=lambda *a: "/android/sdk/platform-tools/adb.exe"):
+                    with patch(
+                        "os.path.join", side_effect=lambda *a: "/android/sdk/platform-tools/adb.exe"
+                    ):
                         result = _find_adb()
                         assert result == "/android/sdk/platform-tools/adb.exe"
 
@@ -733,7 +806,10 @@ class TestFindAdbEdgeCases:
         with patch("shutil.which", return_value=None):
             with patch("os.environ.get", return_value="/custom/android-sdk:/other"):
                 with patch("os.path.exists", side_effect=[False, False, False, True]):
-                    with patch("os.path.join", side_effect=lambda *a: "/custom/android-sdk/platform-tools/adb.exe"):
+                    with patch(
+                        "os.path.join",
+                        side_effect=lambda *a: "/custom/android-sdk/platform-tools/adb.exe",
+                    ):
                         with patch("os.path.basename", return_value="android-sdk"):
                             result = _find_adb()
                             assert result == "/custom/android-sdk/platform-tools/adb.exe"
@@ -770,60 +846,90 @@ class TestDoctorCommandExecuteEdgeCases:
     def test_execute_dart_in_flutter_sdk(self):
         """Dart 在 Flutter SDK bin 目录 (覆盖 481-482 行)"""
         cmd = DoctorCommand()
-        
+
         with patch("flutter_scaffold.commands.doctor._find_tool_path", return_value=None):
-            with patch("flutter_scaffold.commands.doctor._find_flutter", return_value="/flutter/bin/flutter.bat"):
-                with patch("flutter_scaffold.commands.doctor._find_msbuild", return_value="/fake/msbuild"):
-                    with patch("flutter_scaffold.commands.doctor._find_adb", return_value="/fake/adb"):
-                        with patch("flutter_scaffold.commands.doctor._find_ninja", return_value="/fake/ninja"):
+            with patch(
+                "flutter_scaffold.commands.doctor._find_flutter",
+                return_value="/flutter/bin/flutter.bat",
+            ):
+                with patch(
+                    "flutter_scaffold.commands.doctor._find_msbuild", return_value="/fake/msbuild"
+                ):
+                    with patch(
+                        "flutter_scaffold.commands.doctor._find_adb", return_value="/fake/adb"
+                    ):
+                        with patch(
+                            "flutter_scaffold.commands.doctor._find_ninja",
+                            return_value="/fake/ninja",
+                        ):
                             with patch("flutter_scaffold.commands.doctor.run_cmd") as mock_run:
                                 mock_result = MagicMock()
                                 mock_result.returncode = 0
                                 mock_result.stdout = "Dart 3.0"
                                 mock_result.stderr = ""
                                 mock_run.return_value = mock_result
-                                
+
                                 with patch("os.path.exists", return_value=True):
-                                    with patch("flutter_scaffold.utils.console.console") as mock_console:
+                                    with patch(
+                                        "flutter_scaffold.utils.console.console"
+                                    ) as mock_console:
                                         args = MagicMock()
                                         args.network = False
                                         args.deep_scan = False
-                                        
+
                                         result = cmd.execute(args)
                                         assert result == 0
 
     def test_execute_deep_scan_updates_ninja_msbuild(self):
         """深度扫描更新 ninja 和 msbuild (覆盖 492-501 行)"""
         cmd = DoctorCommand()
-        
+
         deep_results = {
             "system_tools": {
                 "Ninja (系统)": {"status": "found", "version": "/deep/ninja"},
-                "Visual Studio Build Tools (系统)": {"status": "found", "version": "/deep/msbuild"}
+                "Visual Studio Build Tools (系统)": {"status": "found", "version": "/deep/msbuild"},
             },
             "vs_installations": [],
-            "errors": []
+            "errors": [],
         }
-        
+
         with patch.object(cmd, "_run_deep_scan", return_value=deep_results):
             with patch.object(cmd, "_display_deep_scan_results") as mock_display:
-                with patch("flutter_scaffold.commands.doctor._find_tool_path", return_value="/fake/tool"):
-                    with patch("flutter_scaffold.commands.doctor._find_flutter", return_value="/fake/flutter"):
-                        with patch("flutter_scaffold.commands.doctor._find_msbuild", return_value="/fake/msbuild"):
-                            with patch("flutter_scaffold.commands.doctor._find_adb", return_value="/fake/adb"):
-                                with patch("flutter_scaffold.commands.doctor._find_ninja", return_value="/fake/ninja"):
-                                    with patch("flutter_scaffold.commands.doctor.run_cmd") as mock_run:
+                with patch(
+                    "flutter_scaffold.commands.doctor._find_tool_path", return_value="/fake/tool"
+                ):
+                    with patch(
+                        "flutter_scaffold.commands.doctor._find_flutter",
+                        return_value="/fake/flutter",
+                    ):
+                        with patch(
+                            "flutter_scaffold.commands.doctor._find_msbuild",
+                            return_value="/fake/msbuild",
+                        ):
+                            with patch(
+                                "flutter_scaffold.commands.doctor._find_adb",
+                                return_value="/fake/adb",
+                            ):
+                                with patch(
+                                    "flutter_scaffold.commands.doctor._find_ninja",
+                                    return_value="/fake/ninja",
+                                ):
+                                    with patch(
+                                        "flutter_scaffold.commands.doctor.run_cmd"
+                                    ) as mock_run:
                                         mock_result = MagicMock()
                                         mock_result.returncode = 0
                                         mock_result.stdout = "version 1.0"
                                         mock_result.stderr = ""
                                         mock_run.return_value = mock_result
-                                        
-                                        with patch("flutter_scaffold.utils.console.console") as mock_console:
+
+                                        with patch(
+                                            "flutter_scaffold.utils.console.console"
+                                        ) as mock_console:
                                             args = MagicMock()
                                             args.network = False
                                             args.deep_scan = True
-                                            
+
                                             result = cmd.execute(args)
                                             assert result == 0
                                             mock_display.assert_called_once()
@@ -831,18 +937,32 @@ class TestDoctorCommandExecuteEdgeCases:
     def test_execute_run_cmd_exception(self):
         """run_cmd 抛异常 (覆盖 536 行)"""
         cmd = DoctorCommand()
-        
+
         with patch("flutter_scaffold.commands.doctor._find_tool_path", return_value="/fake/tool"):
-            with patch("flutter_scaffold.commands.doctor._find_flutter", return_value="/fake/flutter"):
-                with patch("flutter_scaffold.commands.doctor._find_msbuild", return_value="/fake/msbuild"):
-                    with patch("flutter_scaffold.commands.doctor._find_adb", return_value="/fake/adb"):
-                        with patch("flutter_scaffold.commands.doctor._find_ninja", return_value="/fake/ninja"):
-                            with patch("flutter_scaffold.commands.doctor.run_cmd", side_effect=Exception("cmd failed")):
-                                with patch("flutter_scaffold.utils.console.console") as mock_console:
+            with patch(
+                "flutter_scaffold.commands.doctor._find_flutter", return_value="/fake/flutter"
+            ):
+                with patch(
+                    "flutter_scaffold.commands.doctor._find_msbuild", return_value="/fake/msbuild"
+                ):
+                    with patch(
+                        "flutter_scaffold.commands.doctor._find_adb", return_value="/fake/adb"
+                    ):
+                        with patch(
+                            "flutter_scaffold.commands.doctor._find_ninja",
+                            return_value="/fake/ninja",
+                        ):
+                            with patch(
+                                "flutter_scaffold.commands.doctor.run_cmd",
+                                side_effect=Exception("cmd failed"),
+                            ):
+                                with patch(
+                                    "flutter_scaffold.utils.console.console"
+                                ) as mock_console:
                                     args = MagicMock()
                                     args.network = False
                                     args.deep_scan = False
-                                    
+
                                     result = cmd.execute(args)
                                     # 必需工具失败，返回 1
                                     assert result == 1
@@ -850,61 +970,90 @@ class TestDoctorCommandExecuteEdgeCases:
     def test_execute_deep_scan_results_display(self):
         """显示深度扫描结果 (覆盖 550 行)"""
         cmd = DoctorCommand()
-        
+
         deep_results = {
             "system_path": "/long/path/" + "a" * 120,  # 超过 100 字符，测试截断
             "system_tools": {
                 "tool1": {"status": "found", "version": "1.0"},
             },
             "vs_installations": [],
-            "errors": []
+            "errors": [],
         }
-        
+
         with patch.object(cmd, "_run_deep_scan", return_value=deep_results):
             with patch.object(cmd, "_display_deep_scan_results") as mock_display:
-                with patch("flutter_scaffold.commands.doctor._find_tool_path", return_value="/fake/tool"):
-                    with patch("flutter_scaffold.commands.doctor._find_flutter", return_value="/fake/flutter"):
-                        with patch("flutter_scaffold.commands.doctor._find_msbuild", return_value="/fake/msbuild"):
-                            with patch("flutter_scaffold.commands.doctor._find_adb", return_value="/fake/adb"):
-                                with patch("flutter_scaffold.commands.doctor._find_ninja", return_value="/fake/ninja"):
-                                    with patch("flutter_scaffold.commands.doctor.run_cmd") as mock_run:
+                with patch(
+                    "flutter_scaffold.commands.doctor._find_tool_path", return_value="/fake/tool"
+                ):
+                    with patch(
+                        "flutter_scaffold.commands.doctor._find_flutter",
+                        return_value="/fake/flutter",
+                    ):
+                        with patch(
+                            "flutter_scaffold.commands.doctor._find_msbuild",
+                            return_value="/fake/msbuild",
+                        ):
+                            with patch(
+                                "flutter_scaffold.commands.doctor._find_adb",
+                                return_value="/fake/adb",
+                            ):
+                                with patch(
+                                    "flutter_scaffold.commands.doctor._find_ninja",
+                                    return_value="/fake/ninja",
+                                ):
+                                    with patch(
+                                        "flutter_scaffold.commands.doctor.run_cmd"
+                                    ) as mock_run:
                                         mock_result = MagicMock()
                                         mock_result.returncode = 0
                                         mock_result.stdout = "version 1.0"
                                         mock_result.stderr = ""
                                         mock_run.return_value = mock_result
-                                        
-                                        with patch("flutter_scaffold.utils.console.console") as mock_console:
+
+                                        with patch(
+                                            "flutter_scaffold.utils.console.console"
+                                        ) as mock_console:
                                             args = MagicMock()
                                             args.network = False
                                             args.deep_scan = True
-                                            
+
                                             result = cmd.execute(args)
                                             assert result == 0
                                             mock_display.assert_called_once()
 
     @pytest.mark.skipif(sys.platform != "darwin", reason="macOS only")
     def test_execute_macos_xcode_check(self):
-        """macOS Xcode 检查 (覆盖 518 行)"""
+        """MacOS Xcode 检查 (覆盖 518 行)"""
         cmd = DoctorCommand()
-        
+
         with patch("flutter_scaffold.commands.doctor._find_tool_path", return_value="/fake/tool"):
-            with patch("flutter_scaffold.commands.doctor._find_flutter", return_value="/fake/flutter"):
-                with patch("flutter_scaffold.commands.doctor._find_msbuild", return_value="/fake/msbuild"):
-                    with patch("flutter_scaffold.commands.doctor._find_adb", return_value="/fake/adb"):
-                        with patch("flutter_scaffold.commands.doctor._find_ninja", return_value="/fake/ninja"):
+            with patch(
+                "flutter_scaffold.commands.doctor._find_flutter", return_value="/fake/flutter"
+            ):
+                with patch(
+                    "flutter_scaffold.commands.doctor._find_msbuild", return_value="/fake/msbuild"
+                ):
+                    with patch(
+                        "flutter_scaffold.commands.doctor._find_adb", return_value="/fake/adb"
+                    ):
+                        with patch(
+                            "flutter_scaffold.commands.doctor._find_ninja",
+                            return_value="/fake/ninja",
+                        ):
                             with patch("flutter_scaffold.commands.doctor.run_cmd") as mock_run:
                                 mock_result = MagicMock()
                                 mock_result.returncode = 0
                                 mock_result.stdout = "Xcode 15.0"
                                 mock_result.stderr = ""
                                 mock_run.return_value = mock_result
-                                
-                                with patch("flutter_scaffold.utils.console.console") as mock_console:
+
+                                with patch(
+                                    "flutter_scaffold.utils.console.console"
+                                ) as mock_console:
                                     args = MagicMock()
                                     args.network = False
                                     args.deep_scan = False
-                                    
+
                                     result = cmd.execute(args)
                                     assert result == 0
 

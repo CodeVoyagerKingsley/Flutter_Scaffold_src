@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-test_never_004.py - NEVER-004: 不要在交互向导的每个步骤重复打印 Banner
+"""test_never_004.py - NEVER-004: 不要在交互向导的每个步骤重复打印 Banner
 
 验证：交互向导中不在循环内重复调用 print_banner() + console.clear()
 """
@@ -13,16 +12,16 @@ def test_never_004_no_banner_in_loop():
     """NEVER-004: 向导循环内不应重复打印 Banner"""
     root = Path(__file__).parent.parent
     wizards_dir = root / "src" / "flutter_scaffold" / "wizards"
-    
+
     violations = []
-    
+
     for py_file in wizards_dir.rglob("*.py"):
         if "test_" in py_file.name:
             continue
         try:
             content = py_file.read_text(encoding="utf-8")
             tree = ast.parse(content)
-            
+
             for node in ast.walk(tree):
                 # 查找 while/for 循环
                 if isinstance(node, (ast.While, ast.For)):
@@ -34,12 +33,15 @@ def test_never_004_no_banner_in_loop():
                             if isinstance(child.func, ast.Attribute):
                                 if child.func.attr == "clear" and "console" in ast.dump(child):
                                     has_clear = True
-                                if child.func.attr in ("print_banner", "print") and "banner" in ast.dump(child).lower():
+                                if (
+                                    child.func.attr in ("print_banner", "print")
+                                    and "banner" in ast.dump(child).lower()
+                                ):
                                     has_banner = True
                             elif isinstance(child.func, ast.Name):
                                 if child.func.id == "print_banner":
                                     has_banner = True
-                    
+
                     if has_clear and has_banner:
                         violations.append(
                             f"{py_file.relative_to(root)}:{node.lineno}: "
@@ -47,7 +49,7 @@ def test_never_004_no_banner_in_loop():
                         )
         except Exception:
             pass
-    
+
     assert not violations, (
         f"发现向导循环内重复打印 Banner：\n" + "\n".join(violations) + "\n"
         f"正确做法：进入向导时打印一次 Banner，步骤间仅原地刷新标题"
@@ -58,7 +60,7 @@ def test_never_004_banner_printed_once():
     """验证向导入口处打印一次 Banner"""
     root = Path(__file__).parent.parent
     wizards_dir = root / "src" / "flutter_scaffold" / "wizards"
-    
+
     for py_file in wizards_dir.rglob("*.py"):
         if "test_" in py_file.name:
             continue
