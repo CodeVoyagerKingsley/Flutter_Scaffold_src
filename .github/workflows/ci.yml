@@ -32,6 +32,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
+          python -c "import cfonts; print('cfonts OK')"
 
       - name: Run Python tests (exclude slow)
         run: python -m pytest tests/ -m "not slow" -v
@@ -125,6 +126,12 @@ jobs:
           fi
           cat version.txt
 
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+          python -c "import cfonts; print('cfonts OK')"
+
       - name: Run version consistency check
         run: python scripts/version_check.py
 
@@ -152,10 +159,11 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
+          python -c "import cfonts; print('cfonts OK')"
 
       - name: Run mutation testing
         run: |
-          python -m mutmut run --paths-to-mutate=src/flutter_scaffold --tests-dir=tests --runner="python -m pytest tests/ -x -q --tb=short" --max-runtime=2400
+          python -m mutmut run --paths=src/flutter_scaffold --tests-dir=tests --runner="python -m pytest tests/ -x -q --tb=short" --max-runtime=2400
 
   notify:
     name: Notify on Failure
