@@ -49,7 +49,7 @@ class TestFindToolPath:
         """Windows where 命令找到工具"""
         with patch("shutil.which", return_value=None):
             with patch("sys.platform", "win32"):
-                with patch("subprocess.run") as mock_run:
+                with patch("flutter_scaffold.commands.doctor.subprocess.run") as mock_run:
                     mock_result = MagicMock()
                     mock_result.returncode = 0
                     mock_result.stdout = "C:\\path\\to\\tool.exe"
@@ -62,7 +62,7 @@ class TestFindToolPath:
         """Unix which 命令找到工具"""
         with patch("shutil.which", return_value=None):
             with patch("sys.platform", "linux"):
-                with patch("subprocess.run") as mock_run:
+                with patch("flutter_scaffold.commands.doctor.subprocess.run") as mock_run:
                     mock_result = MagicMock()
                     mock_result.returncode = 0
                     mock_result.stdout = "/usr/bin/tool"
@@ -75,7 +75,7 @@ class TestFindToolPath:
         """完全找不到工具"""
         with patch("shutil.which", return_value=None):
             with patch("sys.platform", "linux"):
-                with patch("subprocess.run") as mock_run:
+                with patch("flutter_scaffold.commands.doctor.subprocess.run") as mock_run:
                     mock_run.return_value = MagicMock(returncode=1, stdout="")
                     result = _find_tool_path("nonexistent")
                     assert result is None
@@ -148,7 +148,7 @@ class TestFindMsbuild:
     def test_find_msbuild_vswhere_full_vs(self):
         """Vswhere 找到完整版 VS"""
         with patch("flutter_scaffold.commands.doctor._find_vswhere", return_value="/vswhere.exe"):
-            with patch("subprocess.run") as mock_run:
+            with patch("flutter_scaffold.commands.doctor.subprocess.run") as mock_run:
                 mock_result = MagicMock()
                 mock_result.returncode = 0
                 mock_result.stdout = "C:\\VS\\Community"
@@ -161,7 +161,7 @@ class TestFindMsbuild:
     def test_find_msbuild_vswhere_build_tools(self):
         """Vswhere 找到 Build Tools"""
         with patch("flutter_scaffold.commands.doctor._find_vswhere", return_value="/vswhere.exe"):
-            with patch("subprocess.run") as mock_run:
+            with patch("flutter_scaffold.commands.doctor.subprocess.run") as mock_run:
                 # 第一次失败，第二次成功
                 mock_results = [
                     MagicMock(returncode=1, stdout=""),
@@ -176,7 +176,7 @@ class TestFindMsbuild:
     def test_find_msbuild_vswhere_find_fallback(self):
         """Vswhere -find 兜底"""
         with patch("flutter_scaffold.commands.doctor._find_vswhere", return_value="/vswhere.exe"):
-            with patch("subprocess.run") as mock_run:
+            with patch("flutter_scaffold.commands.doctor.subprocess.run") as mock_run:
                 mock_results = [
                     MagicMock(returncode=1, stdout=""),
                     MagicMock(returncode=1, stdout=""),
@@ -332,7 +332,7 @@ class TestDoctorCommandDeepScan:
         """深度扫描成功"""
         cmd = DoctorCommand()
 
-        with patch("subprocess.run") as mock_run:
+        with patch("flutter_scaffold.commands.doctor.subprocess.run") as mock_run:
             mock_result = MagicMock()
             mock_result.returncode = 0
             mock_result.stdout = '{"system_tools": {}, "vs_installations": []}'
@@ -354,7 +354,7 @@ class TestDoctorCommandDeepScan:
         """深度扫描失败"""
         cmd = DoctorCommand()
 
-        with patch("subprocess.run") as mock_run:
+        with patch("flutter_scaffold.commands.doctor.subprocess.run") as mock_run:
             mock_result = MagicMock()
             mock_result.returncode = 1
             mock_result.stderr = "error"
@@ -381,7 +381,7 @@ class TestDoctorCommandDeepScan:
         """深度扫描超时"""
         cmd = DoctorCommand()
 
-        with patch("subprocess.run", side_effect=subprocess.TimeoutExpired("cmd", 60)):
+        with patch("flutter_scaffold.commands.doctor.subprocess.run", side_effect=subprocess.TimeoutExpired("cmd", 60)):
             with patch("flutter_scaffold.utils.console.console") as mock_console:
                 result = cmd._run_deep_scan()
                 assert result is None
@@ -390,7 +390,7 @@ class TestDoctorCommandDeepScan:
         """深度扫描异常"""
         cmd = DoctorCommand()
 
-        with patch("subprocess.run", side_effect=Exception("error")):
+        with patch("flutter_scaffold.commands.doctor.subprocess.run", side_effect=Exception("error")):
             with patch("flutter_scaffold.utils.console.console") as mock_console:
                 result = cmd._run_deep_scan()
                 assert result is None
@@ -658,7 +658,7 @@ class TestFindToolPathExceptions:
         """Windows where 命令抛异常"""
         with patch("shutil.which", return_value=None):
             with patch("sys.platform", "win32"):
-                with patch("subprocess.run", side_effect=Exception("where failed")):
+                with patch("flutter_scaffold.commands.doctor.subprocess.run", side_effect=Exception("where failed")):
                     result = _find_tool_path("tool")
                     assert result is None
 
@@ -666,7 +666,7 @@ class TestFindToolPathExceptions:
         """Unix which 命令抛异常"""
         with patch("shutil.which", return_value=None):
             with patch("sys.platform", "linux"):
-                with patch("subprocess.run", side_effect=Exception("which failed")):
+                with patch("flutter_scaffold.commands.doctor.subprocess.run", side_effect=Exception("which failed")):
                     result = _find_tool_path("tool")
                     assert result is None
 
@@ -677,7 +677,7 @@ class TestFindMsbuildExceptions:
     def test_find_msbuild_vswhere_first_exception(self):
         """Vswhere 第一次调用异常"""
         with patch("flutter_scaffold.commands.doctor._find_vswhere", return_value="/vswhere.exe"):
-            with patch("subprocess.run", side_effect=Exception("vswhere failed")):
+            with patch("flutter_scaffold.commands.doctor.subprocess.run", side_effect=Exception("vswhere failed")):
                 with patch("shutil.which", return_value="/fallback/msbuild"):
                     result = _find_msbuild()
                     assert result == "/fallback/msbuild"
@@ -685,7 +685,7 @@ class TestFindMsbuildExceptions:
     def test_find_msbuild_vswhere_second_exception(self):
         """Vswhere 第二次调用异常"""
         with patch("flutter_scaffold.commands.doctor._find_vswhere", return_value="/vswhere.exe"):
-            with patch("subprocess.run") as mock_run:
+            with patch("flutter_scaffold.commands.doctor.subprocess.run") as mock_run:
                 # 第一次调用成功但路径不存在，第二次抛异常
                 mock_results = [
                     MagicMock(returncode=0, stdout="C:\\VS"),
@@ -701,7 +701,7 @@ class TestFindMsbuildExceptions:
     def test_find_msbuild_vswhere_third_exception(self):
         """Vswhere 第三次调用异常"""
         with patch("flutter_scaffold.commands.doctor._find_vswhere", return_value="/vswhere.exe"):
-            with patch("subprocess.run") as mock_run:
+            with patch("flutter_scaffold.commands.doctor.subprocess.run") as mock_run:
                 mock_results = [
                     MagicMock(returncode=1, stdout=""),
                     MagicMock(returncode=1, stdout=""),

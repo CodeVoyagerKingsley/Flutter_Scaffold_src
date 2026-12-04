@@ -113,7 +113,7 @@ class TestRunFlutterCreate:
             result = creator._run_flutter_create()
             assert result is False
 
-    @patch("subprocess.run")
+    @patch("flutter_scaffold.creators.project.subprocess.run")
     @patch("os.environ.copy")
     def test_windows_flutter_create_success(
         self, mock_env_copy, mock_subprocess, creator_with_config
@@ -135,7 +135,7 @@ class TestRunFlutterCreate:
                 assert result is True
                 mock_subprocess.assert_called_once()
 
-    @patch("subprocess.run")
+    @patch("flutter_scaffold.creators.project.subprocess.run")
     @patch("os.environ.copy")
     def test_windows_flutter_create_failure(
         self, mock_env_copy, mock_subprocess, creator_with_config
@@ -156,7 +156,7 @@ class TestRunFlutterCreate:
                 result = creator_with_config._run_flutter_create()
                 assert result is False
 
-    @patch("subprocess.run")
+    @patch("flutter_scaffold.creators.project.subprocess.run")
     @patch("os.environ.copy")
     def test_unix_flutter_create_with_progress(
         self, mock_env_copy, mock_subprocess, creator_with_config
@@ -396,7 +396,7 @@ class TestFlutterPubGet:
             result = creator._flutter_pub_get()
             assert result is False
 
-    @patch("subprocess.run")
+    @patch("flutter_scaffold.creators.project.subprocess.run")
     @patch("os.environ.copy")
     def test_pub_get_success(self, mock_env_copy, mock_subprocess, creator_for_pub_get):
         """Pub get 成功"""
@@ -416,7 +416,7 @@ class TestFlutterPubGet:
                 result = creator._flutter_pub_get()
                 assert result is True
 
-    @patch("subprocess.run")
+    @patch("flutter_scaffold.creators.project.subprocess.run")
     @patch("os.environ.copy")
     def test_pub_get_failure_with_parsed_errors(
         self, mock_env_copy, mock_subprocess, creator_for_pub_get
@@ -464,7 +464,7 @@ class TestFlutterAnalyze:
             result = creator._flutter_analyze()
             assert result is False
 
-    @patch("subprocess.run")
+    @patch("flutter_scaffold.creators.project.subprocess.run")
     @patch("os.environ.copy")
     def test_analyze_success(self, mock_env_copy, mock_subprocess, creator_for_analyze):
         """Analyze 成功"""
@@ -481,7 +481,7 @@ class TestFlutterAnalyze:
                 result = creator._flutter_analyze()
                 assert result is True
 
-    @patch("subprocess.run")
+    @patch("flutter_scaffold.creators.project.subprocess.run")
     @patch("os.environ.copy")
     def test_analyze_failure(self, mock_env_copy, mock_subprocess, creator_for_analyze):
         """Analyze 失败"""
