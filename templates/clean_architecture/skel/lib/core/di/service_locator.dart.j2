@@ -1,0 +1,20 @@
+import 'package:get_it/get_it.dart';
+import 'package:injectable/injectable.dart';
+
+import '../config/app_config.dart';
+
+final getIt = GetIt.instance;
+
+/// 初始化依赖注入容器
+@InjectableInit(
+  initializerName: 'init',
+  preferRelativeImports: true,
+  asExtension: false,
+)
+Future<void> configureDependencies() async {
+  // 注册核心配置
+  getIt.registerSingleton<AppConfig>(AppConfig.current);
+
+  // 生成的依赖注入代码将在此处注册
+  await init(getIt);
+}

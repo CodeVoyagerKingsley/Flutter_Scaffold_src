@@ -1,0 +1,31 @@
+import 'package:flutter/foundation.dart';
+
+/// 计数器 ViewModel
+/// 使用 ChangeNotifier 实现简单状态管理
+class CounterViewModel extends ChangeNotifier {
+  int _count = 0;
+
+  int get count => _count;
+
+  /// 增加计数
+  void increment() {
+    _count++;
+    notifyListeners();
+  }
+
+  /// 减少计数
+  void decrement() {
+    _count--;
+    notifyListeners();
+  }
+
+  /// 重置计数
+  void reset() {
+    _count = 0;
+    notifyListeners();
+  }
+}
+
+// Project: {{ProjectName}}
+// Organization: {{Organization}}
+// Version: {{Version}}

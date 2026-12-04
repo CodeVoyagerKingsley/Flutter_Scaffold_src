@@ -1,0 +1,52 @@
+import 'package:equatable/equatable.dart';
+
+/// 实体基类
+/// 所有领域实体应继承此类，自动获得 props 比较功能
+abstract class BaseEntity extends Equatable {
+  const BaseEntity();
+
+  @override
+  List<Object?> get props => [];
+}
+
+/// 用户实体示例
+/// 替换为实际业务实体
+@immutable
+class UserEntity extends BaseEntity {
+  final String id;
+  final String email;
+  final String name;
+  final String? avatarUrl;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  const UserEntity({
+    required this.id,
+    required this.email,
+    required this.name,
+    this.avatarUrl,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  @override
+  List<Object?> get props => [id, email, name, avatarUrl, createdAt, updatedAt];
+
+  UserEntity copyWith({
+    String? id,
+    String? email,
+    String? name,
+    String? avatarUrl,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) {
+    return UserEntity(
+      id: id ?? this.id,
+      email: email ?? this.email,
+      name: name ?? this.name,
+      avatarUrl: avatarUrl ?? this.avatarUrl,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+}

@@ -1,0 +1,236 @@
+import 'package:fpdart/fpdart.dart';
+
+import '../../domain/entities/base_entity.dart';
+import '../../domain/repositories/user_repository.dart';
+import '../datasources/user_local_datasource.dart';
+import '../datasources/user_remote_datasource.dart';
+import '../models/user_model.dart';
+import '../../core/errors/failures.dart';
+
+/// 用户仓库实现
+/// 协调本地和远程数据源
+class UserRepositoryImpl implements UserRepository {
+  final UserLocalDataSource _localDataSource;
+  final UserRemoteDataSource _remoteDataSource;
+
+  const UserRepositoryImpl(
+    this._localDataSource,
+    this._remoteDataSource,
+  );
+
+  @override
+  Future<Either<Failure, UserEntity>> getById(String id) async {
+    try {
+      // 先尝试本地缓存
+      final localResult = await _localDataSource.getById(id);
+      if (localResult.isRight()) {
+        return localResult;
+      }
+
+      // 远程获取
+      final remoteResult = await _remoteDataSource.getById(id);
+      return remoteResult.fold(
+        (failure) => Left(failure),
+        (model) async {
+          // 保存到本地缓存
+          await _localDataSource.cache(model);
+          return Right(model.toEntity());
+        },
+      );
+    } catch (e, stackTrace) {
+      return Left(
+        UnknownFailure(
+          message: '获取用户失败: $e',
+          originalError: e,
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<UserEntity>>> getAll({
+    int? limit,
+    int? offset,
+    Map<String, dynamic>? filters,
+  }) async {
+    try {
+      final result = await _remoteDataSource.getAll(
+        limit: limit,
+        offset: offset,
+        filters: filters,
+      );
+      return result.fold(
+        (failure) => Left(failure),
+        (models) => Right(models.map((m) => m.toEntity()).toList()),
+      );
+    } catch (e, stackTrace) {
+      return Left(
+        UnknownFailure(
+          message: '获取用户列表失败: $e',
+          originalError: e,
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<Either<Failure, UserEntity>> create(UserEntity entity) async {
+    try {
+      final model = entity.toModel();
+      final result = await _remoteDataSource.create(model);
+      return result.fold(
+        (failure) => Left(failure),
+        (model) async {
+          await _localDataSource.cache(model);
+          return Right(model.toEntity());
+        },
+      );
+    } catch (e, stackTrace) {
+      return Left(
+        UnknownFailure(
+          message: '创建用户失败: $e',
+          originalError: e,
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<Either<Failure, UserEntity>> update(UserEntity entity) async {
+    try {
+      final model = entity.toModel();
+      final result = await _remoteDataSource.update(model);
+      return result.fold(
+        (failure) => Left(failure),
+        (model) async {
+          await _localDataSource.cache(model);
+          return Right(model.toEntity());
+        },
+      );
+    } catch (e, stackTrace) {
+      return Left(
+        UnknownFailure(
+          message: '更新用户失败: $e',
+          originalError: e,
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> delete(String id) async {
+    try {
+      final result = await _remoteDataSource.delete(id);
+      return result.fold(
+        (failure) => Left(failure),
+        (_) async {
+          await _localDataSource.remove(id);
+          return Right(null);
+        },
+      );
+    } catch (e, stackTrace) {
+      return Left(
+        UnknownFailure(
+          message: '删除用户失败: $e',
+          originalError: e,
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<Either<Failure, bool>> exists(String id) async {
+    try {
+      // 先检查本地
+      final localExists = await _localDataSource.exists(id);
+      if (localExists) {
+        return Right(true);
+      }
+      // 再检查远程
+      return await _remoteDataSource.exists(id);
+    } catch (e, stackTrace) {
+      return Left(
+        UnknownFailure(
+          message: '检查用户是否存在失败: $e',
+          originalError: e,
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<Either<Failure, UserEntity?>> getByEmail(String email) async {
+    try {
+      final result = await _remoteDataSource.getByEmail(email);
+      return result.fold(
+        (failure) => Left(failure),
+        (model) => Right(model?.toEntity()),
+      );
+    } catch (e, stackTrace) {
+      return Left(
+        UnknownFailure(
+          message: '根据邮箱获取用户失败: $e',
+          originalError: e,
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<Either<Failure, UserEntity?>> getByUsername(String username) async {
+    try {
+      final result = await _remoteDataSource.getByUsername(username);
+      return result.fold(
+        (failure) => Left(failure),
+        (model) => Right(model?.toEntity()),
+      );
+    } catch (e, stackTrace) {
+      return Left(
+        UnknownFailure(
+          message: '根据用户名获取用户失败: $e',
+          originalError: e,
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<UserEntity>>> search({
+    required String query,
+    int? limit,
+    int? offset,
+  }) async {
+    try {
+      final result = await _remoteDataSource.search(
+        query: query,
+        limit: limit,
+        offset: offset,
+      );
+      return result.fold(
+        (failure) => Left(failure),
+        (models) => Right(models.map((m) => m.toEntity()).toList()),
+      );
+    } catch (e, stackTrace) {
+      return Left(
+        UnknownFailure(
+          message: '搜索用户失败: $e',
+          originalError: e,
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> updateLastLogin(String userId) async {
+    try {
+      return await _remoteDataSource.updateLastLogin(userId);
+    } catch (e, stackTrace) {
+      return Left(
+        UnknownFailure(
+          message: '更新最后登录时间失败: $e',
+          originalError: e,
+        ),
+      );
+    }
+  }
+}

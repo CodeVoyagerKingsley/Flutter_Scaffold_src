@@ -1,0 +1,51 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'user_model.freezed.dart';
+part 'user_model.g.dart';
+
+/// 用户数据模型
+/// 对应 API 返回的数据结构
+@freezed
+class UserModel with _$UserModel {
+  const factory UserModel({
+    required String id,
+    required String email,
+    required String name,
+    String? avatarUrl,
+    required String createdAt,
+    required String updatedAt,
+    @Default(false) bool isActive,
+    @Default([]) List<String> roles,
+  }) = _UserModel;
+
+  factory UserModel.fromJson(Map<String, dynamic> json) =>
+      _$UserModelFromJson(json);
+}
+
+/// 用户实体扩展：转换为领域实体
+extension UserModelX on UserModel {
+  UserEntity toEntity() {
+    return UserEntity(
+      id: id,
+      email: email,
+      name: name,
+      avatarUrl: avatarUrl,
+      createdAt: DateTime.parse(createdAt),
+      updatedAt: DateTime.parse(updatedAt),
+    );
+  }
+}
+
+/// 用户实体扩展：转换为数据模型
+extension UserEntityX on UserEntity {
+  UserModel toModel() {
+    return UserModel(
+      id: id,
+      email: email,
+      name: name,
+      avatarUrl: avatarUrl,
+      createdAt: createdAt.toIso8601String(),
+      updatedAt: updatedAt.toIso8601String(),
+    );
+  }
+}

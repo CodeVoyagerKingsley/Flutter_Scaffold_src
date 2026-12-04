@@ -1,0 +1,70 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../viewmodels/counter_viewmodel.dart';
+
+/// 计数器页面
+/// 简单的加减计数器示例
+class CounterPage extends StatelessWidget {
+  const CounterPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('{{DisplayName}}'),
+        centerTitle: true,
+      ),
+      body: Center(
+        child: Consumer<CounterViewModel>(
+          builder: (context, viewModel, child) {
+            return Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  '计数器',
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  '${viewModel.count}',
+                  style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                ),
+                const SizedBox(height: 32),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    FloatingActionButton(
+                      heroTag: 'decrement',
+                      onPressed: () => context.read<CounterViewModel>().decrement(),
+                      child: const Icon(Icons.remove),
+                    ),
+                    const SizedBox(width: 24),
+                    FloatingActionButton(
+                      heroTag: 'reset',
+                      onPressed: () => context.read<CounterViewModel>().reset(),
+                      child: const Icon(Icons.refresh),
+                    ),
+                    const SizedBox(width: 24),
+                    FloatingActionButton(
+                      heroTag: 'increment',
+                      onPressed: () => context.read<CounterViewModel>().increment(),
+                      child: const Icon(Icons.add),
+                    ),
+                  ],
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+// Project: {{ProjectName}}
+// Organization: {{Organization}}
+// Version: {{Version}}

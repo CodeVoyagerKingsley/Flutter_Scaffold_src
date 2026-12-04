@@ -1,0 +1,61 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fpdart/fpdart.dart';
+
+import '../../../domain/entities/base_entity.dart';
+import '../../../domain/usecases/get_user_usecase.dart';
+import '../../../core/errors/failures.dart';
+
+part 'user_event.dart';
+part 'user_state.dart';
+
+/// 用户 BLoC
+/// 管理用户相关状态
+class UserBloc extends Bloc<UserEvent, UserState> {
+  final GetUserUseCase _getUserUseCase;
+
+  UserBloc(this._getUserUseCase) : super(const UserState.initial()) {
+    on<UserEvent>((event, emit) async {
+      await event.map(
+        loaded: (e) => _onLoaded(e, emit),
+        refresh: (e) => _onRefresh(e, emit),
+        updateProfile: (e) => _onUpdateProfile(e, emit),
+      );
+    });
+  }
+
+  Future<void> _onLoaded(UserLoaded event, Emitter<UserState> emit) async {
+    emit(const UserState.loading());
+
+    // 实际项目中应从本地存储获取当前用户 ID
+    const userId = 'current_user';
+
+    final result = await _getUserUseCase(userId);
+    result.fold(
+      (failure) => emit(UserState.error(failure.message)),
+      (user) => emit(UserState.loaded(user)),
+    );
+  }
+
+  Future<void> _onRefresh(UserRefresh event, Emitter<UserState> emit) async {
+    const userId = 'current_user';
+    final result = await _getUserUseCase(userId);
+    result.fold(
+      (failure) => emit(UserState.error(failure.message)),
+      (user) => emit(UserState.loaded(user)),
+    );
+  }
+
+  Future<void> _onUpdateProfile(UserUpdateProfile event, Emitter<UserState> emit) async {
+    // 实际项目中应调用 UpdateProfileUseCase
+    // 暂时直接更新状态
+    if (state is UserLoaded) {
+      final currentUser = (state as UserLoaded).user;
+      final updatedUser = currentUser.copyWith(
+        name: event.name,
+        email: event.email,
+        avatarUrl: event.avatarUrl,
+      );
+      emit(UserState.loaded(updatedUser));
+    }
+  }
+}

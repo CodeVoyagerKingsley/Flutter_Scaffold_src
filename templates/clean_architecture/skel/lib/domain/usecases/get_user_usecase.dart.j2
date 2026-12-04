@@ -1,0 +1,85 @@
+import 'package:fpdart/fpdart.dart';
+
+import '../entities/base_entity.dart';
+import '../repositories/user_repository.dart';
+import '../../core/errors/failures.dart';
+
+/// 获取用户用例
+/// 封装获取单个用户的业务逻辑
+class GetUserUseCase {
+  final UserRepository _repository;
+
+  const GetUserUseCase(this._repository);
+
+  /// 根据 ID 获取用户
+  Future<Either<Failure, UserEntity>> call(String userId) {
+    // 业务规则验证
+    if (userId.isEmpty) {
+      return Future.value(
+        Left(
+          ValidationFailure(
+            message: '用户 ID 不能为空',
+            code: 'INVALID_USER_ID',
+          ),
+        ),
+      );
+    }
+
+    return _repository.getById(userId);
+  }
+}
+
+/// 登录用例
+/// 封装用户登录业务逻辑
+class LoginUseCase {
+  final UserRepository _repository;
+
+  const LoginUseCase(this._repository);
+
+  /// 执行登录
+  Future<Either<Failure, UserEntity>> call({
+    required String email,
+    required String password,
+  }) {
+    // 业务规则验证
+    if (email.isEmpty || !email.contains('@')) {
+      return Future.value(
+        Left(
+          ValidationFailure(
+            message: '请输入有效的邮箱地址',
+            code: 'INVALID_EMAIL',
+          ),
+        ),
+      );
+    }
+
+    if (password.length < 6) {
+      return Future.value(
+        Left(
+          ValidationFailure(
+            message: '密码长度不能少于 6 位',
+            code: 'INVALID_PASSWORD',
+          ),
+        ),
+      );
+    }
+
+    return _repository.getByEmail(email).then((result) {
+      return result.fold(
+        (failure) => Left(failure),
+        (user) {
+          if (user == null) {
+            return Left(
+              AuthFailure(
+                message: '用户不存在',
+                code: 'USER_NOT_FOUND',
+              ),
+            );
+          }
+          // 这里应该验证密码哈希，实际项目中由认证服务处理
+          return Right(user);
+        },
+      );
+    });
+  }
+}

@@ -1,0 +1,81 @@
+import 'package:fpdart/fpdart.dart';
+import 'package:drift/drift.dart';
+
+import '../models/user_model.dart';
+import '../../core/errors/failures.dart';
+
+/// 本地用户数据源
+/// 基于 Drift (SQLite) 实现缓存
+class UserLocalDataSource {
+  final Database _database;
+
+  UserLocalDataSource(this._database);
+
+  /// 从缓存获取用户
+  Future<Either<Failure, UserEntity>> getById(String id) async {
+    try {
+      final query = _database.select(_database.users)..where((u) => u.id.equals(id));
+      final result = await query.getSingleOrNull();
+      if (result == null) {
+        return Left(
+          CacheFailure(message: '用户不存在于缓存', code: 'NOT_FOUND'),
+        );
+      }
+      return Right(_mapToEntity(result));
+    } catch (e, stackTrace) {
+      return Left(
+        CacheFailure(
+          message: '读取缓存失败: $e',
+          originalError: e,
+        ),
+      );
+    }
+  }
+
+  /// 缓存用户
+  Future<void> cache(UserModel model) async {
+    await _database.into(_database.users).insertOnConflictUpdate(
+      UsersCompanion.insert(
+        id: model.id,
+        email: model.email,
+        name: model.name,
+        avatarUrl: Value(model.avatarUrl),
+        createdAt: model.createdAt,
+        updatedAt: model.updatedAt,
+        isActive: Value(model.isActive),
+        roles: Value(model.roles.join(',')),
+      ),
+    );
+  }
+
+  /// 移除缓存
+  Future<void> remove(String id) async {
+    await (_database.delete(_database.users)..where((u) => u.id.equals(id))).go();
+  }
+
+  /// 检查是否存在
+  Future<bool> exists(String id) async {
+    final query = _database.select(_database.users)..where((u) => u.id.equals(id));
+    final result = await query.getSingleOrNull();
+    return result != null;
+  }
+
+  /// 映射数据库行到实体
+  UserEntity _mapToEntity(UserModelData data) {
+    return UserEntity(
+      id: data.id,
+      email: data.email,
+      name: data.name,
+      avatarUrl: data.avatarUrl,
+      createdAt: DateTime.parse(data.createdAt),
+      updatedAt: DateTime.parse(data.updatedAt),
+    );
+  }
+}
+
+/// Drift 数据库表定义（需在独立文件中定义）
+/// 此处仅作示例，实际使用时需在单独文件中定义
+/// @UseMigrations()
+/// class Database extends _$Database {
+///   Database() : super(_openConnection());
+/// }

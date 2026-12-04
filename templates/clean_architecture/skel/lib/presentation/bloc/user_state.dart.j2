@@ -1,0 +1,48 @@
+part of 'user_bloc.dart';
+
+/// 用户状态基类
+sealed class UserState {
+  const UserState();
+
+  /// 初始状态
+  const factory UserState.initial() = UserInitial;
+
+  /// 加载中
+  const factory UserState.loading() = UserLoading;
+
+  /// 加载成功
+  const factory UserState.loaded(UserEntity user) = UserLoaded;
+
+  /// 错误
+  const factory UserState.error(String message) = UserError;
+}
+
+/// 初始状态
+class UserInitial extends UserState {
+  const UserInitial();
+}
+
+/// 加载中状态
+class UserLoading extends UserState {
+  const UserLoading();
+}
+
+/// 加载成功状态
+class UserLoaded extends UserState {
+  final UserEntity user;
+
+  const UserLoaded(this.user);
+
+  @override
+  List<Object?> get props => [user];
+}
+
+/// 错误状态
+class UserError extends UserState {
+  final String message;
+
+  const UserError(this.message);
+
+  @override
+  List<Object?> get props => [message];
+}

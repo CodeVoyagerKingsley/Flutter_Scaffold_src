@@ -1,0 +1,67 @@
+import 'package:flutter/material.dart';
+
+/// 用户头像组件
+/// 支持网络图片、首字母占位、加载状态
+class UserAvatar extends StatelessWidget {
+  final String name;
+  final String? avatarUrl;
+  final double radius;
+  final Color? backgroundColor;
+  final Color? foregroundColor;
+
+  const UserAvatar({
+    super.key,
+    required this.name,
+    this.avatarUrl,
+    this.radius = 24,
+    this.backgroundColor,
+    this.foregroundColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final initials = _getInitials(name);
+    final bgColor = backgroundColor ?? Theme.of(context).colorScheme.primaryContainer;
+    final fgColor = foregroundColor ?? Theme.of(context).colorScheme.onPrimaryContainer;
+
+    if (avatarUrl != null && avatarUrl!.isNotEmpty) {
+      return CircleAvatar(
+        radius: radius,
+        backgroundColor: bgColor,
+        backgroundImage: NetworkImage(avatarUrl!),
+        onBackgroundImageError: (_, __) => _buildInitialsAvatar(context, initials, bgColor, fgColor),
+        child: null,
+      );
+    }
+
+    return _buildInitialsAvatar(context, initials, bgColor, fgColor);
+  }
+
+  Widget _buildInitialsAvatar(
+    BuildContext context,
+    String initials,
+    Color bgColor,
+    Color fgColor,
+  ) {
+    return CircleAvatar(
+      radius: radius,
+      backgroundColor: bgColor,
+      child: Text(
+        initials,
+        style: TextStyle(
+          fontSize: radius * 0.7,
+          fontWeight: FontWeight.bold,
+          color: fgColor,
+        ),
+      ),
+    );
+  }
+
+  String _getInitials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+'));
+    if (parts.length == 1) {
+      return parts[0].substring(0, 1).toUpperCase();
+    }
+    return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+  }
+}

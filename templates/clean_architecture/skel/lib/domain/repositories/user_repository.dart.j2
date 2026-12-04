@@ -1,0 +1,24 @@
+import 'package:fpdart/fpdart.dart';
+
+import '../../core/errors/failures.dart';
+import '../entities/base_entity.dart';
+
+/// 用户仓库接口
+/// 定义用户相关的数据操作契约
+abstract class UserRepository extends BaseRepository<UserEntity, String> {
+  /// 根据邮箱查找用户
+  Future<Either<Failure, UserEntity?>> getByEmail(String email);
+
+  /// 根据用户名查找用户
+  Future<Either<Failure, UserEntity?>> getByUsername(String username);
+
+  /// 搜索用户
+  Future<Either<Failure, List<UserEntity>>> search({
+    required String query,
+    int? limit,
+    int? offset,
+  });
+
+  /// 更新用户最后登录时间
+  Future<Either<Failure, void>> updateLastLogin(String userId);
+}

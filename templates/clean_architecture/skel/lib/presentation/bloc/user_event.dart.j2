@@ -1,0 +1,42 @@
+part of 'user_bloc.dart';
+
+/// 用户事件基类
+sealed class UserEvent {
+  const UserEvent();
+
+  /// 初始加载
+  const factory UserEvent.loaded() = UserLoaded;
+
+  /// 刷新
+  const factory UserEvent.refresh() = UserRefresh;
+
+  /// 更新个人资料
+  const factory UserEvent.updateProfile({
+    required String name,
+    required String email,
+    String? avatarUrl,
+  }) = UserUpdateProfile;
+}
+
+/// 初始加载事件
+class UserLoaded extends UserEvent {
+  const UserLoaded();
+}
+
+/// 刷新事件
+class UserRefresh extends UserEvent {
+  const UserRefresh();
+}
+
+/// 更新个人资料事件
+class UserUpdateProfile extends UserEvent {
+  final String name;
+  final String email;
+  final String? avatarUrl;
+
+  const UserUpdateProfile({
+    required this.name,
+    required this.email,
+    this.avatarUrl,
+  });
+}

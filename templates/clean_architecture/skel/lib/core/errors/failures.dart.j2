@@ -1,0 +1,76 @@
+import 'package:dartz/dartz.dart';
+import 'package:equatable/equatable.dart';
+
+/// 应用层面的失败类型
+/// 使用 dartz 的 Either 进行错误处理
+abstract class Failure extends Equatable {
+  final String message;
+  final int? code;
+  final dynamic originalError;
+
+  const Failure({
+    required this.message,
+    this.code,
+    this.originalError,
+  });
+
+  @override
+  List<Object?> get props => [message, code, originalError];
+}
+
+/// 服务器错误
+class ServerFailure extends Failure {
+  const ServerFailure({
+    required super.message,
+    super.code,
+    super.originalError,
+  });
+}
+
+/// 缓存/本地存储错误
+class CacheFailure extends Failure {
+  const CacheFailure({
+    required super.message,
+    super.code,
+    super.originalError,
+  });
+}
+
+/// 网络连接错误
+class NetworkFailure extends Failure {
+  const NetworkFailure({
+    required super.message,
+    super.code,
+    super.originalError,
+  });
+}
+
+/// 权限/认证错误
+class AuthFailure extends Failure {
+  const AuthFailure({
+    required super.message,
+    super.code,
+    super.originalError,
+  });
+}
+
+/// 验证错误
+class ValidationFailure extends Failure {
+  const ValidationFailure({
+    required super.message,
+    super.code,
+    super.originalError,
+  });
+}
+
+/// 未知错误
+class UnknownFailure extends Failure {
+  const UnknownFailure({
+    required super.message,
+    super.code,
+    super.originalError,
+  });
+}
+
+/// 类型别名：成功时返回右侧值，失败时返回左侧 Failure
+typedef Result<T> = Either<Failure, T>;

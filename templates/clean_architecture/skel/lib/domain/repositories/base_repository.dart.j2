@@ -1,0 +1,29 @@
+import 'package:fpdart/fpdart.dart';
+
+import '../../core/errors/failures.dart';
+
+/// 仓库接口基类
+/// 定义通用的 CRUD 操作签名
+abstract class BaseRepository<T, ID> {
+  /// 获取单个实体
+  Future<Either<Failure, T>> getById(ID id);
+
+  /// 获取所有实体
+  Future<Either<Failure, List<T>>> getAll({
+    int? limit,
+    int? offset,
+    Map<String, dynamic>? filters,
+  });
+
+  /// 创建实体
+  Future<Either<Failure, T>> create(T entity);
+
+  /// 更新实体
+  Future<Either<Failure, T>> update(T entity);
+
+  /// 删除实体
+  Future<Either<Failure, void>> delete(ID id);
+
+  /// 检查是否存在
+  Future<Either<Failure, bool>> exists(ID id);
+}

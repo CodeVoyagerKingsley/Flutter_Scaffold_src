@@ -1,0 +1,135 @@
+import 'package:fpdart/fpdart.dart';
+import 'package:retrofit/retrofit.dart';
+import 'package:dio/dio.dart';
+
+import '../models/user_model.dart';
+import '../../core/errors/failures.dart';
+
+part 'user_remote_datasource.g.dart';
+
+/// 远程用户数据源
+/// 基于 Retrofit + Dio 实现 API 调用
+@RestApi(baseUrl: '')
+abstract class UserRemoteDataSource {
+  factory UserRemoteDataSource(Dio dio, {String baseUrl}) = _UserRemoteDataSource;
+
+  /// 获取单个用户
+  @GET('/users/{id}')
+  Future<Either<Failure, UserModel>> getById(@Path() String id);
+
+  /// 获取用户列表
+  @GET('/users')
+  Future<Either<Failure, List<UserModel>>> getAll({
+    @Query('limit') int? limit,
+    @Query('offset') int? offset,
+    @Queries() Map<String, dynamic>? filters,
+  });
+
+  /// 创建用户
+  @POST('/users')
+  Future<Either<Failure, UserModel>> create(@Body() UserModel model);
+
+  /// 更新用户
+  @PUT('/users/{id}')
+  Future<Either<Failure, UserModel>> update(
+    @Path() String id,
+    @Body() UserModel model,
+  );
+
+  /// 删除用户
+  @DELETE('/users/{id}')
+  Future<Either<Failure, void>> delete(@Path() String id);
+
+  /// 根据邮箱获取用户
+  @GET('/users/by-email/{email}')
+  Future<Either<Failure, UserModel?>> getByEmail(@Path() String email);
+
+  /// 根据用户名获取用户
+  @GET('/users/by-username/{username}')
+  Future<Either<Failure, UserModel?>> getByUsername(@Path() String username);
+
+  /// 搜索用户
+  @GET('/users/search')
+  Future<Either<Failure, List<UserModel>>> search({
+    @Query('q') required String query,
+    @Query('limit') int? limit,
+    @Query('offset') int? offset,
+  });
+
+  /// 更新最后登录时间
+  @PATCH('/users/{id}/last-login')
+  Future<Either<Failure, void>> updateLastLogin(@Path() String id);
+
+  /// 检查用户是否存在
+  @HEAD('/users/{id}')
+  Future<Either<Failure, bool>> exists(@Path() String id);
+}
+
+/// Dio 异常转 Failure 扩展
+extension DioExceptionX on DioException {
+  Failure toFailure() {
+    switch (type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+        return NetworkFailure(
+          message: '网络请求超时',
+          code: 'TIMEOUT',
+          originalError: this,
+        );
+      case DioExceptionType.connectionError:
+        return NetworkFailure(
+          message: '网络连接失败',
+          code: 'CONNECTION_ERROR',
+          originalError: this,
+        );
+      case DioExceptionType.badResponse:
+        final statusCode = response?.statusCode ?? 0;
+        final message = response?.data?['message'] ?? '服务器错误';
+        if (statusCode == 401) {
+          return AuthFailure(
+            message: '认证已过期，请重新登录',
+            code: 'UNAUTHORIZED',
+            originalError: this,
+          );
+        }
+        if (statusCode == 403) {
+          return AuthFailure(
+            message: '权限不足',
+            code: 'FORBIDDEN',
+            originalError: this,
+          );
+        }
+        if (statusCode == 404) {
+          return ServerFailure(
+            message: '资源不存在',
+            code: 'NOT_FOUND',
+            originalError: this,
+          );
+        }
+        if (statusCode >= 500) {
+          return ServerFailure(
+            message: '服务器内部错误',
+            code: 'SERVER_ERROR',
+            originalError: this,
+          );
+        }
+        return ServerFailure(
+          message: message,
+          code: statusCode.toString(),
+          originalError: this,
+        );
+      case DioExceptionType.cancel:
+        return NetworkFailure(
+          message: '请求已取消',
+          code: 'CANCELLED',
+          originalError: this,
+        );
+      default:
+        return UnknownFailure(
+          message: '网络错误: $message',
+          originalError: this,
+        );
+    }
+  }
+}
