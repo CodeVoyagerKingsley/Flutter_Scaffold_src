@@ -34,6 +34,7 @@ jobs:
           pip install -e ".[dev]"
           python -c "import cfonts; print('cfonts OK')"
           python -c "import jinja2; print('jinja2 OK')"
+          python -c "import pytest_asyncio; print('pytest-asyncio OK')"
 
       - name: Run Python tests (exclude slow)
         run: python -m pytest tests/ -m "not slow" -v
@@ -133,6 +134,7 @@ jobs:
           pip install -e ".[dev]"
           python -c "import cfonts; print('cfonts OK')"
           python -c "import jinja2; print('jinja2 OK')"
+          python -c "import pytest_asyncio; print('pytest-asyncio OK')"
 
       - name: Run version consistency check
         run: python scripts/version_check.py
@@ -163,6 +165,7 @@ jobs:
           pip install -e ".[dev]"
           python -c "import cfonts; print('cfonts OK')"
           python -c "import jinja2; print('jinja2 OK')"
+          python -c "import pytest_asyncio; print('pytest-asyncio OK')"
 
       - name: Run mutation testing
         run: |
