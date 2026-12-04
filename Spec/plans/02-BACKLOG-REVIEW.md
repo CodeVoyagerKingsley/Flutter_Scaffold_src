@@ -56,6 +56,9 @@
 - [x] P3 | 终端编码探测抽象层：encoding.py（仅诊断，不改写入路径）+ console.py 保持 GBKSafeWriter + subprocess.py 显式编码参数 | 内部讨论 | commit HEAD | 测试 test_never_007.py 全通过 + scripts/ci_guards.py --skip-tests 全通过 | 2026-12-03
 - [x] P3 | 网络探测顺序降级策略：Google TLS 通 → 官方源；失败 → flutter-io.cn 环境变量 → 测 storage.flutter-io.cn；失败 → 清华源；失败 → 阿里源 | 内部讨论 | commit HEAD | 测试 test_network_probe.py 全通过 + scripts/ci_guards.py --skip-tests 全通过 | 2026-12-04
 - [x] P3 | 交互模式网络探测选项：向导新增步骤 8/9「网络探测设置」，默认开启（利用降级策略），用户可选跳过，摘要显示状态 | 内部讨论 | commit HEAD | 测试 test_commands_doctor.py 58 passed + smoke test 无 VPN 通过 | 2026-12-04
+- [x] P3 | 交互模式创建成功需用户确认：dispatcher.py create 分支成功时 Prompt.ask 等待回车 | 内部讨论 | commit 1c7c093 | 测试 smoke test 通过 + 全量 431 passed | 2026-12-04
+- [x] P3 | 发版核对清单 CHECKLIST.md：自动化守门/核心回归/文档同步/版本元数据/变更提交 5 类 | 内部讨论 | commit 1c7c093 | 文档审查通过 | 2026-12-04
+- [x] P3 | 归档时间戳强制规范：BS-008 要求 shell date 取真实时间，流水账按 HH:MM 记录 | 内部讨论 | commit 1c7c093 | 文档审查通过 | 2026-12-04
 - [ ] P3 | CI 守门脚本：gen_api_docs.py + version_check.py + plan_lint_v2.py + 白名单/黑名单校验统一入口 | 内部讨论 | 1d
 - [ ] P3 | 版本号单一化：version.txt + pyproject.toml dynamic + sync脚本 + CI一致性检查 | 内部讨论 | 0.5d
 
@@ -99,5 +102,8 @@
 - [x] P3 | 终端编码探测抽象层：encoding.py（仅诊断，不改写入路径）+ console.py 保持 GBKSafeWriter + subprocess.py 显式编码参数 | commit HEAD | 测试 test_never_007.py 全通过 + scripts/ci_guards.py --skip-tests 全通过 | 2026-12-03
 - [x] P3 | 网络探测顺序降级策略：Google TLS 通 → 官方源；失败 → flutter-io.cn 环境变量 → 测 storage.flutter-io.cn；失败 → 清华源；失败 → 阿里源 | commit HEAD | 测试 test_network_probe.py 全通过 + scripts/ci_guards.py --skip-tests 全通过 | 2026-12-04
 - [x] P3 | 交互模式网络探测选项：向导新增步骤 8/9「网络探测设置」，默认开启（利用降级策略），用户可选跳过，摘要显示状态 | commit HEAD | 测试 test_commands_doctor.py 58 passed + smoke test 无 VPN 通过 | 2026-12-04
+- [x] P3 | 交互模式创建成功需用户确认：dispatcher.py create 分支成功时 Prompt.ask 等待回车 | commit 1c7c093 | 测试 smoke test 通过 + 全量 431 passed | 2026-12-04
+- [x] P3 | 发版核对清单 CHECKLIST.md：自动化守门/核心回归/文档同步/版本元数据/变更提交 5 类 | commit 1c7c093 | 文档审查通过 | 2026-12-04
+- [x] P3 | 归档时间戳强制规范：BS-008 要求 shell date 取真实时间，流水账按 HH:MM 记录 | commit 1c7c093 | 文档审查通过 | 2026-12-04
 
 ---：完成任务后在"完成记录"表中追加行，勾选 `- [x]`，附 commit hash + 对应测试，保持文件仅追加不回改。

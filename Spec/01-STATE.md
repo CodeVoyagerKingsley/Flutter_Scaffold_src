@@ -108,6 +108,9 @@
 62. **网络探测顺序降级策略**：Google TLS 通 → 官方源；失败 → flutter-io.cn 环境变量 → 测 storage.flutter-io.cn；失败 → 清华源；失败 → 阿里源；全挂 → 友好报错
 63. **交互模式网络探测选项**：向导新增步骤 8/9「网络探测设置」，默认开启（利用降级策略），用户可选跳过，摘要显示状态
 64. **Smoke test 无 VPN 通过**：移除 `--no-network-probe`，验证降级策略自动生效（Google 失败 → 自动降级到 cn-official）
+65. **交互模式创建成功需用户确认**：`cli/dispatcher.py` create 分支成功时 `Prompt.ask("\n按回车键返回主菜单")`，修复自动返回主菜单体验问题
+66. **发版核对清单**：新增 `CHECKLIST.md` 涵盖自动化守门/核心回归/文档同步/版本元数据/变更提交 5 大类
+67. **归档时间戳强制规范**：`AI_SESSION_BOOTSTRAP.md` BS-008 要求 `shell date` 取真实时间，流水账按 `HH:MM 事件` 记录
 
 ## 下一步计划
 

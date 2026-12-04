@@ -134,6 +134,7 @@ pip install -e .
 - ❌ 不要用 `console.print()` 输出 ANSI 转义序列
 - ❌ 不要在交互向导每个步骤重印 banner
 - ❌ 不要漏掉子进程 `encoding='utf-8', errors='ignore'`
+- ❌ **交互模式创建成功后不得自动返回主菜单，必须提示用户按回车确认**（`cli/dispatcher.py` create 分支：成功分支也要 `Prompt.ask("\n按回车键返回主菜单")`）
 
 ---
 
@@ -141,14 +142,19 @@ pip install -e .
 
 > 每日开发结束需执行标准化归档，保持 Spec 文档体系同步。
 
-### 归档步骤（三步走）
+### 归档步骤（四步走）
 
-1. **拆分流水账**：将 `Spec/log/README.md` 按日期拆分为 `YYYY-MM-DD.md` 文件，存入 `Spec/log/`
-2. **重写索引**：将 `Spec/log/README.md` 重写为索引页，仅保留日期链接列表
-3. **更新文档**：同步更新 `01-STATE.md`（已修复问题）、`02-DECISIONS.md`（新增 ADR）、`03-NEVER-RETRY.md`（新增禁忌）
-4. **记录决策**：重大架构变更需在 `02-DECISIONS.md` 新增 ADR；新增禁忌在 `03-NEVER-RETRY.md` 追加 NEVER-XXX
+1. **获取当前时间戳**：执行 `shell date` 命令获取 `YYYY-MM-DD HH:MM`，**严禁手写/推测时间**
+   - Windows PowerShell：`Get-Date -Format "yyyy-MM-dd HH:mm"`
+   - 记录为 `归档时间：2026-12-04 14:32` 写入流水账文件头
+2. **拆分流水账**：将 `Spec/log/README.md` 按日期拆分为 `YYYY-MM-DD.md` 文件，存入 `Spec/log/`
+   - 文件名必须与 `shell date` 获取的日期一致（如 `2026-12-04.md`）
+   - 内容按 **真实时间顺序** 记录（上午/中午/下午/晚间改为 `HH:MM 事件`）
+3. **重写索引**：将 `Spec/log/README.md` 重写为索引页，仅保留日期链接列表
+4. **更新文档**：同步更新 `01-STATE.md`（已修复问题）、`02-DECISIONS.md`（新增 ADR）、`03-NEVER-RETRY.md`（新增禁忌）
+5. **记录决策**：重大架构变更需在 `02-DECISIONS.md` 新增 ADR；新增禁忌在 `03-NEVER-RETRY.md` 追加 NEVER-XXX
 
-> 原则：仅追加不回改，单文件不超 500 行，按日期分文件存储。
+> 原则：仅追加不回改，单文件不超 500 行，按日期分文件存储。**时间戳以 `shell date` 为准，不得事后补写/修改**。
 
 ---
 
