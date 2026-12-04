@@ -22,6 +22,7 @@ class ProjectConfig:
     modules: List[str] = field(default_factory=list)
     auto_deps: bool = True
     verify_analyze: bool = True
+    network_probe: bool = True
     icon_path: str = ""
     dry_run: bool = False
     no_interaction: bool = False

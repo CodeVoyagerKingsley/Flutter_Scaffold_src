@@ -25,7 +25,7 @@ def get_version():
         raise ValueError(f"无法从 {VERSION_FILE} 解析 __version__")
     return match.group(1)
 
-# 简单替换目标（README badges + pyproject.toml）
+# 简单替换目标（README badges + pyproject.toml + setup.py + main.py）
 SIMPLE_TARGETS = [
     {
         "path": ROOT / "README.md",
@@ -44,6 +44,18 @@ SIMPLE_TARGETS = [
         "pattern": r'(version\s*=\s*")[0-9]+\.[0-9]+\.[0-9]+(")',
         "repl": r'\g<1>{version}\g<2>',
         "desc": "pyproject.toml version"
+    },
+    {
+        "path": ROOT / "setup.py",
+        "pattern": r'(version\s*=\s*")[0-9]+\.[0-9]+\.[0-9]+(")',
+        "repl": r'\g<1>{version}\g<2>',
+        "desc": "setup.py version"
+    },
+    {
+        "path": ROOT / "src" / "flutter_scaffold" / "main.py",
+        "pattern": r'(版本:\s*)[0-9]+\.[0-9]+\.[0-9]+',
+        "repl": r'\g<1>{version}',
+        "desc": "main.py version docstring"
     },
 ]
 

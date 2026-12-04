@@ -118,10 +118,12 @@ ALLOWED_EXPORTS = {
         "NetworkProbe", "HTTPProbe", "ProbeCache", "ProbeResult",
         "ProbeAttempt", "Source", "SourceType", "FailureReason", "Region",
         "RegionDetector", "probe_network", "setup_network_env",
-        "CHINA_SOURCES", "OVERSEA_SOURCES",
+        "MIRRORS", "CHINA_SOURCES", "OVERSEA_SOURCES",
+        "probe_network", "setup_network_env",
         "NetworkProbe.probe_all", "NetworkProbe.get_sources",
         "NetworkProbe.probe_single", "NetworkProbe.probe_source",
-        "HTTPProbe.probe_url", "ProbeCache.set", "ProbeCache.get",
+        "HTTPProbe.probe_url", "HTTPProbe.probe_storage_url",
+        "HTTPProbe.probe_tls_handshake", "ProbeCache.set", "ProbeCache.get",
         "RegionDetector.detect", "test"
     },
     "flutter_scaffold.utils.pubget_parser": {
@@ -168,6 +170,7 @@ REQUIRED_EXPORTS = {
         "NetworkProbe", "HTTPProbe", "ProbeCache", "ProbeResult",
         "ProbeAttempt", "Source", "SourceType", "FailureReason", "Region",
         "RegionDetector", "probe_network", "setup_network_env",
+        "MIRRORS",
     },
     "flutter_scaffold.utils.pubget_parser": {
         "parse_pubget_output", "map_to_failure_reason",

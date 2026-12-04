@@ -247,6 +247,11 @@ def run_interactive_mode() -> int:
                     from ..creators.project import ProjectCreator
                     creator = ProjectCreator(config, console)
                     success = creator.create()
+                    if not success:
+                        console.print("\n[red]项目创建失败，请查看上方错误信息[/red]")
+                    else:
+                        console.print("\n[green]项目创建成功！[/green]")
+                    Prompt.ask("\n按回车键返回主菜单")
                     continue
             elif action == "patch":
                 wizard = PatchWizard(console)
@@ -255,6 +260,9 @@ def run_interactive_mode() -> int:
                 except KeyboardInterrupt:
                     console.print("\n[yellow]已取消[/yellow]")
                     continue
+                if not success:
+                    console.print("\n[red]补丁操作失败，请查看上方错误信息[/red]")
+                    Prompt.ask("\n按回车键返回主菜单")
                 continue
             elif action == "verify":
                 from ..commands.verify import VerifyCommand

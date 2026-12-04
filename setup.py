@@ -18,7 +18,7 @@ with open("requirements.txt", "r", encoding="utf-8") as fh:
 
 setup(
     name="flutter_scaffold",
-    version="1.1.0",
+    version="1.2.0",
     author="Kingsley|Kaixin9611",
     author_email="1312144+KingsleyQi@user.noreply.gitee.com",
     description="Flutter 专用脚手架生成器 - 从零到可跑的 MVVM 项目一条龙",

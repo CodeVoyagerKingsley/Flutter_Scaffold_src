@@ -80,27 +80,35 @@ class ProjectCreator:
             self._show_dry_run_tree()
             return True
         
-        # 0. 网络探测（在 flutter create 之前）
-        self.console.print("[cyan]正在探测网络连通性...[/cyan]")
-        import asyncio
-        probe_result = asyncio.run(probe_network())
-        if not probe_result.success:
-            # 使用用户友好的错误信息
-            if probe_result.user_friendly_error:
-                print_error(probe_result.user_friendly_error)
-            else:
-                print_error(f"网络探测失败: {probe_result.error_reason}")
-                print_error("请检查网络连接、代理设置或 VPN 分流规则")
-                print_error("可通过 FLUTTER_SCAFFOLD_REGION=china|oversea 强制指定地域")
-            return False
-        
-        # 设置网络环境变量（优先级：用户环境变量 > 探测成功源 > 默认官方源）
-        network_env = setup_network_env(probe_result)
-        for key, value in network_env.items():
-            if key not in os.environ:
-                os.environ[key] = value
-        
-        self.console.print(f"[green]网络探测通过[/green] (源: {probe_result.source_used}, 延迟: {probe_result.latency_ms}ms)")
+        # 0. 网络探测（在 flutter create 之前），可通过 config.network_probe=False 跳过
+        if self.config.network_probe:
+            self.console.print("[cyan]正在探测网络连通性...[/cyan]")
+            import asyncio
+            # 清理探测缓存，避免旧的失败缓存影响当前探测
+            from ..utils.network import ProbeCache
+            cache = ProbeCache(ttl_seconds=0)
+            cache._cache = {}
+            cache._save()
+            probe_result = asyncio.run(probe_network())
+            if not probe_result.success:
+                # 使用用户友好的错误信息
+                if probe_result.user_friendly_error:
+                    print_error(probe_result.user_friendly_error)
+                else:
+                    print_error(f"网络探测失败: {probe_result.error_reason}")
+                    print_error("请检查网络连接、代理设置或 VPN 分流规则")
+                    print_error("可通过 FLUTTER_SCAFFOLD_REGION=china|oversea 强制指定地域")
+                return False
+            
+            # 设置网络环境变量（优先级：用户环境变量 > 探测成功源 > 默认官方源）
+            network_env = setup_network_env(probe_result)
+            for key, value in network_env.items():
+                if key not in os.environ:
+                    os.environ[key] = value
+            
+            self.console.print(f"[green]网络探测通过[/green] (源: {probe_result.source_used}, 延迟: {probe_result.latency_ms}ms)")
+        else:
+            self.console.print("[yellow]跳过网络探测[/yellow]")
         
         # 1. 检查目标目录
         target_dir = Path(self.config.project_root)
@@ -357,7 +365,9 @@ class ProjectCreator:
             return False
 
     def _write_pubspec(self):
-        """写入 pubspec.yaml 依赖"""
+        """写入 pubspec.yaml 依赖，动态注入兼容版本"""
+        from ..utils import get_flutter_dependency_versions
+        
         template_dir = Path(__file__).parent.parent.parent.parent / "templates" / self.config.template
         pubspec_deps_file = template_dir / "pubspec_deps.yaml"
         
@@ -378,7 +388,24 @@ class ProjectCreator:
         if "dependencies" in existing and "material_ui" in existing["dependencies"]:
             del existing["dependencies"]["material_ui"]
         
-        # 合并依赖
+        # 动态解析当前 Flutter 环境对应的依赖版本
+        dynamic_versions = get_flutter_dependency_versions()
+        
+        # 合并依赖：模板中的包名 + 动态版本
+        if "dependencies" in deps:
+            for pkg, version in deps["dependencies"].items():
+                # 如果模板中只写了包名（值为空或None），注入动态版本
+                if version is None or version == "" or version == "auto":
+                    existing.setdefault("dependencies", {})[pkg] = deps["dependencies"][pkg] = dynamic_versions.get(pkg, "")
+                else:
+                    existing.setdefault("dependencies", {})[pkg] = version
+        
+        # 强制注入核心依赖的动态版本（覆盖模板中的版本）
+        core_packages = ["intl", "flutter_svg", "provider", "dio", "go_router", "get_it", "flutter_animate", "animated_text_kit"]
+        for pkg in core_packages:
+            if pkg in dynamic_versions:
+                existing.setdefault("dependencies", {})[pkg] = dynamic_versions[pkg]
+        
         if "dependencies" in deps:
             existing.setdefault("dependencies", {}).update(deps["dependencies"])
         if "dev_dependencies" in deps:

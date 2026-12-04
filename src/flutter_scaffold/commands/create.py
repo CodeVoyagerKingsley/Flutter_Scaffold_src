@@ -35,6 +35,7 @@ class CreateCommand(BaseCommand):
         parser.add_argument("--no-auto-deps", dest="auto_deps", action="store_false")
         parser.add_argument("--verify-analyze", action="store_true", default=True, help="创建后 analyze 零容忍")
         parser.add_argument("--no-verify-analyze", dest="verify_analyze", action="store_false")
+        parser.add_argument("--no-network-probe", action="store_true", help="跳过网络探测（仅用于测试/离线环境）")
         parser.add_argument("--no-interaction", action="store_true", help="非交互模式")
         parser.add_argument("--gui-path", action="store_true", default=True, help="启用 GUI 文件夹选择")
         parser.add_argument("--no-gui-path", dest="gui_path", action="store_false")
@@ -88,6 +89,7 @@ class CreateCommand(BaseCommand):
             modules=args.modules.split(",") if args.modules else [],
             auto_deps=args.auto_deps,
             verify_analyze=args.verify_analyze,
+            network_probe=not args.no_network_probe,
             icon_path=args.icon or "",
             dry_run=args.dry_run,
             no_interaction=True,

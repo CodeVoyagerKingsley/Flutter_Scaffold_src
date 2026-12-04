@@ -101,12 +101,19 @@
 55. **CI 守门统一入口**：`scripts/ci_guards.py` 合并 gen_api_docs + version_check + plan_lint + 白名单/黑名单/必需导出，严格模式零容忍
 56. **版本号单一化**：`_version.py` 权威源 + `sync_version.py` 同步 pyproject.toml / README* / CHANGELOG，Pull/Push 双模式消费
 57. **编码修复全链路**：CI 子进程 UTF-8 强制、控制台 GBK-safe writer、ASCII 状态符号/盒绘、pytest 编码噪音消除
+58. **Doctor 命令测试覆盖率 96%**：删除重复 `_find_flutter()` 死代码，补全异常/回退/边界测试 21 例，修复 asyncio mock 冲突
+59. **CI 守门统一入口**：`scripts/ci_guards.py` 合并 gen_api_docs + version_check + plan_lint + 导出符号检查，严格模式零容忍
+60. **版本号单一化**：`_version.py` 权威源 + `sync_version.py` 双模式同步 + `version_check.py` 7 处一致性校验
+61. **终端编码探测抽象层**：`encoding.py` 仅诊断（CP 65001/936/437 映射），`console.py` 保持 GBKSafeWriter，`subprocess.py` 显式 utf-8 满足 NEVER-007
+62. **网络探测顺序降级策略**：Google TLS 通 → 官方源；失败 → flutter-io.cn 环境变量 → 测 storage.flutter-io.cn；失败 → 清华源；失败 → 阿里源；全挂 → 友好报错
+63. **交互模式网络探测选项**：向导新增步骤 8/9「网络探测设置」，默认开启（利用降级策略），用户可选跳过，摘要显示状态
+64. **Smoke test 无 VPN 通过**：移除 `--no-network-probe`，验证降级策略自动生效（Google 失败 → 自动降级到 cn-official）
 
 ## 下一步计划
 
-- 补充 `tests/` 目录与单元测试覆盖率 ≥ 80%（P3：`test_never_001~032.py` 已有，需增强核心模块覆盖）
-- 同步更新 `Spec/02-DECISIONS.md`（ADR-017~021 已并入）
-- 同步更新 `Spec/03-NEVER-RETRY.md`（NEVER-013~032 已并入）
+- 版本号单一化：`version.txt` 独立文件 + `pyproject.toml dynamic`（ADR-021 重评估条件 3）
+- `gen_api_docs.py` 自动化钩子（pre-commit/PR check）
+- 核心模块（creators/network/utils）单测覆盖率再提升
 - 运行 `python scripts/gen_api_docs.py` 同步 API 索引
 - 用户手动 `git add/commit/push` 归档提交
 

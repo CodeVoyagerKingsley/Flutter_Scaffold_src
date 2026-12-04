@@ -16,7 +16,14 @@ from .filesystem import pick_folder_gui, pick_file_gui
 from .network import (
     Region, SourceType, Source, ProbeAttempt, ProbeResult,
     FailureReason, ProbeCache, RegionDetector, HTTPProbe, NetworkProbe,
-    CHINA_SOURCES, OVERSEA_SOURCES, probe_network, setup_network_env,
+    probe_network, setup_network_env,
+)
+from .flutter_version import (
+    get_flutter_dependency_versions,
+    get_flutter_version,
+    get_flutter_version_obj,
+    FlutterVersionResolver,
+    FlutterVersion,
 )
 
 __all__ = [
@@ -31,5 +38,11 @@ __all__ = [
     # network module exports
     "Region", "SourceType", "Source", "ProbeAttempt", "ProbeResult",
     "FailureReason", "ProbeCache", "RegionDetector", "HTTPProbe", "NetworkProbe",
-    "CHINA_SOURCES", "OVERSEA_SOURCES", "probe_network", "setup_network_env",
+    "probe_network", "setup_network_env",
+    # flutter_version module exports
+    "get_flutter_dependency_versions",
+    "get_flutter_version",
+    "get_flutter_version_obj",
+    "FlutterVersionResolver",
+    "FlutterVersion",
 ]

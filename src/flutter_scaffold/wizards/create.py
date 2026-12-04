@@ -119,6 +119,7 @@ class CreateWizard:
             ("uac", "UAC 权限级别", self._step_uac),
             ("icon", "应用图标", self._step_icon),
             ("deps", "依赖策略", self._step_deps),
+            ("network", "网络探测", self._step_network),
             ("summary", "确认摘要", self._step_summary),
         ]
 
@@ -358,13 +359,24 @@ class CreateWizard:
         return {'icon_path': icon_path or ""}
     
     def _step_deps(self):
-        """步骤 7: 依赖策略"""
-        self._show_header("步骤 7/8: 依赖策略")
+        """步骤 7/9: 依赖策略"""
+        self._show_header("步骤 7/9: 依赖策略")
         
         auto_deps = Confirm.ask("自动安装依赖 (flutter pub add/get)?", default=True)
         verify_analyze = Confirm.ask("创建后自动 flutter analyze 零容忍?", default=True)
         
         return {'auto_deps': auto_deps, 'verify_analyze': verify_analyze}
+    
+    def _step_network(self):
+        """步骤 8/9: 网络探测设置"""
+        self._show_header("步骤 8/9: 网络探测设置")
+        
+        self.console.print("[dim]网络探测会在创建前检测网络连通性，自动选择最优镜像源。[/dim]")
+        self.console.print("[dim]国内环境建议开启，会自动降级到国内镜像源（flutter-io.cn、清华、阿里）。[/dim]\n")
+        
+        network_probe = Confirm.ask("是否启用网络探测？", default=True)
+        
+        return {'network_probe': network_probe}
     
     def _step_summary(self):
         """步骤 8: 确认摘要"""
@@ -387,6 +399,7 @@ class CreateWizard:
             ("UAC 级别", self._collected.get('uac_level', '')),
             ("模板", self._collected.get('template', '')),
             ("启用模块", ", ".join(self._collected.get('modules', []))),
+            ("网络探测", "启用" if self._collected.get('network_probe', True) else "跳过"),
         ]
         for k, v in rows:
             table.add_row(k, v)

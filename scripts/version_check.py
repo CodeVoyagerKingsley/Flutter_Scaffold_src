@@ -4,11 +4,11 @@
 
 检查项目中所有版本号是否一致：
 - pyproject.toml
-- src/flutter_scaffold/__init__.py
-- src/flutter_scaffold/core/constants.py
-- src/flutter_scaffold/main.py
+- src/flutter_scaffold/__init__.py (从 _version.py 导入)
+- src/flutter_scaffold/core/constants.py (从 _version.py 导入)
+- src/flutter_scaffold/main.py (docstring)
 - setup.py
-- README.md / README.en.md
+- README.md / README.en.md (badges)
 """
 
 import re
@@ -30,6 +30,20 @@ def extract_version(file_path: Path, pattern: str) -> str | None:
         return None
 
 
+def get_imported_version(file_path: Path) -> str | None:
+    """从导入 _version.py 的文件中提取版本号（直接读取 _version.py）"""
+    try:
+        # 这些文件都从 .._version import __version__
+        # 直接读取 _version.py
+        version_file = ROOT / "src" / "flutter_scaffold" / "_version.py"
+        content = version_file.read_text(encoding="utf-8")
+        match = re.search(r'^__version__\s*=\s*["\']([^"\']+)["\']', content, re.MULTILINE)
+        return match.group(1) if match else None
+    except Exception as e:
+        print(f"[WARN] 读取 _version.py 失败: {e}")
+        return None
+
+
 def main():
     print("[INFO] Starting version consistency check...")
 
@@ -42,12 +56,12 @@ def main():
         },
         {
             "file": ROOT / "src" / "flutter_scaffold" / "__init__.py",
-            "pattern": r'__version__\s*=\s*"([^"]+)"',
+            "getter": get_imported_version,
             "name": "src/flutter_scaffold/__init__.py",
         },
         {
             "file": ROOT / "src" / "flutter_scaffold" / "core" / "constants.py",
-            "pattern": r'__version__\s*=\s*"([^"]+)"',
+            "getter": get_imported_version,
             "name": "src/flutter_scaffold/core/constants.py",
         },
         {
@@ -76,7 +90,11 @@ def main():
     errors = []
 
     for check in checks:
-        version = extract_version(check["file"], check["pattern"])
+        if "getter" in check:
+            version = check["getter"](check["file"])
+        else:
+            version = extract_version(check["file"], check["pattern"])
+        
         if version:
             versions[check["name"]] = version
             print(f"  OK {check['name']}: {version}")

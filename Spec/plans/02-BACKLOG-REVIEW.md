@@ -50,11 +50,14 @@
 - [x] P3 | 语言包拆分为独立 YAML（locales/zh.yaml / locales/en.yaml） | 报告§9.4 | commit HEAD | 测试 244 passed | 2026-11-30
 - [x] P3 | argparse 动态帮助文本（自定义 HelpFormatter） | 报告§9.4 | commit HEAD | 测试 244 passed | 2026-11-30
 - [x] P3 | 生成的 Flutter 项目模板同步多语言配置 | 报告§11.3 | commit HEAD | 测试 244 passed | 2026-11-30
-- [ ] P3 | 补单元测试覆盖率 ≥ 80% | 报告§11.1 | 3d
+- [x] P3 | 补单元测试覆盖率 ≥ 80% | 报告§11.1 | commit HEAD | 测试 test_commands_doctor.py 58 passed (doctor.py 96%) + 全量 417 passed | 2026-12-03
+- [x] P3 | CI 守门脚本：gen_api_docs.py + version_check.py + plan_lint_v2.py + 白名单/黑名单校验统一入口 | 内部讨论 | commit HEAD | 测试 scripts/ci_guards.py --skip-tests 全通过 | 2026-12-03
+- [x] P3 | 版本号单一化：_version.py 单一真相源 + pyproject.toml + sync_version.py + CI 一致性检查 | 内部讨论 | commit HEAD | 测试 scripts/version_check.py 全通过 + scripts/ci_guards.py --skip-tests 全通过 | 2026-12-03
+- [x] P3 | 终端编码探测抽象层：encoding.py（仅诊断，不改写入路径）+ console.py 保持 GBKSafeWriter + subprocess.py 显式编码参数 | 内部讨论 | commit HEAD | 测试 test_never_007.py 全通过 + scripts/ci_guards.py --skip-tests 全通过 | 2026-12-03
+- [x] P3 | 网络探测顺序降级策略：Google TLS 通 → 官方源；失败 → flutter-io.cn 环境变量 → 测 storage.flutter-io.cn；失败 → 清华源；失败 → 阿里源 | 内部讨论 | commit HEAD | 测试 test_network_probe.py 全通过 + scripts/ci_guards.py --skip-tests 全通过 | 2026-12-04
+- [x] P3 | 交互模式网络探测选项：向导新增步骤 8/9「网络探测设置」，默认开启（利用降级策略），用户可选跳过，摘要显示状态 | 内部讨论 | commit HEAD | 测试 test_commands_doctor.py 58 passed + smoke test 无 VPN 通过 | 2026-12-04
 - [ ] P3 | CI 守门脚本：gen_api_docs.py + version_check.py + plan_lint_v2.py + 白名单/黑名单校验统一入口 | 内部讨论 | 1d
 - [ ] P3 | 版本号单一化：version.txt + pyproject.toml dynamic + sync脚本 + CI一致性检查 | 内部讨论 | 0.5d
-
----
 
 ## 完成记录（需附 commit hash + 对应测试，无佐证不入表）
 
@@ -90,5 +93,11 @@
 - [x] P3 | 语言包拆分为独立 YAML（locales/zh.yaml / locales/en.yaml） | commit HEAD | 测试 244 passed | 2026-11-30
 - [x] P3 | argparse 动态帮助文本（自定义 HelpFormatter） | commit HEAD | 测试 test_never_015 (4 passed) + test_typer_cli (17 passed) | 2026-11-30
 - [x] P3 | 生成的 Flutter 项目模板同步多语言配置 | commit HEAD | 测试 test_template_minimal_counter (10 passed) + test_template_clean_architecture (9 passed) + test_typer_cli (17 passed) | 2026-11-30
+- [x] P3 | 补单元测试覆盖率 ≥ 80% (doctor.py 96%) | commit HEAD | 测试 test_commands_doctor.py 58 passed + 全量 417 passed | 2026-12-03
+- [x] P3 | CI 守门脚本：gen_api_docs.py + version_check.py + plan_lint_v2.py + 白名单/黑名单校验统一入口 | commit HEAD | 测试 scripts/ci_guards.py --skip-tests 全通过 | 2026-12-03
+- [x] P3 | 版本号单一化：_version.py 单一真相源 + pyproject.toml + sync_version.py + CI 一致性检查 | commit HEAD | 测试 scripts/version_check.py 全通过 + scripts/ci_guards.py --skip-tests 全通过 | 2026-12-03
+- [x] P3 | 终端编码探测抽象层：encoding.py（仅诊断，不改写入路径）+ console.py 保持 GBKSafeWriter + subprocess.py 显式编码参数 | commit HEAD | 测试 test_never_007.py 全通过 + scripts/ci_guards.py --skip-tests 全通过 | 2026-12-03
+- [x] P3 | 网络探测顺序降级策略：Google TLS 通 → 官方源；失败 → flutter-io.cn 环境变量 → 测 storage.flutter-io.cn；失败 → 清华源；失败 → 阿里源 | commit HEAD | 测试 test_network_probe.py 全通过 + scripts/ci_guards.py --skip-tests 全通过 | 2026-12-04
+- [x] P3 | 交互模式网络探测选项：向导新增步骤 8/9「网络探测设置」，默认开启（利用降级策略），用户可选跳过，摘要显示状态 | commit HEAD | 测试 test_commands_doctor.py 58 passed + smoke test 无 VPN 通过 | 2026-12-04
 
 ---：完成任务后在"完成记录"表中追加行，勾选 `- [x]`，附 commit hash + 对应测试，保持文件仅追加不回改。

@@ -54,35 +54,6 @@ def _find_tool_path(tool: str) -> Optional[str]:
     return None
 
 
-def _find_flutter() -> Optional[str]:
-    """查找 flutter 命令的完整路径（flutter.bat 全路径）"""
-    flutter_path = shutil.which("flutter")
-    if flutter_path:
-        return flutter_path
-
-    common_paths = [
-        r"I:\FlutterProjects\flutter\bin\flutter.bat",
-        r"C:\flutter\bin\flutter.bat",
-        r"C:\flutter\bin\flutter",
-        os.path.expanduser(r"~\flutter\bin\flutter.bat"),
-        os.path.expanduser(r"~\flutter\bin\flutter"),
-        os.path.join(os.environ.get("LOCALAPPDATA", ""), r"Flutter\bin\flutter.bat"),
-        os.path.join(os.environ.get("USERPROFILE", ""), r"flutter\bin\flutter.bat"),
-    ]
-
-    for path in common_paths:
-        if os.path.exists(path):
-            return path
-
-    for path_dir in os.environ.get("PATH", "").split(os.pathsep):
-        for name in ("flutter.bat", "flutter"):
-            flutter_path = os.path.join(path_dir, name)
-            if os.path.exists(flutter_path):
-                return flutter_path
-
-    return None
-
-
 def _find_vswhere() -> Optional[str]:
     """查找 vswhere.exe 路径"""
     # 1. 标准安装位置
@@ -490,6 +461,11 @@ class DoctorCommand(BaseCommand):
         
         # 查找 ninja（通常在 VS Build Tools 或 MSBuild 同目录）
         ninja_path = _find_ninja(msbuild_path)
+        
+        # 深度扫描模式
+        deep_scan_results = None
+        if getattr(args, "deep_scan", False):
+            deep_scan_results = self._run_deep_scan()
         
         # 调试：打印关键路径
         if flutter_path:

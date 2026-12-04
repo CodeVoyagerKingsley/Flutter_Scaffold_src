@@ -77,6 +77,7 @@ def create_cmd(
     icon: Optional[str] = typer.Option(None, "--icon", help="应用图标源文件"),
     dry_run: bool = typer.Option(False, "--dry-run", help="仅预览，不落盘"),
     verbose: bool = typer.Option(False, "-v", "--verbose", help="详细输出"),
+    no_network_probe: bool = typer.Option(False, "--no-network-probe", help="跳过网络探测（仅用于测试/离线环境）"),
 ):
     """创建新 Flutter 项目"""
     cmd = CreateCommand()
@@ -100,6 +101,7 @@ def create_cmd(
     args.icon = icon
     args.dry_run = dry_run
     args.verbose = verbose
+    args.no_network_probe = no_network_probe
     args.no_color = ctx.obj.get("no_color", False)
     args.log_file = ctx.obj.get("log_file")
     args.config = ctx.obj.get("config")

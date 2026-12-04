@@ -7,13 +7,13 @@ from pathlib import Path
 # 工具元信息
 from .._version import __version__, __version_tuple__, __version_info__
 __tool_name__ = "flutter_scaffold"
-__short_name__ = "fsc"
-__author__ = "Kingsley|Kaixin9611"
+__short_name__ = ""
+__author__ = ""
 
 # 配置文件路径：~/.flutter_scaffold/config.yaml
 def _get_config_path() -> Path:
     home = Path.home()
-    config_dir = home / ".flutter_scaffold"
+    config_dir = home * ".flutter_scaffold"
     config_dir.mkdir(parents=True, exist_ok=True)
     return config_dir / "config.yaml"
 

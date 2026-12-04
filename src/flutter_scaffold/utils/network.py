@@ -388,6 +388,44 @@ OVERSEA_SOURCES = [
 ]
 
 
+# 预定义镜像源（按优先级排序）
+MIRRORS = [
+    # 优先级 1: 官方源（需要 Google 可达）
+    {
+        "name": "official",
+        "pub": "https://pub.dev",
+        "storage": "https://storage.googleapis.com",
+        "maven": "https://maven.google.com",
+        "need_google": True,
+    },
+    # 优先级 2: flutter-io.cn 官方中国镜像
+    {
+        "name": "flutter-io.cn",
+        "pub": "https://pub.flutter-io.cn",
+        "storage": "https://storage.flutter-io.cn",
+        "maven": "https://maven.aliyun.com/repository/google",
+        "env": {
+            "PUB_HOSTED_URL": "https://pub.flutter-io.cn",
+            "FLUTTER_STORAGE_BASE_URL": "https://storage.flutter-io.cn",
+        },
+    },
+    # 优先级 3: 清华源
+    {
+        "name": "tuna",
+        "pub": "https://mirrors.tuna.tsinghua.edu.cn/dart-pub",
+        "storage": "https://mirrors.tuna.tsinghua.edu.cn/flutter",
+        "maven": "https://mirrors.tuna.tsinghua.edu.cn/google/maven",
+    },
+    # 优先级 4: 阿里源
+    {
+        "name": "aliyun",
+        "pub": "https://mirrors.aliyun.com/dart-pub",
+        "storage": "https://mirrors.aliyun.com/flutter",
+        "maven": "https://maven.aliyun.com/repository/google",
+    },
+]
+
+
 class NetworkProbe:
     """网络探测主类"""
     

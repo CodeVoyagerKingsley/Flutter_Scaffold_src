@@ -57,6 +57,15 @@ if sys.platform == "win32":
 else:
     console = Console(record=True)
 
+# 可选：启动时记录控制台编码（仅诊断，不影响写入路径）
+try:
+    from .encoding import get_console_encoding
+    _console_encoding = get_console_encoding()
+    # 仅在 verbose/debug 模式下可见，避免污染正常输出
+    # console.print(f"[dim]Console encoding: {_console_encoding}[/dim]")
+except Exception:
+    pass
+
 # Banner 渲染参数
 BANNER_TEXT = "FSC"
 BANNER_FONT = "block"          # cfonts 内置字体，输出 ANSIShadow 风格块状字

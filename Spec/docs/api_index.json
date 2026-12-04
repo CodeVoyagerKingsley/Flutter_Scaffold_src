@@ -74,7 +74,7 @@
     },
     "create_cmd": {
       "type": "function",
-      "signature": "create_cmd(ctx: typer.Context, name: Optional[str] = typer.Option(None, '-n', '--name', help='项目名 (snake_case)'), path: Optional[str] = typer.Option(None, '-p', '--path', help='保存目录'), org: Optional[str] = typer.Option(None, '-o', '--org', help='组织标识符 (反向域名)'), display_name: Optional[str] = typer.Option(None, '--display-name', help='应用显示名'), version: str = typer.Option(__version__, '--version', help='版本号'), platforms: Optional[str] = typer.Option(None, '--platforms', help='目标平台 (逗号分隔)'), uac_level: str = typer.Option('asInvoker', '--uac-level', help='Windows UAC 级别', case_sensitive=False), template: str = typer.Option('base_mvvm', '--template', help='模板名或路径'), modules: Optional[str] = typer.Option(None, '--modules', help='启用模块 (逗号分隔)'), auto_deps: bool = typer.Option(True, '--auto-deps/--no-auto-deps', help='自动 pub add/get'), verify_analyze: bool = typer.Option(True, '--verify-analyze/--no-verify-analyze', help='创建后 analyze 零容忍'), no_interaction: bool = typer.Option(False, '--no-interaction', help='非交互模式'), gui_path: bool = typer.Option(True, '--gui-path/--no-gui-path', help='启用 GUI 文件夹选择'), icon: Optional[str] = typer.Option(None, '--icon', help='应用图标源文件'), dry_run: bool = typer.Option(False, '--dry-run', help='仅预览，不落盘'), verbose: bool = typer.Option(False, '-v', '--verbose', help='详细输出'))",
+      "signature": "create_cmd(ctx: typer.Context, name: Optional[str] = typer.Option(None, '-n', '--name', help='项目名 (snake_case)'), path: Optional[str] = typer.Option(None, '-p', '--path', help='保存目录'), org: Optional[str] = typer.Option(None, '-o', '--org', help='组织标识符 (反向域名)'), display_name: Optional[str] = typer.Option(None, '--display-name', help='应用显示名'), version: str = typer.Option(__version__, '--version', help='版本号'), platforms: Optional[str] = typer.Option(None, '--platforms', help='目标平台 (逗号分隔)'), uac_level: str = typer.Option('asInvoker', '--uac-level', help='Windows UAC 级别', case_sensitive=False), template: str = typer.Option('base_mvvm', '--template', help='模板名或路径'), modules: Optional[str] = typer.Option(None, '--modules', help='启用模块 (逗号分隔)'), auto_deps: bool = typer.Option(True, '--auto-deps/--no-auto-deps', help='自动 pub add/get'), verify_analyze: bool = typer.Option(True, '--verify-analyze/--no-verify-analyze', help='创建后 analyze 零容忍'), no_interaction: bool = typer.Option(False, '--no-interaction', help='非交互模式'), gui_path: bool = typer.Option(True, '--gui-path/--no-gui-path', help='启用 GUI 文件夹选择'), icon: Optional[str] = typer.Option(None, '--icon', help='应用图标源文件'), dry_run: bool = typer.Option(False, '--dry-run', help='仅预览，不落盘'), verbose: bool = typer.Option(False, '-v', '--verbose', help='详细输出'), no_network_probe: bool = typer.Option(False, '--no-network-probe', help='跳过网络探测（仅用于测试/离线环境）'))",
       "docstring": "创建新 Flutter 项目"
     },
     "patch_cmd": {
@@ -489,6 +489,18 @@
       "docstring": "打印信息"
     }
   },
+  "flutter_scaffold.utils.encoding": {
+    "get_console_codepage": {
+      "type": "function",
+      "signature": "get_console_codepage() -> int | None",
+      "docstring": "返回 Windows 控制台代码页；非 Windows / 非 TTY 返回 None"
+    },
+    "get_console_encoding": {
+      "type": "function",
+      "signature": "get_console_encoding() -> str",
+      "docstring": "返回建议的输出编码名（仅供 diagnostics/logging）"
+    }
+  },
   "flutter_scaffold.utils.filesystem": {
     "ensure_dir": {
       "type": "function",
@@ -524,6 +536,58 @@
       "type": "function",
       "signature": "pick_file_gui(title: str, filetypes: List[tuple] = None) -> Optional[str]",
       "docstring": "跨平台 GUI 文件选择"
+    }
+  },
+  "flutter_scaffold.utils.flutter_version": {
+    "FlutterVersion": {
+      "type": "class",
+      "signature": "FlutterVersion",
+      "docstring": "Flutter 版本信息",
+      "methods": {
+        "to_tuple": {
+          "signature": "to_tuple(self) -> tuple",
+          "docstring": ""
+        }
+      }
+    },
+    "FlutterVersionResolver": {
+      "type": "class",
+      "signature": "FlutterVersionResolver",
+      "docstring": "Flutter 版本解析器，动态读取 Flutter SDK 内部配置",
+      "methods": {
+        "get_flutter_version": {
+          "signature": "get_flutter_version(self) -> tuple[int, int, int]",
+          "docstring": "获取 Flutter 版本 (major, minor, patch)"
+        },
+        "get_flutter_version_obj": {
+          "signature": "get_flutter_version_obj(self)",
+          "docstring": ""
+        },
+        "get_dependency_versions": {
+          "signature": "get_dependency_versions(self) -> Dict[str, str]",
+          "docstring": "获取当前 Flutter 环境对应的依赖版本映射"
+        }
+      }
+    },
+    "get_resolver": {
+      "type": "function",
+      "signature": "get_resolver() -> 'FlutterVersionResolver'",
+      "docstring": ""
+    },
+    "get_flutter_dependency_versions": {
+      "type": "function",
+      "signature": "get_flutter_dependency_versions() -> Dict[str, str]",
+      "docstring": "获取当前 Flutter 环境对应的依赖版本映射"
+    },
+    "get_flutter_version": {
+      "type": "function",
+      "signature": "get_flutter_version() -> tuple[int, int, int]",
+      "docstring": ""
+    },
+    "get_flutter_version_obj": {
+      "type": "function",
+      "signature": "get_flutter_version_obj()",
+      "docstring": ""
     }
   },
   "flutter_scaffold.utils.icons": {
@@ -621,6 +685,11 @@
     "OVERSEA_SOURCES": {
       "type": "object",
       "value": "[Source(name='official', pub_url='https://pub.dev', storage_url='https://storage.googleapis.com', ma",
+      "docstring": ""
+    },
+    "MIRRORS": {
+      "type": "object",
+      "value": "[{'name': 'official', 'pub': 'https://pub.dev', 'storage': 'https://storage.googleapis.com', 'maven'",
       "docstring": ""
     },
     "NetworkProbe": {
@@ -744,22 +813,22 @@
   "flutter_scaffold.utils.subprocess": {
     "run_cmd": {
       "type": "function",
-      "signature": "run_cmd(cmd: List[str], cwd: Optional[str] = None, capture: bool = True, check: bool = False, env: dict = None) -> subprocess.CompletedProcess",
+      "signature": "run_cmd(cmd: List[str], cwd: Optional[str] = None, capture: bool = True, check: bool = False, env: dict = None, encoding: str = 'utf-8', errors: str = 'ignore') -> subprocess.CompletedProcess",
       "docstring": "运行命令，返回 CompletedProcess"
     },
     "run_cmd_stream": {
       "type": "function",
-      "signature": "run_cmd_stream(cmd: List[str], cwd: Optional[str] = None, env: dict = None) -> subprocess.Popen",
+      "signature": "run_cmd_stream(cmd: List[str], cwd: Optional[str] = None, env: dict = None, encoding: str = 'utf-8', errors: str = 'ignore') -> subprocess.Popen",
       "docstring": "流式运行命令（实时输出）"
     },
     "check_tool_installed": {
       "type": "function",
-      "signature": "check_tool_installed(tool: str) -> bool",
+      "signature": "check_tool_installed(tool: str, encoding: str = 'utf-8') -> bool",
       "docstring": "检查工具是否安装"
     },
     "check_flutter_version": {
       "type": "function",
-      "signature": "check_flutter_version(min_version: str = '3.50.0') -> bool",
+      "signature": "check_flutter_version(min_version: str = '3.50.0', encoding: str = 'utf-8') -> bool",
       "docstring": "检查 Flutter 版本（使用 _find_flutter 定位全路径）"
     }
   },

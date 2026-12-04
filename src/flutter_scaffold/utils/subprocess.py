@@ -39,8 +39,14 @@ def _find_flutter() -> Optional[str]:
 
 
 def run_cmd(cmd: List[str], cwd: Optional[str] = None, capture: bool = True, 
-            check: bool = False, env: dict = None) -> subprocess.CompletedProcess:
-    """运行命令，返回 CompletedProcess"""
+            check: bool = False, env: dict = None,
+            encoding: str = "utf-8", errors: str = "ignore") -> subprocess.CompletedProcess:
+    """运行命令，返回 CompletedProcess
+    
+    Args:
+        encoding: 子进程 stdout/stderr 解码编码（现代工具用 utf-8，老牌 Windows 工具可用 gbk/mbcs）
+        errors: 解码错误策略（ignore/replace）
+    """
     try:
         env_vars = os.environ.copy()
         if env:
@@ -52,8 +58,8 @@ def run_cmd(cmd: List[str], cwd: Optional[str] = None, capture: bool = True,
             capture_output=capture, 
             text=True, 
             check=check,
-            encoding='utf-8',
-            errors='ignore',
+            encoding="utf-8",
+            errors="ignore",
             env=env_vars,
         )
         return result
@@ -64,8 +70,14 @@ def run_cmd(cmd: List[str], cwd: Optional[str] = None, capture: bool = True,
 
 
 def run_cmd_stream(cmd: List[str], cwd: Optional[str] = None, 
-                   env: dict = None) -> subprocess.Popen:
-    """流式运行命令（实时输出）"""
+                   env: dict = None,
+                   encoding: str = "utf-8", errors: str = "ignore") -> subprocess.Popen:
+    """流式运行命令（实时输出）
+    
+    Args:
+        encoding: 子进程 stdout/stderr 解码编码
+        errors: 解码错误策略
+    """
     env_vars = os.environ.copy()
     if env:
         env_vars.update(env)
@@ -76,24 +88,24 @@ def run_cmd_stream(cmd: List[str], cwd: Optional[str] = None,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
-        encoding='utf-8',
-        errors='ignore',
+        encoding="utf-8",
+        errors="ignore",
         bufsize=1,
         env=env_vars,
     )
 
 
-def check_tool_installed(tool: str) -> bool:
+def check_tool_installed(tool: str, encoding: str = "utf-8") -> bool:
     """检查工具是否安装"""
     try:
         subprocess.run([tool, "--version"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, shell=True,
-                       encoding='utf-8', errors='ignore')
+                       encoding="utf-8", errors="ignore")
         return True
     except FileNotFoundError:
         return False
 
 
-def check_flutter_version(min_version: str = "3.50.0") -> bool:
+def check_flutter_version(min_version: str = "3.50.0", encoding: str = "utf-8") -> bool:
     """检查 Flutter 版本（使用 _find_flutter 定位全路径）"""
     flutter_path = _find_flutter()
     if not flutter_path:
@@ -101,7 +113,7 @@ def check_flutter_version(min_version: str = "3.50.0") -> bool:
     
     try:
         result = subprocess.run([flutter_path, "--version"], capture_output=True, text=True, check=True,
-                                encoding='utf-8', errors='ignore')
+                                encoding="utf-8", errors="ignore")
         # 解析版本号
         import re
         match = re.search(r'Flutter (\d+\.\d+\.\d+)', result.stdout)
