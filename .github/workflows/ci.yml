@@ -163,7 +163,8 @@ jobs:
 
       - name: Run mutation testing
         run: |
-          python -m mutmut run --paths=src/flutter_scaffold --tests-dir=tests --runner="python -m pytest tests/ -x -q --tb=short" --max-runtime=2400
+          python -m mutmut --version
+          python -m mutmut run src/flutter_scaffold --tests-dir=tests --runner="python -m pytest tests/ -x -q --tb=short" --max-runtime=2400
 
   notify:
     name: Notify on Failure
