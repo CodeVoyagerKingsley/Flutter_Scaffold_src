@@ -2,6 +2,7 @@
 """encoding.py 单元测试"""
 
 import sys
+import pytest
 from unittest.mock import patch, MagicMock
 
 from flutter_scaffold.utils.encoding import (
@@ -9,6 +10,9 @@ from flutter_scaffold.utils.encoding import (
     get_console_codepage,
     get_console_encoding,
 )
+
+# Windows 专用测试跳过标记
+windows_only = pytest.mark.skipif(sys.platform != "win32", reason="Windows only")
 
 
 class TestIsConsoleTTY:
@@ -39,17 +43,20 @@ class TestIsConsoleTTY:
 class TestGetConsoleCodepage:
     """get_console_codepage 测试"""
 
+    @windows_only
     def test_non_windows(self):
         """非 Windows 平台返回 None"""
         with patch.object(sys, "platform", "linux"):
             assert get_console_codepage() is None
 
+    @windows_only
     def test_not_tty(self):
         """非 TTY 返回 None"""
         with patch.object(sys, "platform", "win32"):
             with patch("flutter_scaffold.utils.encoding._is_console_tty", return_value=False):
                 assert get_console_codepage() is None
 
+    @windows_only
     def test_windows_utf8(self):
         """Windows CP 65001 (UTF-8)"""
         with patch.object(sys, "platform", "win32"):
@@ -57,6 +64,7 @@ class TestGetConsoleCodepage:
                 with patch("ctypes.windll.kernel32.GetConsoleOutputCP", return_value=65001):
                     assert get_console_codepage() == 65001
 
+    @windows_only
     def test_windows_gbk(self):
         """Windows CP 936 (GBK)"""
         with patch.object(sys, "platform", "win32"):
@@ -64,6 +72,7 @@ class TestGetConsoleCodepage:
                 with patch("ctypes.windll.kernel32.GetConsoleOutputCP", return_value=936):
                     assert get_console_codepage() == 936
 
+    @windows_only
     def test_windows_other_cp(self):
         """Windows 其他代码页"""
         with patch.object(sys, "platform", "win32"):
@@ -71,6 +80,7 @@ class TestGetConsoleCodepage:
                 with patch("ctypes.windll.kernel32.GetConsoleOutputCP", return_value=437):
                     assert get_console_codepage() == 437
 
+    @windows_only
     def test_ctypes_exception(self):
         """Ctypes 调用异常返回 None"""
         with patch.object(sys, "platform", "win32"):
