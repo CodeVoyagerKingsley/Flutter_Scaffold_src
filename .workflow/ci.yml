@@ -44,4 +44,4 @@ stages:
           - pip install -e ".[dev]"
           - python -c "import cfonts; print('cfonts OK')"
           - python -m mutmut --version
-          - python -m mutmut run src/flutter_scaffold --tests-dir=tests --runner="python -m pytest tests/ -x -q --tb=short" --max-runtime=2400
+          - python -m mutmut run src/flutter_scaffold --test-dir=tests --runner="python -m pytest tests/ -x -q --tb=short" --max-runtime=2400
