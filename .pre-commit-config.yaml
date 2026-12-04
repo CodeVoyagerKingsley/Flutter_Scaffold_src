@@ -33,12 +33,12 @@ repos:
         pass_filenames: false
         verbose: true
 
-  # 本地钩子：CI 守门完整检查（含版本、plan、导出符号）
+  # 本地钩子：CI 守门完整检查（含全量测试、版本、plan、导出符号）
   - repo: local
     hooks:
       - id: ci-guards
-        name: "ci_guards: 完整守门检查"
-        entry: python scripts/ci_guards.py --skip-tests
+        name: "ci_guards: 完整守门检查（含全量测试）"
+        entry: python scripts/ci_guards.py
         language: system
         types: [python]
         pass_filenames: false

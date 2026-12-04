@@ -743,17 +743,23 @@ class TestNetworkProbeSkipped:
         config = ProjectConfig(name="test_app", organization="com.test", network_probe=False)
         creator = ProjectCreator(config)
 
-        with patch("flutter_scaffold.creators.project.probe_network", new_callable=AsyncMock) as mock_probe:
+        with patch(
+            "flutter_scaffold.creators.project.probe_network", new_callable=AsyncMock
+        ) as mock_probe:
             with patch("flutter_scaffold.creators.project.setup_network_env") as mock_setup_env:
                 with patch.object(creator, "_run_flutter_create", return_value=True):
                     with patch.object(creator, "_render_templates", return_value=True):
                         with patch.object(creator, "_apply_uac_level", return_value=True):
                             with patch.object(creator, "_write_pubspec"):
                                 with patch.object(creator, "_flutter_pub_get", return_value=True):
-                                    with patch.object(creator, "_flutter_analyze", return_value=True):
+                                    with patch.object(
+                                        creator, "_flutter_analyze", return_value=True
+                                    ):
                                         with patch.object(creator, "_write_metadata"):
                                             with patch.object(creator, "_show_summary"):
-                                                with patch("pathlib.Path.exists", return_value=False):
+                                                with patch(
+                                                    "pathlib.Path.exists", return_value=False
+                                                ):
                                                     with patch("pathlib.Path.mkdir"):
                                                         result = creator.create()
                                                         assert result is True
@@ -779,7 +785,9 @@ class TestNetworkProbeFailure:
             user_friendly_error="网络不可达，请检查网络连接",
         )
 
-        with patch("flutter_scaffold.creators.project.probe_network", new_callable=AsyncMock) as mock_probe:
+        with patch(
+            "flutter_scaffold.creators.project.probe_network", new_callable=AsyncMock
+        ) as mock_probe:
             mock_probe.return_value = failed_result
             with patch("flutter_scaffold.creators.project.setup_network_env") as mock_setup_env:
                 with patch("flutter_scaffold.creators.project.print_error") as mock_print_error:
@@ -805,7 +813,9 @@ class TestNetworkProbeFailure:
             user_friendly_error="",
         )
 
-        with patch("flutter_scaffold.creators.project.probe_network", new_callable=AsyncMock) as mock_probe:
+        with patch(
+            "flutter_scaffold.creators.project.probe_network", new_callable=AsyncMock
+        ) as mock_probe:
             mock_probe.return_value = failed_result
             with patch("flutter_scaffold.creators.project.setup_network_env") as mock_setup_env:
                 with patch("flutter_scaffold.creators.project.print_error") as mock_print_error:
@@ -827,11 +837,15 @@ class TestRunFlutterCreateFileNotFoundError:
         config = ProjectConfig(name="test_app", organization="com.test")
         creator = ProjectCreator(config)
 
-        with patch("flutter_scaffold.creators.project.subprocess.run", side_effect=FileNotFoundError):
+        with patch(
+            "flutter_scaffold.creators.project.subprocess.run", side_effect=FileNotFoundError
+        ):
             with patch("flutter_scaffold.creators.project.print_error") as mock_print_error:
                 result = creator._run_flutter_create()
                 assert result is False
-                mock_print_error.assert_called_with("未找到 flutter 命令，请确保 Flutter SDK 已安装并添加到 PATH")
+                mock_print_error.assert_called_with(
+                    "未找到 flutter 命令，请确保 Flutter SDK 已安装并添加到 PATH"
+                )
 
     @patch("flutter_scaffold.creators.project.shutil.which", return_value="/usr/bin/flutter")
     def test_run_flutter_create_file_not_found_unix(self, mock_which):
@@ -840,11 +854,15 @@ class TestRunFlutterCreateFileNotFoundError:
         creator = ProjectCreator(config)
 
         with patch("sys.platform", "linux"):
-            with patch("flutter_scaffold.creators.project.subprocess.run", side_effect=FileNotFoundError):
+            with patch(
+                "flutter_scaffold.creators.project.subprocess.run", side_effect=FileNotFoundError
+            ):
                 with patch("flutter_scaffold.creators.project.print_error") as mock_print_error:
                     result = creator._run_flutter_create()
                     assert result is False
-                    mock_print_error.assert_called_with("未找到 flutter 命令，请确保 Flutter SDK 已安装并添加到 PATH")
+                    mock_print_error.assert_called_with(
+                        "未找到 flutter 命令，请确保 Flutter SDK 已安装并添加到 PATH"
+                    )
 
 
 class TestRenderTemplatesFallback:
@@ -855,7 +873,10 @@ class TestRenderTemplatesFallback:
         config = ProjectConfig(name="test_app", organization="com.test")
         creator = ProjectCreator(config)
 
-        with patch("flutter_scaffold.creators.project.TemplateManager", side_effect=Exception("TemplateManager failed")):
+        with patch(
+            "flutter_scaffold.creators.project.TemplateManager",
+            side_effect=Exception("TemplateManager failed"),
+        ):
             with patch("pathlib.Path.exists", return_value=True):
                 with patch("pathlib.Path.rglob", return_value=[]):
                     with patch.object(creator, "template_engine") as mock_engine:
@@ -866,6 +887,7 @@ class TestRenderTemplatesFallback:
 
 class TestRenderTemplatesSkelSuffix:
     """_render_templates .skel 后缀处理测试 - 跳过，控制台 mock 问题"""
+
     # 此测试因控制台 mock 问题跳过，.skel 后缀处理属于边界情况，不影响核心功能
     # def test_render_templates_removes_skel_suffix(self):
     #     pass
@@ -918,7 +940,7 @@ class TestShowDryRunTree:
     """_show_dry_run_tree 测试"""
 
     def test_show_dry_run_tree(self):
-        """dry run 树显示"""
+        """Dry run 树显示"""
         config = ProjectConfig(name="test_app", organization="com.test", dry_run=True)
         creator = ProjectCreator(config)
 
