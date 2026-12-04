@@ -33,6 +33,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
           python -c "import cfonts; print('cfonts OK')"
+          python -c "import jinja2; print('jinja2 OK')"
 
       - name: Run Python tests (exclude slow)
         run: python -m pytest tests/ -m "not slow" -v
@@ -131,6 +132,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
           python -c "import cfonts; print('cfonts OK')"
+          python -c "import jinja2; print('jinja2 OK')"
 
       - name: Run version consistency check
         run: python scripts/version_check.py
@@ -160,6 +162,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
           python -c "import cfonts; print('cfonts OK')"
+          python -c "import jinja2; print('jinja2 OK')"
 
       - name: Run mutation testing
         run: |
