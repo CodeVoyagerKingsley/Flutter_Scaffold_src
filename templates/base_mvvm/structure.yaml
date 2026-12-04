@@ -15,7 +15,6 @@ structure:
     packages: []
     viewmodels: []
     views: []
-    data: []
   test: []
   windows:
     runner: []

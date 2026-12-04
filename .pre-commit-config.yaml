@@ -1,22 +1,58 @@
-# .pre-commit-config.yaml
-# 用法：pre-commit install && pre-commit run --all-files
-# 本地钩子：仅在修改 Spec/plans/*.md 时跑 lint；全量跑手动执行
+# See https://pre-commit.com for more information
+# See https://pre-commit.com/hooks.html for more hooks
 repos:
+  # 通用代码质量钩子
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: mixed-line-ending
+        args: ["--fix=lf"]
+
+  # Python 代码格式化与检查
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.6.0
+    hooks:
+      - id: ruff
+        args: [--fix, --exit-non-zero-on-fix]
+      - id: ruff-format
+
+  # 本地钩子：gen_api_docs.py 检查（防止 API 索引过期提交）
   - repo: local
     hooks:
-      - id: local-ci-lint
-        name: "Local CI (lint plans)"
-        entry: python scripts/local_ci.py --stage lint
+      - id: gen-api-docs
+        name: "gen_api_docs: 检查 api_index.json 是否最新"
+        entry: python scripts/gen_api_docs.py && git diff --exit-code spec/docs/api_index.json
         language: system
-        files: '^(Spec/plans/.*\.md|Spec/plans/checkfiles/plan_lint_v2\.py)$'
+        types: [python]
         pass_filenames: false
         verbose: true
 
-      - id: local-ci-full
-        name: "Local CI (full: lint+test+smoke)"
-        entry: python scripts/local_ci.py --stage all
+  # 本地钩子：CI 守门完整检查（含版本、plan、导出符号）
+  - repo: local
+    hooks:
+      - id: ci-guards
+        name: "ci_guards: 完整守门检查"
+        entry: python scripts/ci_guards.py --skip-tests
         language: system
         types: [python]
-        files: '^(src/|scripts/|pyproject\.toml$)'
         pass_filenames: false
         verbose: true
+        # 可选：仅在特定文件变更时运行，减少噪音
+        # files: ^(src|scripts|Spec)/
+
+  # 本地钩子：pytest 快速测试（可选，耗时较长，建议仅在 push 前手动跑）
+  # - repo: local
+  #   hooks:
+  #     - id: pytest-quick
+  #       name: "pytest: 快速测试 (not slow)"
+  #       entry: python -m pytest tests/ -m "not slow" -q
+  #       language: system
+  #       types: [python]
+  #       pass_filenames: false
+  #       verbose: true

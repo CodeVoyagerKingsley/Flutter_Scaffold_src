@@ -6,7 +6,22 @@ triggers:
     branches:
       include:
         - master
+  pull_request:
+    branches:
+      include:
+        - master
 stages:
+  - stage: lint-and-guards
+    displayName: 代码规范与守门检查
+    steps:
+      - step: build@python
+        name: pre-commit & ci_guards
+        pythonVersion: '3.13'
+        commands:
+          - pip install -e ".[dev]"
+          - pip install pre-commit
+          - pre-commit run --all-files --hook-stage push
+
   - stage: test
     displayName: 运行测试
     steps:

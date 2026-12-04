@@ -38,6 +38,11 @@ jobs:
       - name: CI Guards (api_index, version, plan, exports)
         run: python scripts/ci_guards.py
 
+      - name: Verify pre-commit hooks
+        run: |
+          pip install pre-commit
+          pre-commit run --all-files --hook-stage push
+
   flutter:
     name: Flutter Analyze & Verify
     runs-on: ubuntu-latest
