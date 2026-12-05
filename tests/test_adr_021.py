@@ -24,7 +24,7 @@ def read_adr_021() -> str:
     content = ADR_FILE.read_text(encoding="utf-8")
     start = content.find("## ADR-021:")
     if start == -1:
-        raise AssertionError("ADR-021 章节不存在")
+        raise AssertionError("ADR-021 章节不存在")  # noqa: TRY003
     next_adr = content.find("\n## ADR-", start + 1)
     if next_adr == -1:
         next_adr = len(content)

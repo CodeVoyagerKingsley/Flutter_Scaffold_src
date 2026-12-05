@@ -40,9 +40,9 @@ def get_console_encoding() -> str:
     实际写入路径继续走现有的 GBKSafeWriter / Console 抽象。
     """
     cp = get_console_codepage()
-    if cp == 65001:
+    if cp == 65001:  # noqa: PLR2004
         return "utf-8"
-    if cp == 936:
+    if cp == 936:  # noqa: PLR2004
         return "gbk"
     if cp and cp > 0:
         return f"cp{cp}"

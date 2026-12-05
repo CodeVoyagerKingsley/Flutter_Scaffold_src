@@ -45,13 +45,13 @@ def get_canonical_version() -> str | None:
         if not re.match(r"^\d+\.\d+\.\d+(-[a-zA-Z0-9]+)?$", content):
             print(f"[FAIL] 权威版本号格式不正确: {content}")
             return None
-        return content
+        return content  # noqa: TRY300
     except Exception as e:
         print(f"[FAIL] 读取权威版本文件失败: {e}")
         return None
 
 
-def get_imported_version(file_path: Path) -> str | None:
+def get_imported_version(file_path: Path) -> str | None:  # noqa: ARG001
     """从导入 _version.py 的文件中提取版本号（通过导入模块获取 __version__）"""
     try:
         # 直接导入 _version 模块获取版本号
@@ -60,7 +60,7 @@ def get_imported_version(file_path: Path) -> str | None:
         sys.path.insert(0, str(ROOT / "src"))
         from flutter_scaffold._version import __version__
 
-        return __version__
+        return __version__  # noqa: TRY300
     except Exception as e:
         print(f"[WARN] 导入 _version.py 失败: {e}")
         return None

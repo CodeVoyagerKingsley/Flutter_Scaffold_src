@@ -32,7 +32,7 @@ def test_manifest_exists_and_valid():
     """manifest.yaml 存在且格式正确"""
     assert MANIFEST.exists(), "manifest.yaml 不存在"
 
-    with open(MANIFEST, encoding="utf-8") as f:
+    with open(MANIFEST, encoding="utf-8") as f:  # noqa: PTH123
         data = yaml.safe_load(f)
 
     assert data["name"] == "minimal_counter"
@@ -52,7 +52,7 @@ def test_structure_exists_and_valid():
     """structure.yaml 存在且包含最小结构"""
     assert STRUCTURE.exists(), "structure.yaml 不存在"
 
-    with open(STRUCTURE, encoding="utf-8") as f:
+    with open(STRUCTURE, encoding="utf-8") as f:  # noqa: PTH123
         data = yaml.safe_load(f)
 
     assert "structure" in data
@@ -73,7 +73,7 @@ def test_pubspec_deps_minimal():
     """pubspec_deps.yaml 仅包含必要依赖"""
     assert PUBSPEC_DEPS.exists(), "pubspec_deps.yaml 不存在"
 
-    with open(PUBSPEC_DEPS, encoding="utf-8") as f:
+    with open(PUBSPEC_DEPS, encoding="utf-8") as f:  # noqa: PTH123
         data = yaml.safe_load(f)
 
     deps = data.get("dependencies", {})
@@ -87,9 +87,9 @@ def test_pubspec_deps_minimal():
 
     # 不应有过多依赖
     assert "equatable" not in deps, "minimal 不应有 equatable"
-    assert "dartz" not in deps and "fpdart" not in deps, "minimal 不应有函数式库"
-    assert "get_it" not in deps and "injectable" not in deps, "minimal 不应有 DI"
-    assert "flutter_bloc" not in deps and "bloc" not in deps, "minimal 不应有 Bloc"
+    assert "dartz" not in deps and "fpdart" not in deps, "minimal 不应有函数式库"  # noqa: PT018
+    assert "get_it" not in deps and "injectable" not in deps, "minimal 不应有 DI"  # noqa: PT018
+    assert "flutter_bloc" not in deps and "bloc" not in deps, "minimal 不应有 Bloc"  # noqa: PT018
     assert "drift" not in deps, "minimal 不应有数据库"
     assert "dio" not in deps, "minimal 不应有网络库"
     assert "flutter_svg" not in deps, "minimal 不应有 SVG"
@@ -104,7 +104,7 @@ def test_modules_empty():
     """modules.yaml 为空"""
     assert MODULES.exists(), "modules.yaml 不存在"
 
-    with open(MODULES, encoding="utf-8") as f:
+    with open(MODULES, encoding="utf-8") as f:  # noqa: PTH123
         data = yaml.safe_load(f)
 
     assert "modules" in data

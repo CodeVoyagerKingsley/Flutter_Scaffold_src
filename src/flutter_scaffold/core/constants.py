@@ -27,13 +27,13 @@ def _load_config_language() -> str | None:
 
         config_path = _get_config_path()
         if config_path.exists():
-            with open(config_path, encoding="utf-8") as f:
+            with open(config_path, encoding="utf-8") as f:  # noqa: PTH123
                 data = yaml.safe_load(f)
                 if data and "language" in data:
                     lang = data["language"]
                     if lang in ("zh", "en"):
                         return lang
-    except Exception:
+    except Exception:  # noqa: S110
         pass
     return None
 
@@ -49,14 +49,14 @@ def save_language(lang: str) -> bool:
         config_path = _get_config_path()
         data = {}
         if config_path.exists():
-            with open(config_path, encoding="utf-8") as f:
+            with open(config_path, encoding="utf-8") as f:  # noqa: PTH123
                 loaded = yaml.safe_load(f)
                 if loaded:
                     data = loaded
         data["language"] = lang
-        with open(config_path, "w", encoding="utf-8") as f:
+        with open(config_path, "w", encoding="utf-8") as f:  # noqa: PTH123
             yaml.safe_dump(data, f, allow_unicode=True)
-        return True
+        return True  # noqa: TRY300
     except Exception:
         return False
 
@@ -67,9 +67,9 @@ def _detect_system_language() -> str:
         try:
             import ctypes
 
-            if ctypes.windll.kernel32.GetUserDefaultUILanguage() == 2052:
+            if ctypes.windll.kernel32.GetUserDefaultUILanguage() == 2052:  # noqa: PLR2004
                 return "zh"
-        except Exception:
+        except Exception:  # noqa: S110
             pass
     elif os.environ.get("LANG", "").startswith("zh"):
         return "zh"
@@ -103,7 +103,7 @@ def _load_lang_from_yaml(lang: str) -> dict:
     try:
         import yaml
 
-        with open(yaml_path, encoding="utf-8") as f:
+        with open(yaml_path, encoding="utf-8") as f:  # noqa: PTH123
             data = yaml.safe_load(f)
             _LANG_CACHE[lang] = data or {}
             return _LANG_CACHE[lang]

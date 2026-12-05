@@ -103,16 +103,16 @@ class ProbeCache:
     def _load(self):
         if self.cache_file.exists():
             try:
-                with open(self.cache_file, encoding="utf-8") as f:
+                with open(self.cache_file, encoding="utf-8") as f:  # noqa: PTH123
                     self._cache = json.load(f)
             except Exception:
                 self._cache = {}
 
     def _save(self):
         try:
-            with open(self.cache_file, "w", encoding="utf-8") as f:
+            with open(self.cache_file, "w", encoding="utf-8") as f:  # noqa: PTH123
                 json.dump(self._cache, f, ensure_ascii=False, indent=2)
-        except Exception:
+        except Exception:  # noqa: S110
             pass
 
     def _make_key(self, region: Region) -> str:
@@ -199,9 +199,9 @@ class RegionDetector:
             import time
 
             tz_offset = -time.timezone // 3600  # UTC 偏移小时
-            if 7 <= tz_offset <= 9:  # UTC+7 到 UTC+9 覆盖中国/新加坡/日本/韩国
+            if 7 <= tz_offset <= 9:  # UTC+7 到 UTC+9 覆盖中国/新加坡/日本/韩国  # noqa: PLR2004
                 return Region.CHINA
-        except Exception:
+        except Exception:  # noqa: S110
             pass
 
         # 3. 语言环境启发式
@@ -241,7 +241,7 @@ class HTTPProbe:
         ]
         return any(pattern in url for pattern in storage_patterns)
 
-    async def probe_url(self, url: str) -> tuple[bool, int, Optional[str], str]:
+    async def probe_url(self, url: str) -> tuple[bool, int, Optional[str], str]:  # noqa: PLR0911
         """探测单个 URL
         返回: (success, latency_ms, error_type, error_detail)
 
@@ -253,7 +253,7 @@ class HTTPProbe:
         method = "GET" if self._is_storage_url(url) else "HEAD"
 
         try:
-            req = urllib.request.Request(url, method="GET" if is_storage else "HEAD")
+            req = urllib.request.Request(url, method="GET" if is_storage else "HEAD")  # noqa: S310
             req.add_header("User-Agent", "flutter_scaffold_network_probe/1.0")
             if is_storage:
                 # 存储 URL 用 Range: bytes=0-0 只取 1 字节，避免下载大文件
@@ -323,7 +323,7 @@ class HTTPProbe:
             latency_ms = int((time.perf_counter() - start) * 1000)
             return False, latency_ms, FailureReason.UNKNOWN.value, str(e)
 
-    def _classify_urllib_error(self, e: urllib.error.URLError) -> tuple[str, str]:
+    def _classify_urllib_error(self, e: urllib.error.URLError) -> tuple[str, str]:  # noqa: PLR0911
         """分类 urllib 错误"""
         reason = e.reason
         if isinstance(reason, socket.timeout):
@@ -340,9 +340,9 @@ class HTTPProbe:
                 "Connection reset (possible proxy interference)",
             )
         if hasattr(e, "code") and isinstance(e.code, int):
-            if 400 <= e.code < 500:
+            if 400 <= e.code < 500:  # noqa: PLR2004
                 return FailureReason.HTTP_ERROR.value, f"HTTP {e.code}"
-            if 500 <= e.code < 600:
+            if 500 <= e.code < 600:  # noqa: PLR2004
                 return FailureReason.HTTP_ERROR.value, f"HTTP {e.code} (server error)"
         return FailureReason.UNKNOWN.value, str(reason)
 
@@ -503,7 +503,7 @@ class NetworkProbe:
         if region == Region.CHINA:
             # 中国用户：检测 Google 连通性判断是否有 VPN
             google_ok = await self._check_google_reachable()
-            if google_ok:
+            if google_ok:  # noqa: SIM108
                 # Google 通 = 有 VPN/代理，直接用官方源（最快、最稳）
                 sources = OVERSEA_SOURCES
             else:

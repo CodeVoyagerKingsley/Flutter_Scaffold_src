@@ -52,43 +52,42 @@ class TestGetConsoleCodepage:
     @windows_only
     def test_not_tty(self):
         """非 TTY 返回 None"""
-        with patch.object(sys, "platform", "win32"):
-            with patch("flutter_scaffold.utils.encoding._is_console_tty", return_value=False):
-                assert get_console_codepage() is None
+        with patch.object(sys, "platform", "win32"), patch(
+            "flutter_scaffold.utils.encoding._is_console_tty", return_value=False
+        ):
+            assert get_console_codepage() is None
 
     @windows_only
     def test_windows_utf8(self):
         """Windows CP 65001 (UTF-8)"""
-        with patch.object(sys, "platform", "win32"):
-            with patch("flutter_scaffold.utils.encoding._is_console_tty", return_value=True):
-                with patch("ctypes.windll.kernel32.GetConsoleOutputCP", return_value=65001):
-                    assert get_console_codepage() == 65001
+        with patch.object(sys, "platform", "win32"), patch(
+            "flutter_scaffold.utils.encoding._is_console_tty", return_value=True
+        ), patch("ctypes.windll.kernel32.GetConsoleOutputCP", return_value=65001):
+            assert get_console_codepage() == 65001
 
     @windows_only
     def test_windows_gbk(self):
         """Windows CP 936 (GBK)"""
-        with patch.object(sys, "platform", "win32"):
-            with patch("flutter_scaffold.utils.encoding._is_console_tty", return_value=True):
-                with patch("ctypes.windll.kernel32.GetConsoleOutputCP", return_value=936):
-                    assert get_console_codepage() == 936
+        with patch.object(sys, "platform", "win32"), patch(
+            "flutter_scaffold.utils.encoding._is_console_tty", return_value=True
+        ), patch("ctypes.windll.kernel32.GetConsoleOutputCP", return_value=936):
+            assert get_console_codepage() == 936
 
     @windows_only
     def test_windows_other_cp(self):
         """Windows 其他代码页"""
-        with patch.object(sys, "platform", "win32"):
-            with patch("flutter_scaffold.utils.encoding._is_console_tty", return_value=True):
-                with patch("ctypes.windll.kernel32.GetConsoleOutputCP", return_value=437):
-                    assert get_console_codepage() == 437
+        with patch.object(sys, "platform", "win32"), patch(
+            "flutter_scaffold.utils.encoding._is_console_tty", return_value=True
+        ), patch("ctypes.windll.kernel32.GetConsoleOutputCP", return_value=437):
+            assert get_console_codepage() == 437
 
     @windows_only
     def test_ctypes_exception(self):
         """Ctypes 调用异常返回 None"""
-        with patch.object(sys, "platform", "win32"):
-            with patch("flutter_scaffold.utils.encoding._is_console_tty", return_value=True):
-                with patch(
-                    "ctypes.windll.kernel32.GetConsoleOutputCP", side_effect=Exception("fail")
-                ):
-                    assert get_console_codepage() is None
+        with patch.object(sys, "platform", "win32"), patch(
+            "flutter_scaffold.utils.encoding._is_console_tty", return_value=True
+        ), patch("ctypes.windll.kernel32.GetConsoleOutputCP", side_effect=Exception("fail")):
+            assert get_console_codepage() is None
 
 
 class TestGetConsoleEncoding:
@@ -111,21 +110,24 @@ class TestGetConsoleEncoding:
 
     def test_zero_cp(self):
         """CP 0 → 回退到 sys.__stdout__.encoding"""
-        with patch("flutter_scaffold.utils.encoding.get_console_codepage", return_value=0):
-            with patch.object(sys, "__stdout__", MagicMock(encoding="utf-8")):
-                assert get_console_encoding() == "utf-8"
+        with patch(
+            "flutter_scaffold.utils.encoding.get_console_codepage", return_value=0
+        ), patch.object(sys, "__stdout__", MagicMock(encoding="utf-8")):
+            assert get_console_encoding() == "utf-8"
 
     def test_negative_cp(self):
         """负数代码页 → 回退"""
-        with patch("flutter_scaffold.utils.encoding.get_console_codepage", return_value=-1):
-            with patch.object(sys, "__stdout__", MagicMock(encoding="gbk")):
-                assert get_console_encoding() == "gbk"
+        with patch(
+            "flutter_scaffold.utils.encoding.get_console_codepage", return_value=-1
+        ), patch.object(sys, "__stdout__", MagicMock(encoding="gbk")):
+            assert get_console_encoding() == "gbk"
 
     def test_none_cp(self):
         """None → 回退"""
-        with patch("flutter_scaffold.utils.encoding.get_console_codepage", return_value=None):
-            with patch.object(sys, "__stdout__", MagicMock(encoding="utf-8")):
-                assert get_console_encoding() == "utf-8"
+        with patch(
+            "flutter_scaffold.utils.encoding.get_console_codepage", return_value=None
+        ), patch.object(sys, "__stdout__", MagicMock(encoding="utf-8")):
+            assert get_console_encoding() == "utf-8"
 
 
 if __name__ == "__main__":

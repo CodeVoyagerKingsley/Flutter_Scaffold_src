@@ -1,6 +1,6 @@
 import re
 
-with open("scripts/ci_guards.py", encoding="utf-8") as f:
+with open("scripts/ci_guards.py", encoding="utf-8") as f:  # noqa: PTH123
     content = f.read()
 
 # Find the check_exports function and replace it
@@ -118,7 +118,7 @@ new_func = '''def check_exports() -> bool:
 
 new_content = content[:start_idx] + new_func + content[end_idx:]
 
-with open("scripts/ci_guards.py", "w", encoding="utf-8") as f:
+with open("scripts/ci_guards.py", "w", encoding="utf-8") as f:  # noqa: PTH123
     f.write(new_content)
 
 print("Done")

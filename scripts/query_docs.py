@@ -13,8 +13,8 @@ import pathlib
 INDEX_FILE = pathlib.Path(__file__).parent.parent / "spec" / "docs" / "api_index.json"
 
 
-def main() -> int:
-    if len(sys.argv) < 2:
+def main() -> int:  # noqa: PLR0911
+    if len(sys.argv) < 2:  # noqa: PLR2004
         print("用法: python -m flutter_scaffold.docs <module>.<symbol> [sub_symbol]")
         print("示例:")
         print("  python -m flutter_scaffold.docs flutter_scaffold.cli.dispatcher._show_full_help")
@@ -32,10 +32,10 @@ def main() -> int:
         print("请先运行: python scripts/gen_api_docs.py", file=sys.stderr)
         return 1
 
-    data = json.load(open(INDEX_FILE, encoding="utf-8"))
+    data = json.load(open(INDEX_FILE, encoding="utf-8"))  # noqa: PTH123,SIM115
 
     query = sys.argv[1]
-    sub_symbol = sys.argv[2] if len(sys.argv) > 2 else None
+    sub_symbol = sys.argv[2] if len(sys.argv) > 2 else None  # noqa: PLR2004
 
     # 1. 精确匹配 module key -> 列出该模块所有符号
     if query in data:

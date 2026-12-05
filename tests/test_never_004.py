@@ -8,7 +8,7 @@ import ast
 from pathlib import Path
 
 
-def test_never_004_no_banner_in_loop():
+def test_never_004_no_banner_in_loop():  # noqa: PLR0912
     """NEVER-004: 向导循环内不应重复打印 Banner"""
     root = Path(__file__).parent.parent
     wizards_dir = root / "src" / "flutter_scaffold" / "wizards"
@@ -47,7 +47,7 @@ def test_never_004_no_banner_in_loop():
                             f"{py_file.relative_to(root)}:{node.lineno}: "
                             f"循环内同时发现 console.clear() 和 print_banner()"
                         )
-        except Exception:
+        except Exception:  # noqa: S110
             pass
 
     assert not violations, (

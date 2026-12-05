@@ -330,7 +330,7 @@ def run_mutation_testing():
     print(f"Errors: {errors}")
 
     # Return non-zero exit code if kill rate is too low
-    if kill_rate < 10:  # Very low threshold for initial implementation
+    if kill_rate < 10:  # Very low threshold for initial implementation  # noqa: PLR2004
         sys.exit(1)
 
 

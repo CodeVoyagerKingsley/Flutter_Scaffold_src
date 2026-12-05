@@ -49,7 +49,7 @@ class TestProbeCacheEdgeCases:
             # _load 在初始化时被调用，损坏文件应返回空字典
             assert cache._cache == {}
         finally:
-            os.unlink(cache_file)
+            os.unlink(cache_file)  # noqa: PTH108
 
     def test_load_missing_cache_file(self):
         """加载不存在的缓存文件"""
@@ -147,10 +147,11 @@ class TestRegionDetectorEdgeCases:
 
     def test_detect_default_oversea(self):
         """默认回退海外（覆盖默认分支）"""
-        with patch.dict(os.environ, {"LANG": "en_US.UTF-8", "LC_ALL": ""}, clear=True):
-            with patch("time.timezone", 0):  # UTC 时区
-                region = RegionDetector.detect()
-                assert region == Region.OVERSEA
+        with patch.dict(os.environ, {"LANG": "en_US.UTF-8", "LC_ALL": ""}, clear=True), patch(
+            "time.timezone", 0
+        ):
+            region = RegionDetector.detect()
+            assert region == Region.OVERSEA
 
 
 class TestHTTPProbeEdgeCases:
@@ -464,7 +465,7 @@ class TestNetworkProbeProbeAllErrorHandling:
         # Mock probe_url to return different errors for different calls
         call_count = 0
 
-        async def mock_probe_url_func(url):
+        async def mock_probe_url_func(url):  # noqa: ARG001
             nonlocal call_count
             call_count += 1
             if call_count <= 2:
@@ -489,7 +490,7 @@ class TestNetworkProbeProbeAllErrorHandling:
         probe = NetworkProbe(cache=ProbeCache(ttl_seconds=0))  # No cache
 
         # Mock probe_url to return success=False but error_type=None
-        async def mock_probe_url_func(url):
+        async def mock_probe_url_func(url):  # noqa: ARG001
             return (False, 100, None, "")
 
         with patch.object(probe.probe, "probe_url", new_callable=AsyncMock) as mock_probe_url:

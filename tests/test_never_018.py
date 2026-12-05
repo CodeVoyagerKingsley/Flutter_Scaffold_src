@@ -85,17 +85,21 @@ def test_except_keyboardinterrupt_uses_console():
             self.keyboardintercept_handlers = []
 
         def visit_ExceptHandler(self, node):
-            if node.type:
-                if isinstance(node.type, ast.Name) and node.type.id == "KeyboardInterrupt":
-                    # 检查处理器内是否使用了 console
-                    for stmt in node.body:
-                        if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call):
-                            if (
-                                isinstance(stmt.value.func, ast.Attribute)
-                                and isinstance(stmt.value.func.value, ast.Name)
-                                and stmt.value.func.value.id == "console"
-                            ):
-                                self.keyboardintercept_handlers.append(node.lineno)
+            if (
+                node.type
+                and isinstance(node.type, ast.Name)
+                and node.type.id == "KeyboardInterrupt"
+            ):
+                # 检查处理器内是否使用了 console
+                for stmt in node.body:
+                    if (
+                        isinstance(stmt, ast.Expr)
+                        and isinstance(stmt.value, ast.Call)
+                        and isinstance(stmt.value.func, ast.Attribute)
+                        and isinstance(stmt.value.func.value, ast.Name)
+                        and stmt.value.func.value.id == "console"
+                    ):
+                        self.keyboardintercept_handlers.append(node.lineno)
             self.generic_visit(node)
 
     tree = ast.parse(MAIN_FILE.read_text(encoding="utf-8"))

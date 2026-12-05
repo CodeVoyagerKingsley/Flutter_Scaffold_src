@@ -57,7 +57,7 @@ MVVM_REQUIRED_FILES = ["lib/main.dart"]
 MVVM_REQUIRED_DEPS = ["provider"]  # 或 riverpod
 
 
-def assert_mvvm_structure(app_dir: Path, template: str = "base_mvvm") -> list[str]:
+def assert_mvvm_structure(app_dir: Path, template: str = "base_mvvm") -> list[str]:  # noqa: ARG001
     """验证生成的 Flutter 项目符合 MVVM 结构。
     返回失败原因列表，空列表表示通过。
     """
@@ -65,11 +65,11 @@ def assert_mvvm_structure(app_dir: Path, template: str = "base_mvvm") -> list[st
     # 1. 必需目录
     for d in MVVM_REQUIRED_DIRS:
         if not (app_dir / d).is_dir():
-            fails.append(f"缺少 MVVM 目录: {d}")
+            fails.append(f"缺少 MVVM 目录: {d}")  # noqa: PERF401
     # 2. 必需文件
     for f in MVVM_REQUIRED_FILES:
         if not (app_dir / f).is_file():
-            fails.append(f"缺少 MVVM 文件: {f}")
+            fails.append(f"缺少 MVVM 文件: {f}")  # noqa: PERF401
     # 3. pubspec.yaml 依赖检查
     pubspec = app_dir / "pubspec.yaml"
     if pubspec.is_file():

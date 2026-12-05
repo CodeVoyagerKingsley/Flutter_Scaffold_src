@@ -26,7 +26,7 @@ from flutter_scaffold.utils.pubget_parser import (
 )
 
 # 通过 exec 获取第一个定义的函数（被第二个覆盖的）
-with open("src/flutter_scaffold/utils/pubget_parser.py", encoding="utf-8") as f:
+with open("src/flutter_scaffold/utils/pubget_parser.py", encoding="utf-8") as f:  # noqa: PTH123
     source = f.read()
 
 # 执行源码前半部分，获取第一个定义
@@ -34,7 +34,7 @@ first_half = source[
     : source.find("\ndef parse_pubget_output(stdout: str, stderr: str) -> List[dict]:")
 ]
 namespace = {}
-exec(first_half, namespace)
+exec(first_half, namespace)  # noqa: S102
 
 # 获取第一个定义的函数
 first_map_to_failure_reason = namespace["map_to_failure_reason"]

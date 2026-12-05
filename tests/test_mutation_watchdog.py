@@ -121,7 +121,7 @@ def test_critical_logic_mutations_killed():
 
     # 检查至少有一个源文件被扫描
     output = result["stdout"]
-    assert "Found" in output and "mutations in" in output, "未扫描到任何源文件"
+    assert "Found" in output and "mutations in" in output, "未扫描到任何源文件"  # noqa: PT018
 
 
 # ============================================================

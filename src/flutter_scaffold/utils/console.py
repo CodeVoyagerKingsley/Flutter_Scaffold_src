@@ -56,8 +56,8 @@ try:
 
     _console_encoding = get_console_encoding()
     # 仅在 verbose/debug 模式下可见，避免污染正常输出
-    # console.print(f"[dim]Console encoding: {_console_encoding}[/dim]")
-except Exception:
+    # console.print(f"[dim]Console encoding: {_console_encoding}[/dim]")  # noqa: ERA001
+except Exception:  # noqa: S110
     pass
 
 # Banner 渲染参数

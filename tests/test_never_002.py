@@ -19,24 +19,27 @@ def find_flutter_calls(root: Path):
             content = py_file.read_text(encoding="utf-8")
             tree = ast.parse(content)
             for node in ast.walk(tree):
-                if isinstance(node, ast.Call):
-                    # 检查是否是 subprocess.run([...])
-                    if isinstance(node.func, ast.Attribute):
-                        if node.func.attr == "run":
-                            # 获取第一个参数（命令列表）
-                            if node.args and isinstance(node.args[0], ast.List):
-                                cmd_list = node.args[0]
-                                for elt in cmd_list.elts:
-                                    if isinstance(elt, ast.Constant) and isinstance(elt.value, str):
-                                        if "flutter" in elt.value.lower():
-                                            calls.append(
-                                                {
-                                                    "file": str(py_file.relative_to(root)),
-                                                    "line": node.lineno,
-                                                    "cmd": elt.value,
-                                                }
-                                            )
-        except Exception:
+                # 检查是否是 subprocess.run([...])，并取第一个参数（命令列表）
+                if (
+                    isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Attribute)
+                    and node.func.attr == "run"
+                    and node.args
+                    and isinstance(node.args[0], ast.List)
+                ):
+                    cmd_list = node.args[0]
+                    calls.extend(
+                        {
+                            "file": str(py_file.relative_to(root)),
+                            "line": node.lineno,
+                            "cmd": elt.value,
+                        }
+                        for elt in cmd_list.elts
+                        if isinstance(elt, ast.Constant)
+                        and isinstance(elt.value, str)
+                        and "flutter" in elt.value.lower()
+                    )
+        except Exception:  # noqa: S110
             pass
     return calls
 

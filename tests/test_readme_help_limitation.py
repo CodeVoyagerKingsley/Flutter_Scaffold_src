@@ -22,10 +22,10 @@ def test_readme_help_limitation_section_exists():
     content = README_FILE.read_text(encoding="utf-8")
 
     # 必须有标题
-    assert "CLI" in content and "帮助限制" in content, "README 缺少 CLI --help 静态文本限制章节标题"
+    assert "CLI" in content and "帮助限制" in content, "README 缺少 CLI --help 静态文本限制章节标题"  # noqa: PT018
 
     # 或英文标题
-    assert (
+    assert (  # noqa: PT018
         "CLI" in content and "静态" in content and "限制" in content
     ), "README 缺少 CLI --help 静态文本限制相关内容"
 
@@ -54,10 +54,10 @@ def test_readme_help_limitation_impact_table():
     ), f"README 缺少影响范围对比表格，指标覆盖: {table_score}/{len(table_indicators)}"
 
     # 必须明确标明交互菜单支持、CLI --help 不支持
-    assert "交互菜单" in content and (
+    assert "交互菜单" in content and (  # noqa: PT018
         "✅" in content or "支持" in content
     ), "表格缺少交互菜单支持标记"
-    assert "--help" in content and (
+    assert "--help" in content and (  # noqa: PT018
         "❌" in content or "不支持" in content or "静态" in content
     ), "表格缺少 CLI --help 不支持/静态标记"
 

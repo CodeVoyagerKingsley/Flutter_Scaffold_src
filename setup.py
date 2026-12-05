@@ -8,10 +8,10 @@
 
 from setuptools import setup, find_packages
 
-with open("README.md", encoding="utf-8") as fh:
+with open("README.md", encoding="utf-8") as fh:  # noqa: PTH123
     long_description = fh.read()
 
-with open("requirements.txt", encoding="utf-8") as fh:
+with open("requirements.txt", encoding="utf-8") as fh:  # noqa: PTH123
     requirements = [line.strip() for line in fh if line.strip() and not line.startswith("#")]
 
 setup(

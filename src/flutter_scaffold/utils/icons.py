@@ -19,10 +19,10 @@ except ImportError:
 class IconGenerator:
     """应用图标生成器"""
 
-    def __init__(self, console_instance=None):
+    def __init__(self, console_instance=None):  # noqa: ARG002
         self.console = console
 
-    def generate(self, source_path: str, output_root: Path, project_name: str) -> bool:
+    def generate(self, source_path: str, output_root: Path, project_name: str) -> bool:  # noqa: ARG002
         if not HAS_PILLOW:
             console.print(
                 "[yellow]警告: Pillow 未安装，跳过图标自动生成。请手动替换图标文件。[/yellow]"
@@ -86,7 +86,7 @@ class IconGenerator:
                 # Windows 会按需自行递减显示，不需要预先生成多个尺寸。
                 src_w, src_h = img.size
                 max_edge = max(src_w, src_h)
-                if max_edge > 512:
+                if max_edge > 512:  # noqa: PLR2004
                     scale = 512.0 / max_edge
                     target_w = max(1, round(src_w * scale))
                     target_h = max(1, round(src_h * scale))
@@ -101,7 +101,7 @@ class IconGenerator:
                 progress.update(task_windows, advance=1)
 
             console.print("[green]成功: 图标生成完成[/green]")
-            return True
+            return True  # noqa: TRY300
         except Exception as e:
             console.print(f"[red]错误: 图标生成失败: {e}[/red]")
             return False

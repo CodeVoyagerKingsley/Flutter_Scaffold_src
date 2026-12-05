@@ -64,7 +64,7 @@ class ProjectConfig:
         parts = self.version_name.split(".")
         self.version_major = int(parts[0]) if len(parts) > 0 else 1
         self.version_minor = int(parts[1]) if len(parts) > 1 else 0
-        self.version_patch = int(parts[2]) if len(parts) > 2 else 0
+        self.version_patch = int(parts[2]) if len(parts) > 2 else 0  # noqa: PLR2004
 
         # 项目根目录
         self.project_root = str(Path(self.path) / self.name)
@@ -78,7 +78,7 @@ class ProjectConfig:
             self.windows_product_name = self.display_name
 
         if not self.windows_legal_copyright:
-            year = datetime.now().year
+            year = datetime.now().year  # noqa: DTZ005
             self.windows_legal_copyright = (
                 f"Copyright © {year} {self.windows_company_name}. All rights reserved."
             )

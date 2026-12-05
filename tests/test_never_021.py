@@ -33,7 +33,7 @@ def test_no_hardcoded_old_linter_path_in_source():
 
         for pattern in forbidden_patterns:
             if pattern in content:
-                violations.append(f"{py_file.relative_to(ROOT)}: 包含硬编码旧路径 '{pattern}'")
+                violations.append(f"{py_file.relative_to(ROOT)}: 包含硬编码旧路径 '{pattern}'")  # noqa: PERF401
 
     assert not violations, "源代码中发现硬编码旧 linter 路径:\n" + "\n".join(violations)
 
