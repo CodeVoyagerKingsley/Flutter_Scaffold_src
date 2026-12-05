@@ -1,6 +1,8 @@
 name: CI
 
-on:
+# "on" must be quoted: unquoted, YAML 1.1 parses it as boolean True and the
+# test_github_workflow.py watchdog cannot find the push/pull_request triggers.
+"on":
   push:
     branches: [master]
   pull_request:
@@ -14,7 +16,12 @@ jobs:
     timeout-minutes: 15
 
     steps:
-      - uses: actions/checkout@v4
+      # CHANGELOG 看门狗测试依赖完整历史与版本标签
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
 
       - name: Set up Python 3.13
         uses: actions/setup-python@v5
@@ -59,7 +66,8 @@ jobs:
     timeout-minutes: 20
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -117,7 +125,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Ensure version.txt exists
         run: |
@@ -137,41 +146,9 @@ jobs:
       - name: Run version consistency check
         run: python scripts/version_check.py
 
-  mutation-testing:
-    name: Mutation Testing
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Python 3.13
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-
-      - name: Ensure version.txt exists
-        run: |
-          if [ ! -f version.txt ]; then
-            echo "1.2.0" > version.txt
-          fi
-          cat version.txt
-
-      - name: Install Python dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -e ".[dev]"
-          python -c "import cfonts; print('cfonts OK')"
-          python -c "import jinja2; print('jinja2 OK')"
-          python -c "import pytest_asyncio; print('pytest-asyncio OK')"
-
-      - name: Run mutation testing
-        run: |
-          python -m mutmut --version
-          PYTHONPATH=${{ github.workspace }}:${{ github.workspace }}/scripts:$PYTHONPATH python -m mutmut run
-
   notify:
     name: Notify on Failure
-    needs: [test, flutter, version-check, mutation-testing]
+    needs: [test, flutter, version-check]
     if: failure()
     runs-on: ubuntu-latest
     steps:

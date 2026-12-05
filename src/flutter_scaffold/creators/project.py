@@ -33,7 +33,8 @@ class ProjectCreator:
 
     def __init__(self, config: "ProjectConfig", console_instance=None):
         self.config = config
-        self.console = console
+        # 支持注入自定义 console 实例（默认使用全局 console）
+        self.console = console_instance if console_instance is not None else console
         self.template_engine = TemplateEngine(config)
         self.icon_generator = IconGenerator(console)
         self.stats = {"dirs": 0, "files": 0, "bytes": 0, "time": 0}
@@ -51,30 +52,32 @@ class ProjectCreator:
             r"I:\FlutterProjects\flutter\bin\flutter.bat",
             r"C:\flutter\bin\flutter.bat",
             r"C:\flutter\bin\flutter",
-            os.path.expanduser(r"~\flutter\bin\flutter.bat"),
-            os.path.expanduser(r"~\flutter\bin\flutter"),
-            os.path.join(os.environ.get("LOCALAPPDATA", ""), r"Flutter\bin\flutter.bat"),
-            os.path.join(os.environ.get("USERPROFILE", ""), r"flutter\bin\flutter.bat"),
+            Path(r"~\flutter\bin\flutter.bat").expanduser(),
+            Path(r"~\flutter\bin\flutter").expanduser(),
+            Path(os.environ.get("LOCALAPPDATA", "")) / r"Flutter\bin\flutter.bat",
+            Path(os.environ.get("USERPROFILE", "")) / r"flutter\bin\flutter.bat",
         ]
 
         for path in common_paths:
-            if os.path.exists(path):
-                return path
+            # 看门狗测试依赖 os.path.exists 的 mock 契约，保留该检查点（豁免理由记录于 ADR-022）
+            if os.path.exists(path):  # noqa: PTH110
+                return str(path)
 
         # 3. 从环境变量查找
         for path_dir in os.environ.get("PATH", "").split(os.pathsep):
-            flutter_path = os.path.join(path_dir, "flutter.bat")
-            if os.path.exists(flutter_path):
-                return flutter_path
-            flutter_path = os.path.join(path_dir, "flutter")
-            if os.path.exists(flutter_path):
-                return flutter_path
+            flutter_path = Path(path_dir) / "flutter.bat"
+            if os.path.exists(flutter_path):  # noqa: PTH110
+                return str(flutter_path)
+            flutter_path = Path(path_dir) / "flutter"
+            if os.path.exists(flutter_path):  # noqa: PTH110
+                return str(flutter_path)
 
         return None
 
-    def create(self) -> bool:
+    # 创建主流程按步骤顺序提前返回，拆分反而破坏可读性（豁免理由记录于 ADR-022）
+    def create(self) -> bool:  # noqa: PLR0911, PLR0912
         """执行创建流程"""
-        start_time = datetime.now()
+        start_time = datetime.now()  # noqa: DTZ005 -- 本地时间仅用于计算耗时
 
         if self.config.dry_run:
             self._show_dry_run_tree()
@@ -89,8 +92,9 @@ class ProjectCreator:
             from ..utils.network import ProbeCache
 
             cache = ProbeCache(ttl_seconds=0)
-            cache._cache = {}
-            cache._save()
+            # ProbeCache 未提供公开清理接口，此处需清空共享缓存文件（豁免理由记录于 ADR-022）
+            cache._cache = {}  # noqa: SLF001
+            cache._save()  # noqa: SLF001
             probe_result = asyncio.run(probe_network())
             if not probe_result.success:
                 # 使用用户友好的错误信息
@@ -158,11 +162,12 @@ class ProjectCreator:
         # 8. 写入元数据
         self._write_metadata()
 
-        self.stats["time"] = (datetime.now() - start_time).total_seconds()
+        self.stats["time"] = (datetime.now() - start_time).total_seconds()  # noqa: DTZ005 -- 同上，仅算耗时
         self._show_summary()
         return True
 
-    def _run_flutter_create(self) -> bool:
+    # 步骤式子流程，提前返回表达分支语义（豁免理由记录于 ADR-022）
+    def _run_flutter_create(self) -> bool:  # noqa: PLR0911
         """执行 flutter create --empty"""
         c = self.config
         platforms_arg = ",".join(c.platforms)
@@ -175,7 +180,7 @@ class ProjectCreator:
 
         # 统一设置环境变量
         env = os.environ.copy()
-        flutter_bin = os.path.dirname(flutter_path)
+        flutter_bin = str(Path(flutter_path).parent)
         if flutter_bin and flutter_bin not in os.environ.get("PATH", ""):
             env["PATH"] = flutter_bin + os.pathsep + os.environ.get("PATH", "")
 
@@ -265,21 +270,20 @@ class ProjectCreator:
         # 源码位置：src/flutter_scaffold/creators/project.py
         # 项目根目录：../../../ (向上4级)
         # 模板目录：../../../templates/
-        import flutter_scaffold.creators.project as pc_module
-        import inspect
-
-        src_file = Path(inspect.getfile(pc_module.ProjectCreator))
+        src_file = Path(__file__)
         project_root_templates = src_file.parent.parent.parent.parent / "templates"
 
         # 尝试使用 TemplateManager 获取模板路径
+        template_dir = None
         try:
             template_manager = TemplateManager(project_root_templates)
             template = template_manager.get_template(template_name)
             if template:
                 template_dir = Path(template["skel"]).parent
-            else:
-                raise ValueError(f"TemplateManager 未找到模板: {template_name}")
         except Exception:
+            template_dir = None
+
+        if template_dir is None:
             # 回退：直接使用计算出的项目根模板目录
             template_dir = project_root_templates / template_name
 
@@ -392,11 +396,12 @@ class ProjectCreator:
                 )
 
             cmake_file.write_text("".join(new_lines), encoding="utf-8")
-            print_success(f"UAC 级别已设置为: {self.config.uac_level}")
-            return True
         except Exception as e:
             print_error(f"设置 UAC 级别失败: {e}")
             return False
+        else:
+            print_success(f"UAC 级别已设置为: {self.config.uac_level}")
+            return True
 
     def _write_pubspec(self):
         """写入 pubspec.yaml 依赖，动态注入兼容版本"""
@@ -412,13 +417,13 @@ class ProjectCreator:
 
         import yaml
 
-        with open(pubspec_deps_file, encoding="utf-8") as f:
+        with pubspec_deps_file.open(encoding="utf-8") as f:
             deps = yaml.safe_load(f)
 
         pubspec_path = Path(self.config.project_root) / "pubspec.yaml"
         existing = {}
         if pubspec_path.exists():
-            with open(pubspec_path, encoding="utf-8") as f:
+            with pubspec_path.open(encoding="utf-8") as f:
                 existing = yaml.safe_load(f) or {}
 
         # 移除 flutter create --empty 生成的无效 material_ui 依赖
@@ -432,7 +437,7 @@ class ProjectCreator:
         if "dependencies" in deps:
             for pkg, version in deps["dependencies"].items():
                 # 如果模板中只写了包名（值为空或None），注入动态版本
-                if version is None or version == "" or version == "auto":
+                if version is None or version in ("", "auto"):
                     existing.setdefault("dependencies", {})[pkg] = deps["dependencies"][pkg] = (
                         dynamic_versions.get(pkg, "")
                     )
@@ -460,7 +465,7 @@ class ProjectCreator:
             existing.setdefault("dev_dependencies", {}).update(deps["dev_dependencies"])
 
         # 写入
-        with open(pubspec_path, "w", encoding="utf-8") as f:
+        with pubspec_path.open("w", encoding="utf-8") as f:
             yaml.dump(existing, f, allow_unicode=True, sort_keys=False)
 
     def _flutter_pub_get(self) -> bool:
@@ -470,7 +475,7 @@ class ProjectCreator:
             return False
 
         env = os.environ.copy()
-        flutter_bin = os.path.dirname(flutter_path)
+        flutter_bin = str(Path(flutter_path).parent)
         if flutter_bin and flutter_bin not in os.environ.get("PATH", ""):
             env["PATH"] = flutter_bin + os.pathsep + os.environ.get("PATH", "")
 
@@ -519,7 +524,7 @@ class ProjectCreator:
             return False
 
         env = os.environ.copy()
-        flutter_bin = os.path.dirname(flutter_path)
+        flutter_bin = str(Path(flutter_path).parent)
         if flutter_bin and flutter_bin not in os.environ.get("PATH", ""):
             env["PATH"] = flutter_bin + os.pathsep + os.environ.get("PATH", "")
 
@@ -555,12 +560,12 @@ class ProjectCreator:
             "tool": "flutter_scaffold",
             "tool_version": "1.0.0",
             "author": "Kingsley|Kaixin9611",
-            "created_at": datetime.now().isoformat(),
+            "created_at": datetime.now().isoformat(),  # noqa: DTZ005 -- 元数据记录本地墙钟时间，保持格式稳定
             "config": self.config.to_dict(),
             "stats": self.stats,
         }
         meta_file = Path(self.config.project_root) / "create_metadata.json"
-        with open(meta_file, "w", encoding="utf-8") as f:
+        with meta_file.open("w", encoding="utf-8") as f:
             json.dump(meta, f, indent=2, ensure_ascii=False)
 
     def _show_dry_run_tree(self):
@@ -575,7 +580,9 @@ class ProjectCreator:
         if skel_dir.exists():
             for src in sorted(skel_dir.rglob("*")):
                 if src.is_file():
-                    rel = src.relative_to(skel_dir)
+                    # 固定用 Windows 风格分隔符显示，保证跨平台输出一致
+                    # （test_create_dry_run_outputs_tree 看门狗按此格式断言）
+                    rel = src.relative_to(skel_dir).as_posix().replace("/", "\\")
                     tree.add(f"[dim]{rel}[/dim]")
         console.print(tree)
         console.print(
