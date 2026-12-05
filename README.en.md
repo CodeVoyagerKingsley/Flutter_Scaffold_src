@@ -176,8 +176,8 @@ my_app/
 | Template | Description | Use Case | Status |
 |----------|-------------|----------|--------|
 | `base_mvvm` | **Default** - General MVVM architecture template | Enterprise apps, admin panels, general tools | ✅ Available |
-| `clean_architecture` | Clean architecture - Layered decoupling, dependency inversion | Enterprise apps, team collaboration | 🚧 Planned |
-| `minimal_counter` | Minimal counter - Core scaffolding only | Learning, prototyping, micro tools | 🚧 Planned |
+| `clean_architecture` | Clean architecture - Layered decoupling, dependency inversion | Enterprise apps, team collaboration | ✅ Available |
+| `minimal_counter` | Minimal counter - Core scaffolding only | Learning, prototyping, micro tools | ✅ Available |
 
 ## 🔧 Custom Templates
 
