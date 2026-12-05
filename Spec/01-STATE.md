@@ -114,6 +114,13 @@
 68. **CI 守门自动化钩子**：`.pre-commit-config.yaml` + GitHub Actions / Gitee Go 集成，pre-commit 跑 `gen_api_docs` + `ci_guards`
 69. **版本号单一化升级**：`version.txt` 独立权威源 + `pyproject.toml dynamic = ["version"]` + `tool.setuptools.dynamic.version.file = "version.txt"`，`_version.py` 运行时读取，`sync_version.py` 同步
 70. **创建器覆盖率 84%**：`creators/project.py` 从 78%→84%（新增 13 个测试类，含 dry_run/网络探测跳过/失败分支/FileNotFoundError/回退/无依赖文件/无flutter/analyze/干运行树）
+71. **回退重启**：CI 修复链失控后经评审回退至 `307b41f` 基线重建（备份分支与 stash 保全后弃用），按文件批次重做全部修复
+72. **CI 工作流修复**：checkout 补 `name` 与 `fetch-depth: 0`/`fetch-tags: true`（CHANGELOG 测试依赖标签）、`"on"` 加引号（YAML 1.1 布尔键）、移除持续失败的 mutation job（恢复为阻塞门禁的方案已验证，独立提交执行）
+73. **模板库归档修复**：`.gitignore` 根目录锚定（`/lib/` 等），补齐 `templates/base_mvvm/skel/lib/**` 24 个模板文件；干运行树输出分隔符跨平台统一
+74. **mutmut 配置收敛**：`[tool.mutmut]` 仅选择覆盖 `src/` 的测试文件并 `also_copy` 模板与版本文件；`test_pubget_parser_coverage.py` 在 mutmut 环境下模块级 skip（exec 撞 trampoline）
+75. **ruff 全量治理**：完整 `select` 恢复 + ADR-022 记录式豁免（中文标点/docstring/相对导入/测试类规则）；全仓库 3763→0（SIM117 AST 合并、死代码删除、ClassVar 补齐、批量 noqa 附理由）；`EXE001` 经 `git update-index --chmod=+x` 修复（Linux CI 独有）
+76. **pre-commit 钩子根治**：`gen_api_docs.py` 强制 LF 输出（CRLF 换行符钩子死锁根除）；新增 `.gitattributes`（`* text=auto eol=lf` + 二进制白名单），行尾策略仓库级固化
+77. **POSIX 兼容修复**：`_find_flutter` 保留 `os.path.expanduser`（`Path.expanduser` 在 HOME 不可用时抛 `RuntimeError`，与 `os.path` 失败返回原样的语义不同），逐点核对 mock 契约
 
 ## 下一步计划
 

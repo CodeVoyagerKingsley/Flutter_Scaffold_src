@@ -4,6 +4,8 @@
 
 <div align="center">
   <img src="https://img.shields.io/badge/Flutter_Scaffold-v1.2.0-blue?style=for-the-badge&logo=flutter" alt="Flutter Scaffold">
+  <br>
+  <a href="https://github.com/CodeVoyagerKingsley/Flutter_Scaffold_src/actions/workflows/ci.yml"><img src="https://github.com/CodeVoyagerKingsley/Flutter_Scaffold_src/actions/workflows/ci.yml/badge.svg" alt="CI Build Passing"></a>
   <img src="https://img.shields.io/badge/Python-3.8%2B-green?style=for-the-badge&logo=python" alt="Python">
   <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="License">
 </div>
@@ -18,6 +20,9 @@
 - 🔧 **Dual entry points** - `create`/`patch`/`verify`/`doctor` subcommands
 - 📦 **Templated architecture** - Supports multiple templates, modular selection, custom template extension
 - 🌐 **Multi-language support** - Chinese/English UI, persistent config, instant menu switching
+- 🌐 **Network probing & fallback** - Three-layer probe before creation (official → CN mirrors) with failure attribution and 10-min cache
+- 📦 **pub get error parsing** - Structured detection of network/version-solving/dependency errors with actionable suggestions
+- 🩺 **Enhanced diagnostics** - `doctor --network` network diagnostics and `--deep-scan` deep scan (system-level toolchain)
 
 ## 🚀 Quick Start
 
@@ -66,6 +71,8 @@ flutter_scaffold verify --project ./my_app --strict
 
 # Environment doctor
 flutter_scaffold doctor --verbose
+flutter_scaffold doctor --network    # Network diagnostics (3-layer probe + attribution + advice)
+flutter_scaffold doctor --deep-scan  # Deep scan (admin required, system-level tools)
 
 # API docs query
 fsc_docs flutter_scaffold.cli.dispatcher._show_full_help

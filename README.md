@@ -4,6 +4,8 @@
 
 <div align="center">
   <img src="https://img.shields.io/badge/Flutter_Scaffold-v1.2.0-blue?style=for-the-badge&logo=flutter" alt="Flutter Scaffold">
+  <br>
+  <a href="https://github.com/CodeVoyagerKingsley/Flutter_Scaffold_src/actions/workflows/ci.yml"><img src="https://github.com/CodeVoyagerKingsley/Flutter_Scaffold_src/actions/workflows/ci.yml/badge.svg" alt="CI Build Passing"></a>
   <img src="https://img.shields.io/badge/Python-3.8%2B-green?style=for-the-badge&logo=python" alt="Python">
   <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="License">
 </div>
@@ -18,6 +20,9 @@
 - 🔧 **双模式入口** - `create`/`patch`/`verify`/`doctor` 四子命令
 - 📦 **模板化架构** - 支持多模板、模块化勾选、自定义模板扩展
 - 🌐 **多语言支持** - 中英双语界面，配置持久化，交互菜单即时切换
+- 🌐 **网络探测与自动降级** - 创建前三层探测（官方源 → 国内镜像），失败自动归因，10 分钟缓存
+- 📦 **pub get 错误解析** - 结构化识别网络/版本冲突/依赖错误，给出针对性建议
+- 🩺 **诊断增强** - `doctor --network` 网络诊断、`--deep-scan` 深度扫描（系统级工具链）
 
 ## 🚀 快速开始
 
@@ -66,6 +71,8 @@ flutter_scaffold verify --project ./my_app --strict
 
 # 环境体检
 flutter_scaffold doctor --verbose
+flutter_scaffold doctor --network    # 网络诊断（三层探测 + 失败归因 + 建议）
+flutter_scaffold doctor --deep-scan  # 深度扫描（需管理员权限，扫描系统级工具）
 
 # API 文档查询
 fsc_docs flutter_scaffold.cli.dispatcher._show_full_help
@@ -163,33 +170,6 @@ my_app/
 - **运行时切换**：交互菜单第 6 项即时切换，无需重启
 - **覆盖范围**：交互菜单、Doctor 命令、帮助文本、表格列、状态文案、调试信息、打印前缀
 - **CLI 帮助限制**：`flutter_scaffold --help` 为静态生成，仅交互菜单支持动态切换
-
-### ⚠️ CLI `--help` 静态文本限制（重要）
-
-**现象**：`flutter_scaffold --help` 的帮助文本在程序启动时（解析器创建时）静态生成，**无法随运行时语言切换动态更新**。
-
-**技术原因**：
-- `argparse` / `Typer` 在模块导入、解析器构建时即生成帮助文本字符串
-- 帮助文本在 `ArgumentParser` / `Typer` 实例化时即确定，无法在运行时动态替换
-- 语言系统初始化发生在解析器构建**之后**，无法影响已生成的帮助文本
-
-**影响范围**：
-| 功能 | 语言切换支持 |
-|------|-------------|
-| 交互式菜单 | ✅ 完全支持（运行时动态切换） |
-| `flutter_scaffold --help` | ❌ 静态（构建时语言固定） |
-| `flutter_scaffold create --help` | ❌ 静态（构建时语言固定） |
-| `flutter_scaffold doctor --help` | ❌ 静态（构建时语言固定） |
-
-**正确做法**：
-- 当前方案：接受 `argparse`/`Typer` 静态生成限制，**仅交互菜单支持动态语言切换**
-- 进阶方案（未实施）：自定义 `HelpFormatter` 或延迟构建解析器（如 `build_parser(lang)` 接受语言参数）
-
-**文档引用**：
-- ADR-017: CLI 框架选型与语言系统设计
-- NEVER-015/020: argparse 静态帮助文本限制
-- NEVER-015: 禁止在解析器创建后决定帮助文本语言
-- NEVER-020: 不要在语言切换时遗漏 argparse --help 静态生成限制
 
 ## 📦 内置模板
 
