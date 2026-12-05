@@ -52,8 +52,10 @@ class ProjectCreator:
             r"I:\FlutterProjects\flutter\bin\flutter.bat",
             r"C:\flutter\bin\flutter.bat",
             r"C:\flutter\bin\flutter",
-            Path(r"~\flutter\bin\flutter.bat").expanduser(),
-            Path(r"~\flutter\bin\flutter").expanduser(),
+            # 保留 os.path.expanduser：看门狗测试 patch 其返回值，且它失败时返回原样
+            # （Path.expanduser 在 HOME 不可用时抛 RuntimeError，Linux 行为不同，ADR-022）
+            os.path.expanduser(r"~\flutter\bin\flutter.bat"),  # noqa: PTH111
+            os.path.expanduser(r"~\flutter\bin\flutter"),  # noqa: PTH111
             Path(os.environ.get("LOCALAPPDATA", "")) / r"Flutter\bin\flutter.bat",
             Path(os.environ.get("USERPROFILE", "")) / r"flutter\bin\flutter.bat",
         ]

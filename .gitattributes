@@ -1,80 +1,20 @@
-# ==========================================
-# 核心配置：规范化换行符
-# ==========================================
+# 本仓库统一使用 LF 行尾（与 pre-commit 的 mixed-line-ending --fix=lf 一致）
 * text=auto eol=lf
 
-# Dart/Flutter
-*.dart text eol=lf
-*.yaml text eol=lf
-*.yml text eol=lf
-*.json text eol=lf
-*.md text eol=lf
-*.xml text eol=lf
-*.gradle text eol=lf
-*.toml text eol=lf
-*.cfg text eol=lf
-*.ini text eol=lf
-
-# Python
-*.py text eol=lf
-*.pyi text eol=lf
-
-# Windows 相关
-*.bat text eol=crlf
-*.cmd text eol=crlf
-*.ps1 text eol=crlf
-*.rc text eol=crlf
-*.sln text eol=crlf
-*.vcxproj text eol=crlf
-*.vcxproj.filters text eol=crlf
-
-# C/C++
-*.c text eol=lf
-*.h text eol=lf
-*.cpp text eol=lf
-*.hpp text eol=lf
-*.cc text eol=lf
-*.hh text eol=lf
-*.cmake text eol=lf
-CMakeLists.txt text eol=lf
-
-# ==========================================
-# 二进制文件处理
-# ==========================================
+# 二进制文件不做任何转换
 *.png binary
 *.jpg binary
 *.jpeg binary
 *.gif binary
 *.ico binary
-*.webp binary
+*.icns binary
 *.ttf binary
 *.otf binary
 *.woff binary
 *.woff2 binary
-*.eot binary
-*.pdf binary
 *.zip binary
-*.tar.gz binary
-*.dll binary
+*.gz binary
 *.exe binary
+*.dll binary
 *.so binary
 *.dylib binary
-*.a binary
-*.lib binary
-*.pdb binary
-*.obj binary
-*.o binary
-
-# ==========================================
-# GitHub Linguist 语言统计控制
-# ==========================================
-*.h linguist-language=C++
-*.c linguist-language=C
-CMakeLists.txt linguist-detectable=false
-*.md linguist-detectable=false
-*.txt linguist-detectable=false
-*.rc linguist-detectable=false
-
-# 生成代码（不参与统计）
-*.g.dart linguist-generated=true
-*.freezed.dart linguist-generated=true
