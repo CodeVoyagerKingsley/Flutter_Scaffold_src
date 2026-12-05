@@ -59,7 +59,7 @@ def test_gitee_ci_marker_syntax():
 
 def test_ci_uses_verbose_flag():
     """CI 应使用 --verbose 避免歧义，或正确使用 -v"""
-    for ci_file, name in [(GITHUB_CI_FILE, "GitHub"), (GITEE_CI_FILE, "Gitee")]:
+    for ci_file, _name in [(GITHUB_CI_FILE, "GitHub"), (GITEE_CI_FILE, "Gitee")]:
         if not ci_file.exists():
             continue
         content = ci_file.read_text(encoding="utf-8")

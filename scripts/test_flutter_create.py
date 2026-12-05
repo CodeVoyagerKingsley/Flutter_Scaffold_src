@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import os
 import shutil
+import sys
 
 # Find flutter
 flutter_path = shutil.which("flutter")
@@ -13,20 +14,20 @@ if not flutter_path:
     for path in [
         r"I:\FlutterProjects\flutter\bin\flutter.bat",
         r"C:\flutter\bin\flutter.bat",
-        os.path.expanduser(r"~\flutter\bin\flutter.bat"),
+        os.path.expanduser(r"~\flutter\bin\flutter.bat"),  # noqa: PTH111
     ]:
-        if os.path.exists(path):
+        if os.path.exists(path):  # noqa: PTH110
             flutter_path = path
             break
 
 if not flutter_path:
     print("Flutter not found")
-    exit(1)
+    sys.exit(1)
 
 # Create temp dir
 with tempfile.TemporaryDirectory() as tmpdir:
     project_name = "test_i18n"
-    project_path = os.path.join(tmpdir, project_name)
+    project_path = os.path.join(tmpdir, project_name)  # noqa: PTH118
 
     cmd = [
         flutter_path,
@@ -42,7 +43,7 @@ with tempfile.TemporaryDirectory() as tmpdir:
     ]
 
     env = os.environ.copy()
-    flutter_bin = os.path.dirname(flutter_path)
+    flutter_bin = os.path.dirname(flutter_path)  # noqa: PTH120
     if flutter_bin and flutter_bin not in env.get("PATH", ""):
         env["PATH"] = flutter_bin + os.pathsep + env.get("PATH", "")
 
@@ -61,14 +62,14 @@ with tempfile.TemporaryDirectory() as tmpdir:
         print(f"Error: {result.stderr}")
     else:
         # Read generated files
-        main_dart = os.path.join(project_path, "lib", "main.dart")
-        if os.path.exists(main_dart):
-            with open(main_dart, encoding="utf-8") as f:
+        main_dart = os.path.join(project_path, "lib", "main.dart")  # noqa: PTH118
+        if os.path.exists(main_dart):  # noqa: PTH110
+            with open(main_dart, encoding="utf-8") as f:  # noqa: PTH123
                 print("=== main.dart ===")
                 print(f.read())
 
-        pubspec = os.path.join(project_path, "pubspec.yaml")
-        if os.path.exists(pubspec):
-            with open(pubspec, encoding="utf-8") as f:
+        pubspec = os.path.join(project_path, "pubspec.yaml")  # noqa: PTH118
+        if os.path.exists(pubspec):  # noqa: PTH110
+            with open(pubspec, encoding="utf-8") as f:  # noqa: PTH123
                 print("=== pubspec.yaml ===")
                 print(f.read())

@@ -2,10 +2,10 @@
 
 import sys
 from argparse import ArgumentParser, Namespace
-from typing import List, Optional
+from typing import ClassVar, List, Optional
 
 from .base import BaseCommand
-from ..core import ProjectConfig
+from ..core import ProjectConfig  # noqa: TCH001
 from ..utils.console import console
 from ..creators.project import ProjectCreator
 from ..wizards.create import CreateWizard
@@ -17,7 +17,7 @@ class CreateCommand(BaseCommand):
 
     name = "create"
     description = "创建新 Flutter 项目"
-    aliases = ["c", "new"]
+    aliases: ClassVar[List[str]] = ["c", "new"]
 
     def _create_parser(self) -> ArgumentParser:
         parser = ArgumentParser(prog=f"{self.name}", description=self.description, add_help=False)

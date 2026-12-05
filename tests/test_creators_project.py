@@ -70,24 +70,22 @@ class TestFindFlutter:
         config = ProjectConfig(name="test_app", organization="com.test")
         creator = ProjectCreator(config)
 
-        with patch("shutil.which", return_value=None):
-            with patch("os.path.exists", side_effect=[False, True]):
-                with patch(
-                    "os.path.expanduser", return_value=r"C:\Users\test\flutter\bin\flutter.bat"
-                ):
-                    result = creator._find_flutter()
-                    assert result is not None
+        with patch("shutil.which", return_value=None), patch(
+            "os.path.exists", side_effect=[False, True]
+        ), patch("os.path.expanduser", return_value=r"C:\Users\test\flutter\bin\flutter.bat"):
+            result = creator._find_flutter()
+            assert result is not None
 
     def test_find_flutter_not_found(self):
         """完全找不到 flutter"""
         config = ProjectConfig(name="test_app", organization="com.test")
         creator = ProjectCreator(config)
 
-        with patch("shutil.which", return_value=None):
-            with patch("os.path.exists", return_value=False):
-                with patch("os.environ.get", return_value=""):
-                    result = creator._find_flutter()
-                    assert result is None
+        with patch("shutil.which", return_value=None), patch(
+            "os.path.exists", return_value=False
+        ), patch("os.environ.get", return_value=""):
+            result = creator._find_flutter()
+            assert result is None
 
 
 class TestRunFlutterCreate:
@@ -100,7 +98,7 @@ class TestRunFlutterCreate:
             name="test_app",
             organization="com.test",
             platforms=["android", "ios"],
-            path="/tmp/test",
+            path="/tmp/test",  # noqa: S108
             dry_run=False,
         )
         return ProjectCreator(config)
@@ -127,13 +125,12 @@ class TestRunFlutterCreate:
         mock_result.stderr = ""
         mock_subprocess.return_value = mock_result
 
-        with patch("sys.platform", "win32"):
-            with patch.object(
-                creator_with_config, "_find_flutter", return_value=r"C:\flutter\bin\flutter.bat"
-            ):
-                result = creator_with_config._run_flutter_create()
-                assert result is True
-                mock_subprocess.assert_called_once()
+        with patch("sys.platform", "win32"), patch.object(
+            creator_with_config, "_find_flutter", return_value=r"C:\flutter\bin\flutter.bat"
+        ):
+            result = creator_with_config._run_flutter_create()
+            assert result is True
+            mock_subprocess.assert_called_once()
 
     @patch("flutter_scaffold.creators.project.subprocess.run")
     @patch("os.environ.copy")
@@ -149,12 +146,11 @@ class TestRunFlutterCreate:
         mock_result.stderr = "Error: invalid project name"
         mock_subprocess.return_value = mock_result
 
-        with patch("sys.platform", "win32"):
-            with patch.object(
-                creator_with_config, "_find_flutter", return_value=r"C:\flutter\bin\flutter.bat"
-            ):
-                result = creator_with_config._run_flutter_create()
-                assert result is False
+        with patch("sys.platform", "win32"), patch.object(
+            creator_with_config, "_find_flutter", return_value=r"C:\flutter\bin\flutter.bat"
+        ):
+            result = creator_with_config._run_flutter_create()
+            assert result is False
 
     @patch("flutter_scaffold.creators.project.subprocess.run")
     @patch("os.environ.copy")
@@ -170,17 +166,15 @@ class TestRunFlutterCreate:
         mock_result.stderr = ""
         mock_subprocess.return_value = mock_result
 
-        with patch("sys.platform", "linux"):
-            with patch.object(
-                creator_with_config, "_find_flutter", return_value="/usr/bin/flutter"
-            ):
-                with patch("flutter_scaffold.creators.project.Progress") as mock_progress_class:
-                    mock_progress = MagicMock()
-                    mock_progress_class.return_value.__enter__.return_value = mock_progress
-                    mock_progress.add_task.return_value = "task1"
+        with patch("sys.platform", "linux"), patch.object(
+            creator_with_config, "_find_flutter", return_value="/usr/bin/flutter"
+        ), patch("flutter_scaffold.creators.project.Progress") as mock_progress_class:
+            mock_progress = MagicMock()
+            mock_progress_class.return_value.__enter__.return_value = mock_progress
+            mock_progress.add_task.return_value = "task1"
 
-                    result = creator_with_config._run_flutter_create()
-                    assert result is True
+            result = creator_with_config._run_flutter_create()
+            assert result is True
 
 
 class TestRenderTemplates:
@@ -190,7 +184,10 @@ class TestRenderTemplates:
     def creator_with_template(self):
         """创建带模板配置的 creator"""
         config = ProjectConfig(
-            name="test_app", organization="com.test", template="base_mvvm", path="/tmp/test"
+            name="test_app",
+            organization="com.test",
+            template="base_mvvm",
+            path="/tmp/test",  # noqa: S108
         )
         return ProjectCreator(config)
 
@@ -214,7 +211,7 @@ class TestRenderTemplates:
 
         with patch("flutter_scaffold.templates.manager.TemplateManager") as mock_tm_class:
             mock_tm = MagicMock()
-            mock_template = {"skel": "/tmp/templates/base_mvvm/skel"}
+            mock_template = {"skel": "/tmp/templates/base_mvvm/skel"}  # noqa: S108
             mock_tm.get_template.return_value = mock_template
             mock_tm_class.return_value = mock_tm
 
@@ -236,14 +233,15 @@ class TestRenderTemplates:
 
         with patch("flutter_scaffold.templates.manager.TemplateManager") as mock_tm_class:
             mock_tm = MagicMock()
-            mock_template = {"skel": "/tmp/templates/base_mvvm/skel"}
+            mock_template = {"skel": "/tmp/templates/base_mvvm/skel"}  # noqa: S108
             mock_tm.get_template.return_value = mock_template
             mock_tm_class.return_value = mock_tm
 
-            with patch("pathlib.Path.exists", return_value=True):
-                with patch("pathlib.Path.rglob", return_value=[]):
-                    result = creator._render_templates()
-                    assert result is True
+            with patch("pathlib.Path.exists", return_value=True), patch(
+                "pathlib.Path.rglob", return_value=[]
+            ):
+                result = creator._render_templates()
+                assert result is True
 
     def test_render_templates_success(self, creator_with_template):
         """模板渲染成功"""
@@ -274,7 +272,7 @@ class TestApplyUacLevel:
             name="test_app",
             organization="com.test",
             uac_level="requireAdministrator",
-            path="/tmp/test",
+            path="/tmp/test",  # noqa: S108
         )
         return ProjectCreator(config)
 
@@ -302,17 +300,17 @@ class TestApplyUacLevel:
             creator.config.project_root = Path(tmpdir)
             creator.config.uac_level = "requireAdministrator"
 
-            with patch("pathlib.Path.exists", return_value=True):
-                with patch("pathlib.Path.read_text", return_value=original_content):
-                    with patch("pathlib.Path.write_text") as mock_write:
-                        result = creator._apply_uac_level()
-                        assert result is True
+            with patch("pathlib.Path.exists", return_value=True), patch(
+                "pathlib.Path.read_text", return_value=original_content
+            ), patch("pathlib.Path.write_text") as mock_write:
+                result = creator._apply_uac_level()
+                assert result is True
 
-                        # 验证写入内容包含激活的块
-                        written = mock_write.call_args[0][0]
-                        assert "set_target_properties" in written
-                        assert "requireAdministrator" in written
-                        assert "#set_target_properties" not in written
+                # 验证写入内容包含激活的块
+                written = mock_write.call_args[0][0]
+                assert "set_target_properties" in written
+                assert "requireAdministrator" in written
+                assert "#set_target_properties" not in written
 
     def test_uac_replace_active_block(self, creator_with_uac):
         """替换已激活的 UAC 块"""
@@ -329,14 +327,14 @@ class TestApplyUacLevel:
             creator.config.project_root = Path(tmpdir)
             creator.config.uac_level = "requireAdministrator"
 
-            with patch("pathlib.Path.exists", return_value=True):
-                with patch("pathlib.Path.read_text", return_value=original_content):
-                    with patch("pathlib.Path.write_text") as mock_write:
-                        result = creator._apply_uac_level()
-                        assert result is True
+            with patch("pathlib.Path.exists", return_value=True), patch(
+                "pathlib.Path.read_text", return_value=original_content
+            ), patch("pathlib.Path.write_text") as mock_write:
+                result = creator._apply_uac_level()
+                assert result is True
 
-                        written = mock_write.call_args[0][0]
-                        assert "requireAdministrator" in written
+                written = mock_write.call_args[0][0]
+                assert "requireAdministrator" in written
 
     def test_append_new_block_when_no_block(self, creator_with_uac):
         """没有块时追加新块"""
@@ -351,15 +349,15 @@ class TestApplyUacLevel:
             creator.config.project_root = Path(tmpdir)
             creator.config.uac_level = "requireAdministrator"
 
-            with patch("pathlib.Path.exists", return_value=True):
-                with patch("pathlib.Path.read_text", return_value=original_content):
-                    with patch("pathlib.Path.write_text") as mock_write:
-                        result = creator._apply_uac_level()
-                        assert result is True
+            with patch("pathlib.Path.exists", return_value=True), patch(
+                "pathlib.Path.read_text", return_value=original_content
+            ), patch("pathlib.Path.write_text") as mock_write:
+                result = creator._apply_uac_level()
+                assert result is True
 
-                        written = mock_write.call_args[0][0]
-                        assert "set_target_properties" in written
-                        assert "requireAdministrator" in written
+                written = mock_write.call_args[0][0]
+                assert "set_target_properties" in written
+                assert "requireAdministrator" in written
 
 
 class TestWritePubspec:
@@ -368,7 +366,10 @@ class TestWritePubspec:
     @pytest.fixture
     def creator_for_pubspec(self):
         config = ProjectConfig(
-            name="test_app", organization="com.test", template="base_mvvm", path="/tmp/test"
+            name="test_app",
+            organization="com.test",
+            template="base_mvvm",
+            path="/tmp/test",  # noqa: S108
         )
         return ProjectCreator(config)
 
@@ -409,12 +410,13 @@ class TestFlutterPubGet:
         mock_result.stderr = ""
         mock_subprocess.return_value = mock_result
 
-        with patch.object(creator, "_find_flutter", return_value="/fake/flutter"):
-            with patch("flutter_scaffold.creators.project.Progress") as mock_progress:
-                mock_progress.return_value.__enter__.return_value = MagicMock()
+        with patch.object(creator, "_find_flutter", return_value="/fake/flutter"), patch(
+            "flutter_scaffold.creators.project.Progress"
+        ) as mock_progress:
+            mock_progress.return_value.__enter__.return_value = MagicMock()
 
-                result = creator._flutter_pub_get()
-                assert result is True
+            result = creator._flutter_pub_get()
+            assert result is True
 
     @patch("flutter_scaffold.creators.project.subprocess.run")
     @patch("os.environ.copy")
@@ -431,21 +433,22 @@ class TestFlutterPubGet:
         mock_result.stderr = ""
         mock_subprocess.return_value = mock_result
 
-        with patch.object(creator, "_find_flutter", return_value="/fake/flutter"):
-            with patch("flutter_scaffold.creators.project.parse_pubget_output") as mock_parse:
-                mock_parse.return_value = [
-                    {
-                        "error_type": "socket_error",
-                        "package": "protobuf",
-                        "source_url": "https://pub.dev",
-                        "failure_reason": "network_unreachable",
-                        "raw_output": "...",
-                    }
-                ]
+        with patch.object(creator, "_find_flutter", return_value="/fake/flutter"), patch(
+            "flutter_scaffold.creators.project.parse_pubget_output"
+        ) as mock_parse:
+            mock_parse.return_value = [
+                {
+                    "error_type": "socket_error",
+                    "package": "protobuf",
+                    "source_url": "https://pub.dev",
+                    "failure_reason": "network_unreachable",
+                    "raw_output": "...",
+                }
+            ]
 
-                with patch("flutter_scaffold.creators.project.Progress"):
-                    result = creator._flutter_pub_get()
-                    assert result is False
+            with patch("flutter_scaffold.creators.project.Progress"):
+                result = creator._flutter_pub_get()
+                assert result is False
 
 
 class TestFlutterAnalyze:
@@ -476,10 +479,11 @@ class TestFlutterAnalyze:
         mock_result.stdout = "Analyzing... No issues found!"
         mock_subprocess.return_value = mock_result
 
-        with patch.object(creator, "_find_flutter", return_value="/fake/flutter"):
-            with patch("flutter_scaffold.creators.project.Progress"):
-                result = creator._flutter_analyze()
-                assert result is True
+        with patch.object(creator, "_find_flutter", return_value="/fake/flutter"), patch(
+            "flutter_scaffold.creators.project.Progress"
+        ):
+            result = creator._flutter_analyze()
+            assert result is True
 
     @patch("flutter_scaffold.creators.project.subprocess.run")
     @patch("os.environ.copy")
@@ -493,10 +497,11 @@ class TestFlutterAnalyze:
         mock_result.stdout = "error: undefined variable"
         mock_subprocess.return_value = mock_result
 
-        with patch.object(creator, "_find_flutter", return_value="/fake/flutter"):
-            with patch("flutter_scaffold.creators.project.Progress"):
-                result = creator._flutter_analyze()
-                assert result is False
+        with patch.object(creator, "_find_flutter", return_value="/fake/flutter"), patch(
+            "flutter_scaffold.creators.project.Progress"
+        ):
+            result = creator._flutter_analyze()
+            assert result is False
 
 
 class TestWriteMetadata:
@@ -519,47 +524,12 @@ class TestWriteMetadata:
             meta_file = Path(tmpdir) / "create_metadata.json"
             assert meta_file.exists()
 
-            with open(meta_file, encoding="utf-8") as f:
+            with open(meta_file, encoding="utf-8") as f:  # noqa: PTH123
                 meta = json.load(f)
 
             assert meta["tool"] == "flutter_scaffold"
             assert meta["config"]["name"] == "test_app"
             assert meta["stats"]["files"] == 10
-
-
-class TestShowDryRunTree:
-    """_show_dry_run_tree 方法测试"""
-
-    def test_show_dry_run_tree(self):
-        """显示干运行树"""
-        config = ProjectConfig(name="test_app", organization="com.test", template="base_mvvm")
-        creator = ProjectCreator(config)
-
-        with tempfile.TemporaryDirectory() as tmpdir:
-            skel_dir = Path(tmpdir) / "skel"
-            skel_dir.mkdir()
-            (skel_dir / "main.dart").write_text("")
-            (skel_dir / "pubspec.yaml").write_text("")
-
-            creator.config.template = "base_mvvm"
-
-            # 模拟 template_dir 计算路径
-            import flutter_scaffold.creators.project as pc_module
-
-            with patch.object(pc_module, "ProjectCreator") as mock_creator_class:
-                # 直接测试 Tree 显示逻辑
-                from rich.tree import Tree
-                from rich.console import Console
-
-                tree = Tree(f"[bold]{creator.config.name}[/bold] (dry run)")
-                skel_dir = Path(tmpdir) / "skel"
-                if skel_dir.exists():
-                    for src in sorted(skel_dir.rglob("*")):
-                        if src.is_file():
-                            rel = src.relative_to(skel_dir)
-                            tree.add(f"[dim]{rel}[/dim]")
-                # 只是验证不报错
-                assert True
 
 
 class TestShowSummary:
@@ -579,7 +549,7 @@ class TestShowSummary:
         )
         creator = ProjectCreator(config)
         creator.stats = {"files": 15, "time": 45.2}
-        creator.config.project_root = "/tmp/test_app"
+        creator.config.project_root = "/tmp/test_app"  # noqa: S108
 
         creator._show_summary()  # 只是打印，不报错即可
 
@@ -642,17 +612,15 @@ class TestCreateIntegration:
             "flutter_scaffold.creators.project.probe_network", new_callable=AsyncMock
         ) as mock_probe:
             mock_probe.return_value = success_result
-            with patch("flutter_scaffold.creators.project.setup_network_env", return_value={}):
-                with patch.object(creator, "_run_flutter_create", return_value=False):
-                    # 目录存在时会询问是否覆盖
-                    with patch("pathlib.Path.exists", return_value=True):
-                        with patch(
-                            "flutter_scaffold.utils.prompts.confirm_overwrite", return_value=True
-                        ):
-                            with patch("shutil.rmtree"):
-                                with patch("pathlib.Path.mkdir"):
-                                    result = creator.create()
-                                    assert result is False
+            with patch(
+                "flutter_scaffold.creators.project.setup_network_env", return_value={}
+            ), patch.object(creator, "_run_flutter_create", return_value=False), patch(
+                "pathlib.Path.exists", return_value=True
+            ), patch("flutter_scaffold.utils.prompts.confirm_overwrite", return_value=True), patch(
+                "shutil.rmtree"
+            ), patch("pathlib.Path.mkdir"):
+                result = creator.create()
+                assert result is False
 
 
 class TestCreateFullSuccess:
@@ -672,7 +640,7 @@ class TestCreateFullSuccess:
     @patch("pathlib.Path.exists", return_value=True)
     @patch("pathlib.Path.mkdir")
     @patch("shutil.rmtree")
-    def test_create_full_success(
+    def test_create_full_success(  # noqa: PLR0913
         self,
         mock_rmtree,
         mock_mkdir,
@@ -745,26 +713,23 @@ class TestNetworkProbeSkipped:
 
         with patch(
             "flutter_scaffold.creators.project.probe_network", new_callable=AsyncMock
-        ) as mock_probe:
-            with patch("flutter_scaffold.creators.project.setup_network_env") as mock_setup_env:
-                with patch.object(creator, "_run_flutter_create", return_value=True):
-                    with patch.object(creator, "_render_templates", return_value=True):
-                        with patch.object(creator, "_apply_uac_level", return_value=True):
-                            with patch.object(creator, "_write_pubspec"):
-                                with patch.object(creator, "_flutter_pub_get", return_value=True):
-                                    with patch.object(
-                                        creator, "_flutter_analyze", return_value=True
-                                    ):
-                                        with patch.object(creator, "_write_metadata"):
-                                            with patch.object(creator, "_show_summary"):
-                                                with patch(
-                                                    "pathlib.Path.exists", return_value=False
-                                                ):
-                                                    with patch("pathlib.Path.mkdir"):
-                                                        result = creator.create()
-                                                        assert result is True
-                                                        mock_probe.assert_not_called()
-                                                        mock_setup_env.assert_not_called()
+        ) as mock_probe, patch(
+            "flutter_scaffold.creators.project.setup_network_env"
+        ) as mock_setup_env, patch.object(
+            creator, "_run_flutter_create", return_value=True
+        ), patch.object(creator, "_render_templates", return_value=True), patch.object(
+            creator, "_apply_uac_level", return_value=True
+        ), patch.object(creator, "_write_pubspec"), patch.object(
+            creator, "_flutter_pub_get", return_value=True
+        ), patch.object(creator, "_flutter_analyze", return_value=True), patch.object(
+            creator, "_write_metadata"
+        ), patch.object(creator, "_show_summary"), patch(
+            "pathlib.Path.exists", return_value=False
+        ), patch("pathlib.Path.mkdir"):
+            result = creator.create()
+            assert result is True
+            mock_probe.assert_not_called()
+            mock_setup_env.assert_not_called()
 
 
 class TestNetworkProbeFailure:
@@ -789,14 +754,17 @@ class TestNetworkProbeFailure:
             "flutter_scaffold.creators.project.probe_network", new_callable=AsyncMock
         ) as mock_probe:
             mock_probe.return_value = failed_result
-            with patch("flutter_scaffold.creators.project.setup_network_env") as mock_setup_env:
-                with patch("flutter_scaffold.creators.project.print_error") as mock_print_error:
-                    result = creator.create()
-                    assert result is False
-                    mock_print_error.assert_called()
-                    # 验证调用了 user_friendly_error
-                    args = mock_print_error.call_args[0]
-                    assert "网络不可达" in args[0]
+            with patch(
+                "flutter_scaffold.creators.project.setup_network_env"
+            ) as mock_setup_env, patch(
+                "flutter_scaffold.creators.project.print_error"
+            ) as mock_print_error:
+                result = creator.create()
+                assert result is False
+                mock_print_error.assert_called()
+                # 验证调用了 user_friendly_error
+                args = mock_print_error.call_args[0]
+                assert "网络不可达" in args[0]
 
     def test_create_network_probe_failure_without_user_friendly_error(self):
         """网络探测失败且无 user_friendly_error 时使用 error_reason"""
@@ -817,15 +785,18 @@ class TestNetworkProbeFailure:
             "flutter_scaffold.creators.project.probe_network", new_callable=AsyncMock
         ) as mock_probe:
             mock_probe.return_value = failed_result
-            with patch("flutter_scaffold.creators.project.setup_network_env") as mock_setup_env:
-                with patch("flutter_scaffold.creators.project.print_error") as mock_print_error:
-                    result = creator.create()
-                    assert result is False
-                    # print_error 被调用 3 次：error_reason、建议检查网络、建议指定地域
-                    assert mock_print_error.call_count == 3
-                    # 验证第一次调用包含 error_reason
-                    args = mock_print_error.call_args_list[0][0]
-                    assert "Connection timeout" in args[0]
+            with patch(
+                "flutter_scaffold.creators.project.setup_network_env"
+            ) as mock_setup_env, patch(
+                "flutter_scaffold.creators.project.print_error"
+            ) as mock_print_error:
+                result = creator.create()
+                assert result is False
+                # print_error 被调用 3 次：error_reason、建议检查网络、建议指定地域
+                assert mock_print_error.call_count == 3
+                # 验证第一次调用包含 error_reason
+                args = mock_print_error.call_args_list[0][0]
+                assert "Connection timeout" in args[0]
 
 
 class TestRunFlutterCreateFileNotFoundError:
@@ -839,13 +810,12 @@ class TestRunFlutterCreateFileNotFoundError:
 
         with patch(
             "flutter_scaffold.creators.project.subprocess.run", side_effect=FileNotFoundError
-        ):
-            with patch("flutter_scaffold.creators.project.print_error") as mock_print_error:
-                result = creator._run_flutter_create()
-                assert result is False
-                mock_print_error.assert_called_with(
-                    "未找到 flutter 命令，请确保 Flutter SDK 已安装并添加到 PATH"
-                )
+        ), patch("flutter_scaffold.creators.project.print_error") as mock_print_error:
+            result = creator._run_flutter_create()
+            assert result is False
+            mock_print_error.assert_called_with(
+                "未找到 flutter 命令，请确保 Flutter SDK 已安装并添加到 PATH"
+            )
 
     @patch("flutter_scaffold.creators.project.shutil.which", return_value="/usr/bin/flutter")
     def test_run_flutter_create_file_not_found_unix(self, mock_which):
@@ -853,16 +823,14 @@ class TestRunFlutterCreateFileNotFoundError:
         config = ProjectConfig(name="test_app", organization="com.test")
         creator = ProjectCreator(config)
 
-        with patch("sys.platform", "linux"):
-            with patch(
-                "flutter_scaffold.creators.project.subprocess.run", side_effect=FileNotFoundError
-            ):
-                with patch("flutter_scaffold.creators.project.print_error") as mock_print_error:
-                    result = creator._run_flutter_create()
-                    assert result is False
-                    mock_print_error.assert_called_with(
-                        "未找到 flutter 命令，请确保 Flutter SDK 已安装并添加到 PATH"
-                    )
+        with patch("sys.platform", "linux"), patch(
+            "flutter_scaffold.creators.project.subprocess.run", side_effect=FileNotFoundError
+        ), patch("flutter_scaffold.creators.project.print_error") as mock_print_error:
+            result = creator._run_flutter_create()
+            assert result is False
+            mock_print_error.assert_called_with(
+                "未找到 flutter 命令，请确保 Flutter SDK 已安装并添加到 PATH"
+            )
 
 
 class TestRenderTemplatesFallback:
@@ -876,13 +844,12 @@ class TestRenderTemplatesFallback:
         with patch(
             "flutter_scaffold.creators.project.TemplateManager",
             side_effect=Exception("TemplateManager failed"),
-        ):
-            with patch("pathlib.Path.exists", return_value=True):
-                with patch("pathlib.Path.rglob", return_value=[]):
-                    with patch.object(creator, "template_engine") as mock_engine:
-                        mock_engine.render_string.return_value = "test"
-                        result = creator._render_templates()
-                        assert result is True
+        ), patch("pathlib.Path.exists", return_value=True), patch(
+            "pathlib.Path.rglob", return_value=[]
+        ), patch.object(creator, "template_engine") as mock_engine:
+            mock_engine.render_string.return_value = "test"
+            result = creator._render_templates()
+            assert result is True
 
 
 class TestRenderTemplatesSkelSuffix:
@@ -914,11 +881,12 @@ class TestFlutterPubGetNoFlutter:
         config = ProjectConfig(name="test_app", organization="com.test")
         creator = ProjectCreator(config)
 
-        with patch.object(creator, "_find_flutter", return_value=None):
-            with patch("flutter_scaffold.creators.project.print_error") as mock_print_error:
-                result = creator._flutter_pub_get()
-                assert result is False
-                mock_print_error.assert_called_with("未找到 flutter 命令")
+        with patch.object(creator, "_find_flutter", return_value=None), patch(
+            "flutter_scaffold.creators.project.print_error"
+        ) as mock_print_error:
+            result = creator._flutter_pub_get()
+            assert result is False
+            mock_print_error.assert_called_with("未找到 flutter 命令")
 
 
 class TestFlutterAnalyzeNoFlutter:
@@ -929,11 +897,12 @@ class TestFlutterAnalyzeNoFlutter:
         config = ProjectConfig(name="test_app", organization="com.test")
         creator = ProjectCreator(config)
 
-        with patch.object(creator, "_find_flutter", return_value=None):
-            with patch("flutter_scaffold.creators.project.print_error") as mock_print_error:
-                result = creator._flutter_analyze()
-                assert result is False
-                mock_print_error.assert_called_with("未找到 flutter 命令")
+        with patch.object(creator, "_find_flutter", return_value=None), patch(
+            "flutter_scaffold.creators.project.print_error"
+        ) as mock_print_error:
+            result = creator._flutter_analyze()
+            assert result is False
+            mock_print_error.assert_called_with("未找到 flutter 命令")
 
 
 class TestShowDryRunTree:
@@ -944,12 +913,12 @@ class TestShowDryRunTree:
         config = ProjectConfig(name="test_app", organization="com.test", dry_run=True)
         creator = ProjectCreator(config)
 
-        with patch("flutter_scaffold.creators.project.Tree") as mock_tree:
-            with patch("flutter_scaffold.creators.project.console.print") as mock_print:
-                with patch("pathlib.Path.exists", return_value=False):
-                    creator._show_dry_run_tree()
-                    mock_tree.assert_called_once()
-                    mock_print.assert_called()
+        with patch("flutter_scaffold.creators.project.Tree") as mock_tree, patch(
+            "flutter_scaffold.creators.project.console.print"
+        ) as mock_print, patch("pathlib.Path.exists", return_value=False):
+            creator._show_dry_run_tree()
+            mock_tree.assert_called_once()
+            mock_print.assert_called()
 
 
 if __name__ == "__main__":

@@ -23,7 +23,7 @@ import os
 
 
 def read(p):
-    with open(p, encoding="utf-8") as f:
+    with open(p, encoding="utf-8") as f:  # noqa: PTH123
         return f.read()
 
 
@@ -42,7 +42,7 @@ def rid_blocks(text, prefix="R-"):
     parts = re.split(pattern, text)
     out = []
     for i in range(1, len(parts), 2):
-        out.append((parts[i], parts[i + 1]))
+        out.append((parts[i], parts[i + 1]))  # noqa: PERF401
     return out
 
 
@@ -52,7 +52,7 @@ def split_blocks(text, prefix):
     parts = re.split(pattern, text)
     out = []
     for i in range(1, len(parts), 2):
-        out.append((parts[i], parts[i + 1]))
+        out.append((parts[i], parts[i + 1]))  # noqa: PERF401
     return out
 
 
@@ -71,7 +71,7 @@ def lint_risks(path):
     if nums:
         miss = [n for n in range(nums[0], nums[-1] + 1) if n not in nums]
         if miss:
-            fails.append("C6 编号断号: %s" % ", ".join("R-%03d" % n for n in miss))
+            fails.append("C6 编号断号: {}".format(", ".join("R-%03d" % n for n in miss)))
 
     # C2 内容指纹
     def sig(body):
@@ -87,14 +87,16 @@ def lint_risks(path):
         seen[sig(body)].append(rid)
     for key, rids in seen.items():
         if len(rids) > 1:
-            fails.append("C2 内容重复(编号不同正文相同): %s [%s]" % ("=".join(rids), key[0][:20]))
+            fails.append(
+                "C2 内容重复(编号不同正文相同): {} [{}]".format("=".join(rids), key[0][:20])
+            )
     # C4 处置值域
     for rid, body in blocks:
         m = re.search(r"\*\*处置\*\*：(.*)", body)
         if m:
             head = re.split(r"[（(]", m.group(1))[0].strip()
             if head not in ("接受", "缓解", "规避"):
-                fails.append("C4 %s 处置值非法: %r" % (rid, head))
+                fails.append(f"C4 {rid} 处置值非法: {head!r}")
     return fails, warns
 
 
@@ -113,7 +115,7 @@ def lint_master(path):
     if all_chaps:
         miss = [n for n in range(min(all_chaps), max(all_chaps) + 1) if n not in all_chaps]
         if miss:
-            fails.append("C1 章节断号: %s" % miss)
+            fails.append(f"C1 章节断号: {miss}")
 
     # C7 小节号 vs 所属章 - 支持多种章节格式
     cur = None
@@ -146,7 +148,7 @@ def lint_master(path):
             )
     # NEVER 声明数 vs 实际
     for claim in set(re.findall(r"NEVER-RETRY[^。\n]*?(\d+)\s*条", text)):
-        listed = sorted(set(int(x) for x in re.findall(r"NEVER-(\d+)", text)))
+        listed = sorted({int(x) for x in re.findall(r"NEVER-(\d+)", text)})
         if int(claim) != len(listed):
             fails.append(
                 "C9 NEVER 声明 %s 条, 实际列出 %d 条 (NEVER-001..%03d)"
@@ -163,11 +165,11 @@ def lint_backlog(path, real_sec):
     warns.append("INFO 任务计数: 总 %d, %s" % (len(tasks), dict(collections.Counter(tasks))))
     for a in sorted(set(re.findall(r"报告§(\d+\.\d+)", text))):
         if a not in real_sec:
-            fails.append("C8 悬空锚点: 引用 报告§%s，但主文档无此小节" % a)
+            fails.append(f"C8 悬空锚点: 引用 报告§{a}，但主文档无此小节")  # noqa: PERF401
     return fails, warns
 
 
-def main():
+def main():  # noqa: PLR0912
     ap = argparse.ArgumentParser()
     ap.add_argument("targets", nargs="+")
     ap.add_argument("--master", help="主文档(含章节)，用于锚点核验；缺省自动探测")
@@ -175,8 +177,8 @@ def main():
 
     files = []
     for t in args.targets:
-        if os.path.isdir(t):
-            files += sorted(os.path.join(t, f) for f in os.listdir(t) if f.endswith(".md"))
+        if os.path.isdir(t):  # noqa: PTH112
+            files += sorted(os.path.join(t, f) for f in os.listdir(t) if f.endswith(".md"))  # noqa: PTH118
         else:
             files.append(t)
 
@@ -199,7 +201,7 @@ def main():
 
     total_fail = 0
     for f in files:
-        name = os.path.basename(f)
+        name = os.path.basename(f)  # noqa: PTH119
         fl, wl = [], []
         text = read(f)
         if re.search(r"^## R-\d+", text, re.M):
@@ -218,15 +220,15 @@ def main():
                 rid = re.search(r"ADR-\d+", m.group(1)).group(0)
                 cond = re.search(r"### 重新评估条件(.*?)(?=\n## |\Z)", m.group(1), re.S)
                 n = len(re.findall(r"^- ", cond.group(1), re.M)) if cond else 0
-                if n < 4:
+                if n < 4:  # noqa: PLR2004
                     wl.append("C3 %s 重新评估条件仅 %d 条(<4)" % (rid, n))
         status = "FAIL" if fl else "PASS"
         total_fail += len(fl)
-        print("------ %s ------" % name)
+        print(f"------ {name} ------")
         for w in wl:
-            print("  [warn] %s" % w)
+            print(f"  [warn] {w}")
         for x in fl:
-            print("  [FAIL] %s" % x)
+            print(f"  [FAIL] {x}")
         if not fl and not wl:
             print("  PASS")
     print("\n==== 合计 FAIL: %d ====" % total_fail)

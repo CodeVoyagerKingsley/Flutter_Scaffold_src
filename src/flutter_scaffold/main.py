@@ -14,7 +14,7 @@ from flutter_scaffold.core.exceptions import UserCancelledError, ScaffoldError
 
 
 def _enable_windows_vt_processing():
-    """在 Windows 上启用虚拟终端处理（Virtual Terminal Processing）。
+    r"""在 Windows 上启用虚拟终端处理（Virtual Terminal Processing）。
 
     默认情况下 Windows 控制台不处理 ANSI 转义序列，导致
     ``\\033[12;1H\\033[J`` 等原地刷新指令无法生效（只会滚动条下滑，
@@ -35,7 +35,7 @@ def _enable_windows_vt_processing():
             mode = ctypes.c_uint32()
             if kernel32.GetConsoleMode(hStdOut, ctypes.byref(mode)):
                 kernel32.SetConsoleMode(hStdOut, mode.value | ENABLE_VIRTUAL_TERMINAL_PROCESSING)
-    except Exception:
+    except Exception:  # noqa: S110
         # 启用失败不影响主程序运行，ANSI 序列可能无法工作，但程序仍可正常运行
         pass
 

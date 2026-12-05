@@ -55,21 +55,21 @@ class FlutterVersionResolver:
             r"I:\FlutterProjects\flutter\bin\flutter.bat",
             r"C:\flutter\bin\flutter.bat",
             r"C:\flutter\bin\flutter",
-            os.path.expanduser(r"~\flutter\bin\flutter.bat"),
-            os.path.expanduser(r"~\flutter\bin\flutter"),
-            os.path.join(os.environ.get("LOCALAPPDATA", ""), r"Flutter\bin\flutter.bat"),
-            os.path.join(os.environ.get("USERPROFILE", ""), r"flutter\bin\flutter.bat"),
+            os.path.expanduser(r"~\flutter\bin\flutter.bat"),  # noqa: PTH111
+            os.path.expanduser(r"~\flutter\bin\flutter"),  # noqa: PTH111
+            os.path.join(os.environ.get("LOCALAPPDATA", ""), r"Flutter\bin\flutter.bat"),  # noqa: PTH118
+            os.path.join(os.environ.get("USERPROFILE", ""), r"flutter\bin\flutter.bat"),  # noqa: PTH118
         ]
 
         for path in common_paths:
-            if os.path.exists(path):
+            if os.path.exists(path):  # noqa: PTH110
                 return path
 
         # 3. 从环境变量 PATH 查找
         for path_dir in os.environ.get("PATH", "").split(os.pathsep):
             for name in ("flutter.bat", "flutter"):
-                flutter_path = os.path.join(path_dir, name)
-                if os.path.exists(flutter_path):
+                flutter_path = os.path.join(path_dir, name)  # noqa: PTH118
+                if os.path.exists(flutter_path):  # noqa: PTH110
                     return flutter_path
 
         return None
@@ -104,7 +104,7 @@ class FlutterVersionResolver:
                         flutter_bin_path = Path(flutter_bin).resolve()
                         # flutter/bin/flutter -> flutter_root/bin/flutter
                         return flutter_bin_path.parent.parent
-        except Exception:
+        except Exception:  # noqa: S110
             pass
 
         # 2. 环境变量
@@ -166,14 +166,10 @@ class FlutterVersionResolver:
                     if match:
                         self._version_cache = tuple(map(int, match.groups()))
                         return self._version_cache
-            except Exception:
+            except Exception:  # noqa: S110
                 pass
 
         return (3, 19, 0)  # 兜底默认版本
-
-    def get_flutter_version_obj(self) -> "FlutterVersion":
-        major, minor, patch = self.get_flutter_version()
-        return FlutterVersion(major, minor, patch)
 
     def _read_pubspec_deps(self, pubspec_path: Path) -> Dict[str, str]:
         """读取 pubspec.yaml 中的依赖版本"""
@@ -189,7 +185,7 @@ class FlutterVersionResolver:
                 name = match.group(1)
                 version = match.group(2)
                 deps[name] = f"^{version}"
-        except Exception:
+        except Exception:  # noqa: S110
             pass
         return deps
 
@@ -243,7 +239,7 @@ _resolver_instance: Optional["FlutterVersionResolver"] = None
 
 
 def get_resolver() -> "FlutterVersionResolver":
-    global _resolver_instance
+    global _resolver_instance  # noqa: PLW0603 -- 模块级单例的惯用写法
     if _resolver_instance is None:
         _resolver_instance = FlutterVersionResolver()
     return _resolver_instance

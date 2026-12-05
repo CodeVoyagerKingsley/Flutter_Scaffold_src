@@ -23,7 +23,7 @@ class PatchWizard:
     def __init__(self, console_instance: Console):
         self.console = console_instance
 
-    def run(self, project_path: str) -> bool:
+    def run(self, project_path: str) -> bool:  # noqa: PLR0911,PLR0912,PLR0915
         self.console.clear()
         print_banner()
 
@@ -99,7 +99,7 @@ class PatchWizard:
                     "requireAdministrator": "requireAdministrator (强制管理员, 启动弹 UAC)",
                 }.items()
             ]
-            uac_choices_with_back = list(uac_choices) + [Choice("back", "↩ 返回上一步")]
+            uac_choices_with_back = [*list(uac_choices), Choice("back", "↩ 返回上一步")]
             uac_result = inquirer.select(
                 message="Windows UAC 权限级别",
                 choices=uac_choices_with_back,
@@ -230,9 +230,9 @@ class PatchWizard:
         table.add_column("类别", style="cyan")
         table.add_column("新值", style="white")
 
-        for key, value in updates.items():
-            if isinstance(value, list):
-                value = ", ".join(value)
+        for key, raw_value in updates.items():
+            value = ", ".join(raw_value) if isinstance(raw_value, list) else raw_value
             table.add_row(key, str(value))
 
         console.print(table)
+        return None

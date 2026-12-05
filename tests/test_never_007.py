@@ -37,9 +37,8 @@ class SubprocessCallVisitor(ast.NodeVisitor):
             elif isinstance(node.func.value, ast.Attribute):
                 # 处理 subprocess.run 这种链式调用
                 pass
-        elif isinstance(node.func, ast.Name):
-            if node.func.id in ("run", "Popen"):
-                func_name = node.func.id
+        elif isinstance(node.func, ast.Name) and node.func.id in ("run", "Popen"):
+            func_name = node.func.id
 
         if func_name in ("run", "Popen"):
             keywords = {kw.arg: kw for kw in node.keywords}
@@ -54,7 +53,7 @@ class SubprocessCallVisitor(ast.NodeVisitor):
         self.generic_visit(node)
 
 
-def analyze_file(py_file: Path):
+def analyze_file(py_file: Path):  # noqa: PLR0912
     """分析单个文件，返回违规列表"""
     try:
         content = py_file.read_text(encoding="utf-8")
@@ -128,7 +127,7 @@ def test_subprocess_popen_has_encoding():
             continue
         for v in analyze_file(py_file):
             if "Popen" in v:
-                violations.append(v)
+                violations.append(v)  # noqa: PERF401
 
     assert not violations, "subprocess.Popen 缺少 encoding/errors 参数:\n" + "\n".join(violations)
 

@@ -36,21 +36,20 @@ def test_argparse_parser_not_built_at_module_level():
 
     # 检查模块级别没有直接调用 build_parser() 或 build_parser_v2()
     for node in ast.walk(tree):
-        if isinstance(node, ast.Call):
-            if isinstance(node.func, ast.Name):
-                if node.func.id in ("build_parser", "build_parser_v2"):
-                    # 检查是否在模块级别（不在函数/类内部）
-                    parent = node
-                    while hasattr(parent, "parent"):
-                        parent = parent.parent
-                        if isinstance(parent, (ast.FunctionDef, ast.ClassDef)):
-                            break
-                    else:
-                        # 到达模块级别
-                        raise AssertionError(
-                            f"{parser_file} 模块级别直接调用 {node.func.id}()，"
-                            f"会导致 argparse 帮助文本在导入时静态生成，无法动态切换语言"
-                        )
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):  # noqa: SIM102
+            if node.func.id in ("build_parser", "build_parser_v2"):
+                # 检查是否在模块级别（不在函数/类内部）
+                parent = node
+                while hasattr(parent, "parent"):
+                    parent = parent.parent
+                    if isinstance(parent, (ast.FunctionDef, ast.ClassDef)):
+                        break
+                else:
+                    # 到达模块级别
+                    raise AssertionError(  # noqa: TRY003
+                        f"{parser_file} 模块级别直接调用 {node.func.id}()，"
+                        f"会导致 argparse 帮助文本在导入时静态生成，无法动态切换语言"
+                    )
 
 
 def test_help_static_limitation_documented():
@@ -116,7 +115,7 @@ def test_dynamic_help_formatter_implemented():
             assert "lang" in args, "build_parser 应接受 lang 参数（进阶方案已实施）"
 
     # help 字符串应使用字典格式支持多语言
-    assert '"zh"' in content and '"en"' in content, "帮助文本应包含中英文字典格式"
+    assert '"zh"' in content and '"en"' in content, "帮助文本应包含中英文字典格式"  # noqa: PT018
 
 
 if __name__ == "__main__":

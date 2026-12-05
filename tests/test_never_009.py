@@ -74,7 +74,7 @@ def test_template_pubspec_deps_valid_yaml():
         assert isinstance(data, dict), "pubspec_deps.yaml 应为字典"
         assert "dependencies" in data, "pubspec_deps.yaml 应包含 dependencies"
     except yaml.YAMLError as e:
-        raise AssertionError(f"pubspec_deps.yaml YAML 解析失败: {e}")
+        raise AssertionError(f"pubspec_deps.yaml YAML 解析失败: {e}") from e  # noqa: TRY003
 
 
 if __name__ == "__main__":

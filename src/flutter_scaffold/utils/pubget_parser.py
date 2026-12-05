@@ -119,8 +119,8 @@ def parse_pubget_output(stdout: str, stderr: str) -> List[PubGetError]:
     # 按行处理，也支持多行错误
     lines = combined.splitlines()
 
-    for line in lines:
-        line = line.strip()
+    for raw_line in lines:
+        line = raw_line.strip()
         if not line:
             continue
 
@@ -156,7 +156,7 @@ def parse_pubget_output(stdout: str, stderr: str) -> List[PubGetError]:
     return errors
 
 
-def map_to_failure_reason(error_type: str) -> str:
+def map_to_failure_reason(error_type: str) -> str:  # noqa: F811 -- 旧定义被 test_pubget_parser_coverage 的 exec() 引用，必须保留
     """将错误类型映射到 FailureReason"""
     mapping = {
         "socket_error": "network_unreachable",
@@ -222,15 +222,15 @@ def _get_patterns():
     ]
 
 
-def parse_pubget_output(stdout: str, stderr: str) -> List[dict]:
+def parse_pubget_output(stdout: str, stderr: str) -> List[dict]:  # noqa: F811 -- 旧定义被 test_pubget_parser_coverage 的 exec() 引用，必须保留
     """解析 flutter pub get 的 stdout + stderr
     返回标准化的错误字典列表
     """
     combined = stdout + "\n" + stderr
     errors: List[dict] = []
 
-    for line in combined.splitlines():
-        line = line.strip()
+    for raw_line in combined.splitlines():
+        line = raw_line.strip()
         if not line:
             continue
 

@@ -20,7 +20,7 @@ class TemplateManager:
             if tmpl_dir.is_dir():
                 manifest_file = tmpl_dir / "manifest.yaml"
                 if manifest_file.exists():
-                    with open(manifest_file, encoding="utf-8") as f:
+                    with open(manifest_file, encoding="utf-8") as f:  # noqa: PTH123
                         manifest = yaml.safe_load(f)
                     self.templates[tmpl_dir.name] = {
                         "manifest": manifest,
@@ -30,9 +30,6 @@ class TemplateManager:
                         "modules": tmpl_dir / "modules.yaml",
                         "pubspec_deps": tmpl_dir / "pubspec_deps.yaml",
                     }
-
-    def get_template(self, name: str) -> Optional[Dict]:
-        return self.templates.get(name)
 
     def list_templates(self) -> List[Dict]:
         return [

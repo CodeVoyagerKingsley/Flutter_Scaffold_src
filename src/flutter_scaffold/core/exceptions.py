@@ -18,14 +18,6 @@ class TemplateError(ScaffoldError):
         self.template_name = template_name
 
 
-class ValidationError(ScaffoldError):
-    """验证错误"""
-
-    def __init__(self, message: str, field: str = ""):
-        super().__init__(message, "VALIDATION_ERROR")
-        self.field = field
-
-
 class TemplateNotFoundError(TemplateError):
     """模板未找到"""
 

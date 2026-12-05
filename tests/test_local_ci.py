@@ -18,7 +18,7 @@ PLANS_DIR = ROOT / "Spec" / "plans"
 
 def run_local_ci(args, cwd=None, env=None, timeout=120):
     """Run local_ci.py and return (returncode, stdout, stderr)."""
-    cmd = [sys.executable, str(LOCAL_CI)] + args
+    cmd = [sys.executable, str(LOCAL_CI), *args]
     res = subprocess.run(
         cmd,
         cwd=cwd or ROOT,
@@ -99,10 +99,10 @@ def test_full_stage_runs_smoke():
     pytest.skip("Full CI with smoke test takes too long for automated runs")
 
     # If running manually:
-    # code, out, err = run_local_ci(["--stage", "all"], timeout=900)
-    # assert code == 0, f"stdout:\n{out}\nstderr:\n{err}"
-    # assert "[OK] Local CI all stages passed" in out
-    # assert "[OK] smoke passed:" in out
+    # code, out, err = run_local_ci(["--stage", "all"], timeout=900)  # noqa: ERA001
+    # assert code == 0, f"stdout:\n{out}\nstderr:\n{err}"  # noqa: ERA001
+    # assert "[OK] Local CI all stages passed" in out  # noqa: ERA001
+    # assert "[OK] smoke passed:" in out  # noqa: ERA001
 
 
 if __name__ == "__main__":

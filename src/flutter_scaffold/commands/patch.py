@@ -3,6 +3,7 @@
 import sys
 from pathlib import Path
 from argparse import ArgumentParser, Namespace
+from typing import ClassVar, List
 
 from .base import BaseCommand
 from ..patchers.project import ProjectPatcher
@@ -15,7 +16,7 @@ class PatchCommand(BaseCommand):
 
     name = "patch"
     description = "修改现有项目"
-    aliases = ["p", "modify"]
+    aliases: ClassVar[List[str]] = ["p", "modify"]
 
     def _create_parser(self) -> ArgumentParser:
         parser = ArgumentParser(prog=f"{self.name}", description=self.description, add_help=False)
@@ -42,7 +43,7 @@ class PatchCommand(BaseCommand):
         self.add_common_args(parser)
         return parser
 
-    def execute(self, args) -> int:
+    def execute(self, args) -> int:  # noqa: PLR0911,PLR0912
         project_path = Path(args.project)
         if not project_path.exists():
             self.print_error(f"项目不存在: {project_path}")

@@ -27,19 +27,21 @@ class KeyboardInterruptVisitor(ast.NodeVisitor):
         self.violations = []
 
     def visit_Call(self, node):
-        if isinstance(node.func, ast.Attribute):
-            if (
+        if (
+            isinstance(node.func, ast.Attribute)
+            and (
                 isinstance(node.func.value, ast.Name)
                 and node.func.value.id in ("inquirer", "Prompt")
                 and node.func.attr in ("select", "checkbox", "ask")
-            ):
-                if not self._in_keyboardinterrupt_handler(node):
-                    self.violations.append(
-                        {
-                            "lineno": node.lineno,
-                            "func": f"{node.func.value.id}.{node.func.attr}",
-                        }
-                    )
+            )
+            and not self._in_keyboardinterrupt_handler(node)
+        ):
+            self.violations.append(
+                {
+                    "lineno": node.lineno,
+                    "func": f"{node.func.value.id}.{node.func.attr}",
+                }
+            )
         self.generic_visit(node)
 
     def _in_keyboardinterrupt_handler(self, node):
@@ -62,7 +64,7 @@ class KeyboardInterruptVisitor(ast.NodeVisitor):
         return False
 
 
-def test_keyboardinterrupt_coverage():
+def test_keyboardinterrupt_coverage():  # noqa: PLR0912
     """统计 inquirer/Prompt 调用的 KeyboardInterrupt 保护覆盖率"""
     total = 0
     protected = 0
@@ -110,15 +112,14 @@ def test_keyboardinterrupt_coverage():
             content = py_file.read_text(encoding="utf-8")
             tree = ast.parse(content)
             for node in ast.walk(tree):
-                if isinstance(node, ast.Call):
-                    if isinstance(node.func, ast.Attribute):
-                        if (
-                            isinstance(node.func.value, ast.Name)
-                            and node.func.value.id in ("inquirer", "Prompt")
-                            and node.func.attr in ("select", "checkbox", "ask")
-                        ):
-                            total_calls += 1
-        except Exception:
+                if isinstance(node, ast.Call):  # noqa: SIM102
+                    if isinstance(node.func, ast.Attribute) and (
+                        isinstance(node.func.value, ast.Name)
+                        and node.func.value.id in ("inquirer", "Prompt")
+                        and node.func.attr in ("select", "checkbox", "ask")
+                    ):
+                        total_calls += 1
+        except Exception:  # noqa: S110
             pass
 
     unprotected = len(violations)

@@ -29,13 +29,13 @@ app = typer.Typer(
 def version_callback(value: bool):
     if value:
         console.print(f"[bold]{__tool_name__}[/bold] [cyan]{__version__}[/cyan]")
-        raise typer.Exit()
+        raise typer.Exit
 
 
 @app.callback(invoke_without_command=True)
 def main(
     ctx: typer.Context,
-    version: bool = typer.Option(
+    version: bool = typer.Option(  # noqa: ARG001
         False, "-v", "--version", callback=version_callback, help="显示版本并退出"
     ),
     no_color: bool = typer.Option(False, "--no-color", help="禁用彩色输出"),
@@ -55,11 +55,11 @@ def main(
     # 无子命令 -> 交互模式
     if ctx.invoked_subcommand is None:
         run_interactive_mode()
-        raise typer.Exit()
+        raise typer.Exit
 
 
 @app.command("create", help="创建新 Flutter 项目")
-def create_cmd(
+def create_cmd(  # noqa: PLR0913
     ctx: typer.Context,
     name: Optional[str] = typer.Option(None, "-n", "--name", help="项目名 (snake_case)"),
     path: Optional[str] = typer.Option(None, "-p", "--path", help="保存目录"),
@@ -117,7 +117,7 @@ def create_cmd(
 
 
 @app.command("patch", help="修改现有项目")
-def patch_cmd(
+def patch_cmd(  # noqa: PLR0913
     ctx: typer.Context,
     project: str = typer.Option(..., "--project", help="项目路径"),
     org: Optional[str] = typer.Option(None, "--org", help="新组织标识符"),
@@ -216,7 +216,7 @@ def help_cmd(ctx: typer.Context):
     """显示完整帮助信息"""
     # Typer 自动处理 --help，这里仅作为显式命令入口
     console.print(ctx.get_help())
-    raise typer.Exit()
+    raise typer.Exit
 
 
 if __name__ == "__main__":

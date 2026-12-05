@@ -4,7 +4,7 @@ import platform as pf
 import re
 import shutil
 from pathlib import Path
-from typing import Dict, List, Optional, Set, Tuple
+from typing import ClassVar, Dict, List, Optional, Set, Tuple
 
 from ..utils.console import console, print_error, print_success, print_warning
 from ..utils.subprocess import run_cmd
@@ -15,7 +15,7 @@ class ProjectPatcher:
     """项目补丁修改器"""
 
     # 已知平台目录（只扫描一级，不递归）
-    PLATFORM_DIRS = {
+    PLATFORM_DIRS: ClassVar[Dict[str, str]] = {
         "windows": "windows",
         "linux": "linux",
         "macos": "macos",
@@ -25,7 +25,7 @@ class ProjectPatcher:
     }
 
     # 各平台关键特征文件（用于辅助判定编译能力）
-    PLATFORM_KEY_FILES = {
+    PLATFORM_KEY_FILES: ClassVar[Dict[str, List[str]]] = {
         "windows": ["windows/runner/Runner.rc", "windows/runner/CMakeLists.txt"],
         "linux": ["linux/CMakeLists.txt"],
         "macos": ["macos/Runner.xcodeproj/project.pbxproj"],
@@ -35,7 +35,7 @@ class ProjectPatcher:
     }
 
     # 当前系统可编译的平台集合
-    _PLATFORM_COMPILE_MAP: Dict[str, Set[str]] = {
+    _PLATFORM_COMPILE_MAP: ClassVar[Dict[str, Set[str]]] = {
         "windows": {"windows", "android", "web"},
         "macos": {"windows", "linux", "macos", "ios", "android", "web"},
         "linux": {"linux", "android", "web"},
@@ -43,7 +43,7 @@ class ProjectPatcher:
     }
 
     # 操作涉及的平台（用于降级提示）
-    _OP_PLATFORMS: Dict[str, Set[str]] = {
+    _OP_PLATFORMS: ClassVar[Dict[str, Set[str]]] = {
         "organization": {"android", "ios"},
         "display_name": {"android", "ios", "windows"},
         "version": {"android", "ios"},
@@ -53,7 +53,7 @@ class ProjectPatcher:
         "icon_path": {"windows"},
     }
 
-    def __init__(self, project_path: str, console_instance=None):
+    def __init__(self, project_path: str, console_instance=None):  # noqa: ARG002
         self.project_path = Path(project_path)
         self.console = console
         # 严格校验：必须是有效的 Flutter 项目，否则直接抛出异常
@@ -74,7 +74,7 @@ class ProjectPatcher:
         try:
             import yaml
 
-            with open(pubspec, encoding="utf-8") as f:
+            with open(pubspec, encoding="utf-8") as f:  # noqa: PTH123
                 data = yaml.safe_load(f) or {}
             return bool(data.get("name"))
         except Exception:
@@ -121,7 +121,7 @@ class ProjectPatcher:
         """
         # 1. 严格判定：必须是 Flutter 项目
         if not self.is_flutter_project():
-            raise ScaffoldError(
+            raise ScaffoldError(  # noqa: TRY003
                 f"目录不是有效的 Flutter 项目: {self.project_path}\n"
                 f"  缺少 pubspec.yaml 或 pubspec.yaml 内容无效（无 name 字段）。\n"
                 f"  如需创建新项目，请使用 `flutter_scaffold create`。"
@@ -130,7 +130,7 @@ class ProjectPatcher:
         import yaml
 
         pubspec = self.project_path / "pubspec.yaml"
-        with open(pubspec, encoding="utf-8") as f:
+        with open(pubspec, encoding="utf-8") as f:  # noqa: PTH123
             pubspec_data = yaml.safe_load(f) or {}
 
         # 2. 从 pubspec.yaml 提取核心元数据（真实值，不再用目录名冒充）
@@ -183,14 +183,14 @@ class ProjectPatcher:
                 m = re.search(r'namespace\s+[\'"]([^\'"]+)[\'"]', content)
                 if m:
                     parts = m.group(1).rsplit(".", 1)
-                    if len(parts) == 2:
+                    if len(parts) == 2:  # noqa: PLR2004
                         return parts[0]
                 m = re.search(r'applicationId\s+[\'"]([^\'"]+)[\'"]', content)
                 if m:
                     parts = m.group(1).rsplit(".", 1)
-                    if len(parts) == 2:
+                    if len(parts) == 2:  # noqa: PLR2004
                         return parts[0]
-            except Exception:
+            except Exception:  # noqa: S110
                 pass
 
         # 2. iOS / macOS
@@ -202,9 +202,9 @@ class ProjectPatcher:
                 if m:
                     bundle_id = m.group(1).strip().strip('"')
                     parts = bundle_id.rsplit(".", 1)
-                    if len(parts) == 2:
+                    if len(parts) == 2:  # noqa: PLR2004
                         return parts[0]
-            except Exception:
+            except Exception:  # noqa: S110
                 pass
 
         return "com.example"
@@ -234,7 +234,7 @@ class ProjectPatcher:
             m = re.search(r'VALUE "ProductName",\s*"([^"]+)"', content)
             if m:
                 meta["windows_product_name"] = m.group(1)
-        except Exception:
+        except Exception:  # noqa: S110
             pass
 
     def _read_manifest(self, meta: Dict) -> None:
@@ -247,14 +247,14 @@ class ProjectPatcher:
             m = re.search(r'level="([^"]+)"', content)
             if m:
                 meta["uac_level"] = m.group(1)
-        except Exception:
+        except Exception:  # noqa: S110
             pass
 
     # ------------------------------------------------------------------
     # 补丁应用（幂等 + 降级）
     # ------------------------------------------------------------------
 
-    def patch(self, updates: Dict) -> bool:
+    def patch(self, updates: Dict) -> bool:  # noqa: PLR0912,PLR0915
         """应用补丁。在执行前再次确认项目有效性。
 
         幂等性：重复执行相同的 updates，结果应与第一次一致，不会重复写入或破坏文件。
@@ -272,21 +272,21 @@ class ProjectPatcher:
             success &= ok
             for plat in ("android", "ios"):
                 if plat in self.meta.get("platforms_detected", []) and not self.can_compile(plat):
-                    degraded.append(f"{plat}: organization -> {updates['organization']}")
+                    degraded.append(f"{plat}: organization -> {updates['organization']}")  # noqa: PERF401
 
         if "display_name" in updates:
             ok = self._patch_display_name(updates["display_name"])
             success &= ok
             for plat in ("android", "ios", "windows"):
                 if plat in self.meta.get("platforms_detected", []) and not self.can_compile(plat):
-                    degraded.append(f"{plat}: display_name -> {updates['display_name']}")
+                    degraded.append(f"{plat}: display_name -> {updates['display_name']}")  # noqa: PERF401
 
         if "version" in updates:
             ok = self._patch_version(updates["version"])
             success &= ok
             for plat in ("android", "ios"):
                 if plat in self.meta.get("platforms_detected", []) and not self.can_compile(plat):
-                    degraded.append(f"{plat}: version -> {updates['version']}")
+                    degraded.append(f"{plat}: version -> {updates['version']}")  # noqa: PERF401
 
         if "uac_level" in updates:
             ok = self._patch_uac_level(updates["uac_level"])
@@ -496,7 +496,7 @@ class ProjectPatcher:
                 )
 
             cmake_file.write_text("".join(new_lines), encoding="utf-8")
-            return True
+            return True  # noqa: TRY300
         except Exception as e:
             print_error(f"设置 UAC 级别失败: {e}")
             return False

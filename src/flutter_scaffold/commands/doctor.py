@@ -6,7 +6,7 @@ import sys
 import subprocess
 from argparse import ArgumentParser, Namespace
 from pathlib import Path
-from typing import List, Optional
+from typing import ClassVar, List, Optional
 
 from .base import BaseCommand
 from ..utils.console import console, print_success, print_error
@@ -40,7 +40,7 @@ def _find_tool_path(tool: str) -> Optional[str]:
             )
             if result.returncode == 0 and result.stdout.strip():
                 return result.stdout.strip().splitlines()[0].strip()
-        except Exception:
+        except Exception:  # noqa: S110
             pass
 
     # 3. Unix: which 命令
@@ -56,7 +56,7 @@ def _find_tool_path(tool: str) -> Optional[str]:
             )
             if result.returncode == 0 and result.stdout.strip():
                 return result.stdout.strip().splitlines()[0].strip()
-        except Exception:
+        except Exception:  # noqa: S110
             pass
 
     return None
@@ -65,11 +65,11 @@ def _find_tool_path(tool: str) -> Optional[str]:
 def _find_vswhere() -> Optional[str]:
     """查找 vswhere.exe 路径"""
     # 1. 标准安装位置
-    vswhere_path = os.path.join(
-        os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"),
+    vswhere_path = os.path.join(  # noqa: PTH118
+        os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"),  # noqa: SIM112
         r"Microsoft Visual Studio\Installer\vswhere.exe",
     )
-    if os.path.exists(vswhere_path):
+    if os.path.exists(vswhere_path):  # noqa: PTH110
         return vswhere_path
 
     # 2. 从 PATH 查找
@@ -114,10 +114,10 @@ def _find_msbuild() -> Optional[str]:
         if result.returncode == 0:
             install_path = result.stdout.strip()
             if install_path:
-                msbuild = os.path.join(install_path, "MSBuild", "Current", "Bin", "msbuild.exe")
-                if os.path.exists(msbuild):
+                msbuild = os.path.join(install_path, "MSBuild", "Current", "Bin", "msbuild.exe")  # noqa: PTH118
+                if os.path.exists(msbuild):  # noqa: PTH110
                     return msbuild
-    except Exception:
+    except Exception:  # noqa: S110
         pass
 
     # 2. 找不到完整版 VS，尝试找独立 Build Tools
@@ -143,10 +143,10 @@ def _find_msbuild() -> Optional[str]:
         if result.returncode == 0:
             install_path = result.stdout.strip()
             if install_path:
-                msbuild = os.path.join(install_path, "MSBuild", "Current", "Bin", "msbuild.exe")
-                if os.path.exists(msbuild):
+                msbuild = os.path.join(install_path, "MSBuild", "Current", "Bin", "msbuild.exe")  # noqa: PTH118
+                if os.path.exists(msbuild):  # noqa: PTH110
                     return msbuild
-    except Exception:
+    except Exception:  # noqa: S110
         pass
 
     # 3. 兜底：直接让 vswhere 找 msbuild.exe 文件位置
@@ -171,9 +171,9 @@ def _find_msbuild() -> Optional[str]:
         )
         if result.returncode == 0:
             msbuild_path = result.stdout.strip().splitlines()[0].strip()
-            if msbuild_path and os.path.exists(msbuild_path):
+            if msbuild_path and os.path.exists(msbuild_path):  # noqa: PTH110
                 return msbuild_path
-    except Exception:
+    except Exception:  # noqa: S110
         pass
 
     # 4. 最后兜底 PATH
@@ -189,14 +189,14 @@ def _find_ninja(msbuild_path: Optional[str]) -> Optional[str]:
 
     # 2. 如果找到 msbuild，在同目录查找 ninja
     if msbuild_path:
-        msbuild_dir = os.path.dirname(msbuild_path)
-        ninja_candidate = os.path.join(msbuild_dir, "ninja.exe")
-        if os.path.exists(ninja_candidate):
+        msbuild_dir = os.path.dirname(msbuild_path)  # noqa: PTH120
+        ninja_candidate = os.path.join(msbuild_dir, "ninja.exe")  # noqa: PTH118
+        if os.path.exists(ninja_candidate):  # noqa: PTH110
             return ninja_candidate
         # 也可能在上级目录的 bin 下
-        parent_dir = os.path.dirname(msbuild_dir)
-        ninja_candidate = os.path.join(parent_dir, "bin", "ninja.exe")
-        if os.path.exists(ninja_candidate):
+        parent_dir = os.path.dirname(msbuild_dir)  # noqa: PTH120
+        ninja_candidate = os.path.join(parent_dir, "bin", "ninja.exe")  # noqa: PTH118
+        if os.path.exists(ninja_candidate):  # noqa: PTH110
             return ninja_candidate
 
         # 3. 进一步降级：递归搜索 VS 安装根目录下的 ninja.exe
@@ -207,27 +207,27 @@ def _find_ninja(msbuild_path: Optional[str]) -> Optional[str]:
             for ninja_file in vs_root.rglob("ninja.exe"):
                 if ninja_file.is_file():
                     return str(ninja_file)
-        except Exception:
+        except Exception:  # noqa: S110
             pass
 
     # 3. 常见安装路径
     common_paths = [
-        os.path.join(
+        os.path.join(  # noqa: PTH118
             os.environ.get("LOCALAPPDATA", ""), "Microsoft", "WinGet", "Links", "ninja.exe"
         ),
-        os.path.join(os.environ.get("PROGRAMFILES", ""), "ninja", "ninja.exe"),
-        os.path.join(os.environ.get("PROGRAMFILES(X86)", ""), "ninja", "ninja.exe"),
+        os.path.join(os.environ.get("PROGRAMFILES", ""), "ninja", "ninja.exe"),  # noqa: PTH118
+        os.path.join(os.environ.get("PROGRAMFILES(X86)", ""), "ninja", "ninja.exe"),  # noqa: PTH118
         r"C:\Program Files\ninja\ninja.exe",
         r"C:\Program Files (x86)\ninja\ninja.exe",
     ]
     for path in common_paths:
-        if os.path.exists(path):
+        if os.path.exists(path):  # noqa: PTH110
             return path
 
     return None
 
 
-def _find_adb() -> Optional[str]:
+def _find_adb() -> Optional[str]:  # noqa: PLR0911
     """查找 adb 完整路径（Android SDK platform-tools）"""
     # 1. 尝试从 PATH 查找
     adb_path = shutil.which("adb")
@@ -239,21 +239,21 @@ def _find_adb() -> Optional[str]:
     # 2. 从 ANDROID_HOME 推断
     android_home = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
     if android_home:
-        candidate = os.path.join(
+        candidate = os.path.join(  # noqa: PTH118
             android_home, "platform-tools", "adb.exe" if sys.platform == "win32" else "adb"
         )
         console.print(
-            f"[dim]DEBUG: ANDROID_HOME 推断路径: {candidate} 存在={os.path.exists(candidate)}[/dim]"
+            f"[dim]DEBUG: ANDROID_HOME 推断路径: {candidate} 存在={os.path.exists(candidate)}[/dim]"  # noqa: PTH110
         )
-        if os.path.exists(candidate):
+        if os.path.exists(candidate):  # noqa: PTH110
             return candidate
     else:
         console.print(f"[dim]{L['doctor_debug_no_android_home']}[/dim]")
 
     # 3. 常见 Android SDK 安装路径
     common_paths = [
-        os.path.join(
-            os.path.expanduser("~"),
+        os.path.join(  # noqa: PTH118
+            os.path.expanduser("~"),  # noqa: PTH111
             "AppData",
             "Local",
             "Android",
@@ -261,17 +261,17 @@ def _find_adb() -> Optional[str]:
             "platform-tools",
             "adb.exe",
         ),
-        os.path.join(
+        os.path.join(  # noqa: PTH118
             os.environ.get("LOCALAPPDATA", ""), "Android", "Sdk", "platform-tools", "adb.exe"
         ),
-        os.path.join(
+        os.path.join(  # noqa: PTH118
             os.environ.get("USERPROFILE", ""), "Android", "Sdk", "platform-tools", "adb.exe"
         ),
         r"C:\Android\Sdk\platform-tools\adb.exe",
     ]
 
     for path in common_paths:
-        exists = os.path.exists(path)
+        exists = os.path.exists(path)  # noqa: PTH110
         console.print(f"[dim]{L['doctor_debug_common_path'].format(path, exists)}[/dim]")
         if exists:
             return path
@@ -281,28 +281,28 @@ def _find_adb() -> Optional[str]:
     path_count = 0
     for path_dir in os.environ.get("PATH", "").split(os.pathsep):
         path_count += 1
-        if path_count <= 10:  # 只打印前10个避免刷屏
+        if path_count <= 10:  # 只打印前10个避免刷屏  # noqa: PLR2004
             console.print(f"[dim]{L['doctor_debug_path_item'].format(path_count, path_dir)}[/dim]")
 
         # 直接找 path_dir/adb.exe
-        candidate = os.path.join(path_dir, "adb.exe")
-        if os.path.exists(candidate):
+        candidate = os.path.join(path_dir, "adb.exe")  # noqa: PTH118
+        if os.path.exists(candidate):  # noqa: PTH110
             console.print(f"[dim]{L['doctor_debug_direct_hit'].format(candidate)}[/dim]")
             return candidate
 
         # 降级：检测 path_dir 是否为 Android SDK 根目录
-        platform_tools = os.path.join(path_dir, "platform-tools", "adb.exe")
-        if os.path.exists(platform_tools):
+        platform_tools = os.path.join(path_dir, "platform-tools", "adb.exe")  # noqa: PTH118
+        if os.path.exists(platform_tools):  # noqa: PTH110
             console.print(
                 f"[dim]{L['doctor_debug_platform_tools_hit'].format(platform_tools)}[/dim]"
             )
             return platform_tools
 
         # 进一步降级：目录名看起来像 SDK 根目录，尝试拼接 platform-tools
-        dir_name = os.path.basename(path_dir).lower()
+        dir_name = os.path.basename(path_dir).lower()  # noqa: PTH119
         if any(keyword in dir_name for keyword in ("android", "sdk")):
-            platform_tools = os.path.join(path_dir, "platform-tools", "adb.exe")
-            if os.path.exists(platform_tools):
+            platform_tools = os.path.join(path_dir, "platform-tools", "adb.exe")  # noqa: PTH118
+            if os.path.exists(platform_tools):  # noqa: PTH110
                 console.print(f"[dim]{L['doctor_debug_dir_name_hit'].format(platform_tools)}[/dim]")
                 return platform_tools
 
@@ -320,20 +320,20 @@ def _find_flutter() -> Optional[str]:
         r"I:\FlutterProjects\flutter\bin\flutter.bat",
         r"C:\flutter\bin\flutter.bat",
         r"C:\flutter\bin\flutter",
-        os.path.expanduser(r"~\flutter\bin\flutter.bat"),
-        os.path.expanduser(r"~\flutter\bin\flutter"),
-        os.path.join(os.environ.get("LOCALAPPDATA", ""), r"Flutter\bin\flutter.bat"),
-        os.path.join(os.environ.get("USERPROFILE", ""), r"flutter\bin\flutter.bat"),
+        os.path.expanduser(r"~\flutter\bin\flutter.bat"),  # noqa: PTH111
+        os.path.expanduser(r"~\flutter\bin\flutter"),  # noqa: PTH111
+        os.path.join(os.environ.get("LOCALAPPDATA", ""), r"Flutter\bin\flutter.bat"),  # noqa: PTH118
+        os.path.join(os.environ.get("USERPROFILE", ""), r"flutter\bin\flutter.bat"),  # noqa: PTH118
     ]
 
     for path in common_paths:
-        if os.path.exists(path):
+        if os.path.exists(path):  # noqa: PTH110
             return path
 
     for path_dir in os.environ.get("PATH", "").split(os.pathsep):
         for name in ("flutter.bat", "flutter"):
-            flutter_path = os.path.join(path_dir, name)
-            if os.path.exists(flutter_path):
+            flutter_path = os.path.join(path_dir, name)  # noqa: PTH118
+            if os.path.exists(flutter_path):  # noqa: PTH110
                 return flutter_path
 
     return None
@@ -344,7 +344,7 @@ class DoctorCommand(BaseCommand):
 
     name = "doctor"
     description = "环境体检: 检查 Flutter/Pillow/CMake/NDK 等系统工具链"
-    aliases = ["d", "doctor"]
+    aliases: ClassVar[List[str]] = ["d", "doctor"]
 
     def _create_parser(self) -> ArgumentParser:
         parser = ArgumentParser(prog=f"{self.name}", description=self.description, add_help=False)
@@ -382,7 +382,7 @@ class DoctorCommand(BaseCommand):
                 console.print(
                     f"[red]{L['doctor_deep_scan_error'].format(result.stderr.strip())}[/red]"
                 )
-            return None
+            return None  # noqa: TRY300
         except subprocess.TimeoutExpired:
             console.print(f"[red]{L['doctor_deep_scan_timeout']}[/red]")
             return None
@@ -399,7 +399,7 @@ class DoctorCommand(BaseCommand):
         # 系统 PATH
         if results.get("system_path"):
             path = results["system_path"]
-            if len(path) > 100:
+            if len(path) > 100:  # noqa: PLR2004
                 console.print(f"[dim]{L['doctor_system_path']}: {path[:100]}...[/dim]")
             else:
                 console.print(f"[dim]{L['doctor_system_path']}: {path}[/dim]")
@@ -510,7 +510,7 @@ class DoctorCommand(BaseCommand):
 
         return 1
 
-    def execute(self, args) -> int:
+    def execute(self, args) -> int:  # noqa: PLR0912,PLR0915
         # 网络诊断模式：优先处理，完成即返回
         if getattr(args, "network", False):
             return self._run_network_diagnosis()
@@ -522,7 +522,7 @@ class DoctorCommand(BaseCommand):
         flutter_path = _find_flutter()
         flutter_env = os.environ.copy()
         if flutter_path:
-            flutter_dir = os.path.dirname(flutter_path)
+            flutter_dir = os.path.dirname(flutter_path)  # noqa: PTH120
             flutter_env["PATH"] = flutter_dir + os.pathsep + flutter_env.get("PATH", "")
 
         # 查找 msbuild（Visual Studio Build Tools）
@@ -556,10 +556,11 @@ class DoctorCommand(BaseCommand):
         dart_path = _find_tool_path("dart")
         # 降级：如果通用查找器没找到，尝试在 Flutter SDK bin 目录下找 dart.bat
         if not dart_path and flutter_path:
-            dart_candidate = os.path.join(
-                os.path.dirname(flutter_path), "dart.bat" if sys.platform == "win32" else "dart"
+            dart_candidate = os.path.join(  # noqa: PTH118
+                os.path.dirname(flutter_path),  # noqa: PTH120
+                "dart.bat" if sys.platform == "win32" else "dart",
             )
-            if os.path.exists(dart_candidate):
+            if os.path.exists(dart_candidate):  # noqa: PTH110
                 dart_path = dart_candidate
                 console.print(f"[dim]{L['doctor_found_dart_flutter'].format(dart_path)}[/dim]")
         if dart_path:
@@ -634,16 +635,16 @@ class DoctorCommand(BaseCommand):
         table.add_column(L["doctor_checks_cols"][3], style="yellow")
 
         all_ok = True
-        for name, cmd, args, required, env in checks:
+        for name, cmd, cmd_args, required, env in checks:
             try:
-                result = run_cmd([cmd, args] if args else [cmd], env=env)
+                result = run_cmd([cmd, cmd_args] if cmd_args else [cmd], env=env)
                 # 版本优先：只要能获取到版本输出（stdout 或 stderr），即标记已安装
                 output = (result.stdout or result.stderr or "").strip()
                 if output:
                     version = output.split("\n")[0]
                     status = f"[green]{L['doctor_status_installed']}[/green]"
                 else:
-                    raise FileNotFoundError
+                    raise FileNotFoundError  # noqa: TRY301
             except Exception:
                 status = (
                     f"[red]{L['doctor_status_missing']}[/red]"

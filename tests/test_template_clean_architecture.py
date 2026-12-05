@@ -32,7 +32,7 @@ def test_manifest_exists_and_valid():
     """manifest.yaml 存在且格式正确"""
     assert MANIFEST.exists(), "manifest.yaml 不存在"
 
-    with open(MANIFEST, encoding="utf-8") as f:
+    with open(MANIFEST, encoding="utf-8") as f:  # noqa: PTH123
         data = yaml.safe_load(f)
 
     assert data["name"] == "clean_architecture"
@@ -50,7 +50,7 @@ def test_structure_exists_and_valid():
     """structure.yaml 存在且包含 Clean Architecture 分层"""
     assert STRUCTURE.exists(), "structure.yaml 不存在"
 
-    with open(STRUCTURE, encoding="utf-8") as f:
+    with open(STRUCTURE, encoding="utf-8") as f:  # noqa: PTH123
         data = yaml.safe_load(f)
 
     assert "structure" in data
@@ -65,7 +65,7 @@ def test_structure_exists_and_valid():
 
     # core 子层
     core = lib.get("core", {})
-    assert "config" in core or "config" in [k for k in core.keys()], "core 缺少 config"
+    assert "config" in core or "config" in list(core.keys()), "core 缺少 config"
 
     # data 子层
     data_layer = lib.get("data", {})
@@ -96,7 +96,7 @@ def test_pubspec_deps_exists_and_valid():
     """pubspec_deps.yaml 存在且包含 Clean Architecture 依赖"""
     assert PUBSPEC_DEPS.exists(), "pubspec_deps.yaml 不存在"
 
-    with open(PUBSPEC_DEPS, encoding="utf-8") as f:
+    with open(PUBSPEC_DEPS, encoding="utf-8") as f:  # noqa: PTH123
         data = yaml.safe_load(f)
 
     deps = data.get("dependencies", {})
@@ -123,7 +123,7 @@ def test_modules_exists_and_valid():
     """modules.yaml 存在且定义了核心模块"""
     assert MODULES.exists(), "modules.yaml 不存在"
 
-    with open(MODULES, encoding="utf-8") as f:
+    with open(MODULES, encoding="utf-8") as f:  # noqa: PTH123
         data = yaml.safe_load(f)
 
     assert "modules" in data

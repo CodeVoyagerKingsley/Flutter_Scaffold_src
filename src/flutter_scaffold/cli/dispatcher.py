@@ -11,6 +11,7 @@ from rich.prompt import Prompt
 from ..utils.console import console
 from ..core.exceptions import UserCancelledError, ScaffoldError
 from ..core.constants import save_language, get_current_lang
+import contextlib
 
 
 def _clear_screen():
@@ -132,7 +133,9 @@ def _show_full_help():
 
     # 获取所有子命令解析器
     subparsers_actions = [
-        action for action in parser._actions if isinstance(action, argparse._SubParsersAction)
+        action
+        for action in parser._actions  # noqa: SLF001
+        if isinstance(action, argparse._SubParsersAction)  # noqa: SLF001
     ]
 
     for subparsers_action in subparsers_actions:
@@ -162,8 +165,8 @@ def _show_full_help():
     sys.stderr.flush()
 
 
-def run_interactive_mode() -> int:
-    """运行交互式主菜单（循环，直至用户选择 exit 或按 Ctrl+C）
+def run_interactive_mode() -> int:  # noqa: PLR0915
+    r"""运行交互式主菜单（循环，直至用户选择 exit 或按 Ctrl+C）
 
     每次回到主菜单时，先清除整个屏幕并重新打印 Banner，确保子命令
     输出的表格等内容不会残留。由于 Windows PowerShell 默认不处理 ANSI
@@ -177,7 +180,7 @@ def run_interactive_mode() -> int:
     from InquirerPy import inquirer
     from InquirerPy.base.control import Choice
 
-    # __file__ = src/flutter_scaffold/cli/dispatcher.py
+    # __file__ = src/flutter_scaffold/cli/dispatcher.py  # noqa: ERA001
     # Need 4 parents to reach project root: cli -> flutter_scaffold -> src -> project_root
     templates_root = Path(__file__).parent.parent.parent.parent / "templates"
     template_manager = TemplateManager(templates_root)
@@ -223,7 +226,7 @@ def run_interactive_mode() -> int:
 
                 time.sleep(1)
 
-    def run_with_inquirer():
+    def run_with_inquirer():  # noqa: PLR0912,PLR0915
         """尝试使用 InquirerPy 运行交互菜单"""
         from InquirerPy.base.control import Choice
         from ..core.constants import L
@@ -402,10 +405,8 @@ def run_interactive_mode() -> int:
                 _show_full_help()
                 console.print("\n[bold green]帮助显示完成，按回车键返回主菜单...[/bold green]")
                 sys.stdout.flush()
-                try:
+                with contextlib.suppress(KeyboardInterrupt, EOFError):
                     input()
-                except (KeyboardInterrupt, EOFError):
-                    pass
                 continue
             elif action == "exit":
                 console.print(f"[yellow]{L['doctor_bye']}[/yellow]")
@@ -451,7 +452,7 @@ def run_interactive_mode() -> int:
 
                 time.sleep(1)
 
-    def run_simple_menu():
+    def run_simple_menu():  # noqa: PLR0912,PLR0915
         """回退到简单的文本菜单（用于不支持 InquirerPy 的终端）"""
         from ..utils.console import console
         from rich.prompt import Prompt
@@ -629,10 +630,8 @@ def run_interactive_mode() -> int:
                 _show_full_help()
                 console.print("\n[bold green]帮助显示完成，按回车键返回主菜单...[/bold green]")
                 sys.stdout.flush()
-                try:
+                with contextlib.suppress(KeyboardInterrupt, EOFError):
                     input()
-                except (KeyboardInterrupt, EOFError):
-                    pass
                 continue
             elif choice == "6":
                 _handle_language_menu_simple()
@@ -702,7 +701,7 @@ def _safe_select(message: str, choices, default=None):
         return None
 
 
-def _check_project_env(console) -> str:
+def _check_project_env(console) -> str:  # noqa: PLR0912,PLR0915
     """项目环境体检：检查指定 Flutter 项目的 pubspec.yaml 及关键文件。
 
     返回：

@@ -37,7 +37,7 @@ def die(msg):
 
 
 def read_text(path):
-    with open(path, encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:  # noqa: PTH123
         return f.read()
 
 
@@ -51,13 +51,13 @@ def docx_text(path):
     for t in d.tables:
         for row in t.rows:
             for c in row.cells:
-                parts.append(c.text)
+                parts.append(c.text)  # noqa: PERF401
     return "\n".join(parts)
 
 
 def load_report_numbers(report_path, max_chapter):
     """从原报告抽取：合法百分比数字集合 + 合法章节主号集合。"""
-    if not report_path or not os.path.exists(report_path):
+    if not report_path or not os.path.exists(report_path):  # noqa: PTH110
         return None, set(range(1, max_chapter + 1))
     txt = (
         docx_text(report_path) if report_path.lower().endswith(".docx") else read_text(report_path)
@@ -72,11 +72,11 @@ def load_report_numbers(report_path, max_chapter):
 def collect(targets):
     files = []
     for t in targets:
-        if os.path.isdir(t):
-            files += sorted(glob.glob(os.path.join(t, "**", "*.md"), recursive=True))
+        if os.path.isdir(t):  # noqa: PTH112
+            files += sorted(glob.glob(os.path.join(t, "**", "*.md"), recursive=True))  # noqa: PTH118,PTH207
         elif t.lower().endswith(".md"):
             files.append(t)
-    return [f for f in files if "INDEX" not in os.path.basename(f).upper()]
+    return [f for f in files if "INDEX" not in os.path.basename(f).upper()]  # noqa: PTH119
 
 
 def is_risks(fn):
@@ -87,11 +87,11 @@ def is_adr(fn):
     return "DECISION" in fn.upper()
 
 
-def check(path, report_nums, chapters):
+def check(path, report_nums, chapters):  # noqa: PLR0912
     res = []
     txt = read_text(path)
     lines = txt.splitlines()
-    fn = os.path.basename(path)
+    fn = os.path.basename(path)  # noqa: PTH119
 
     if is_risks(fn):
         ids = []
@@ -104,11 +104,11 @@ def check(path, report_nums, chapters):
             seen.setdefault(rid, []).append(i)
         for k, v in {k: v for k, v in seen.items() if len(v) > 1}.items():
             res.append(("FAIL", "C1", v, "R-%s 重复定义 %d 次 @行%s" % (k, len(v), v)))
-        uniq = sorted(set(int(r) for r, _ in ids))
+        uniq = sorted({int(r) for r, _ in ids})
         if uniq:
             gaps = [n for n in range(uniq[0], uniq[-1] + 1) if n not in uniq]
             if gaps:
-                res.append(("WARN", "C1", [], "R 编号跳号，缺：%s" % gaps))
+                res.append(("WARN", "C1", [], f"R 编号跳号，缺：{gaps}"))
         for i, ln in enumerate(lines, 1):
             m = re.search(r"处置[:：]\s*(.+)$", ln)
             if m and not re.search(r"接受|缓解|规避", m.group(1)):
@@ -117,7 +117,7 @@ def check(path, report_nums, chapters):
                         "FAIL",
                         "C2",
                         [i],
-                        "处置栏非法值(须含 接受/缓解/规避)：%s" % m.group(1).strip()[:30],
+                        f"处置栏非法值(须含 接受/缓解/规避)：{m.group(1).strip()[:30]}",
                     )
                 )
 
@@ -136,17 +136,17 @@ def check(path, report_nums, chapters):
             # 检查该 ADR 块是否包含重新评估条件
             adr_num = m.group(1)
             if "重新评估条件" not in txt[m.start() : end]:
-                res.append(("FAIL", "C3", [], "ADR-%s 缺『重新评估条件』栏" % m.group(1)))
+                res.append(("FAIL", "C3", [], f"ADR-{m.group(1)} 缺『重新评估条件』栏"))
 
     for i, ln in enumerate(lines, 1):
         for full in re.findall(r"报告\s*§\s*(\d{1,3})(?:\.\d+)?", ln):
             if int(full) not in chapters:
-                res.append(
+                res.append(  # noqa: PERF401
                     ("FAIL", "C4", [i], "锚点 §%s 超出原报告章节范围(1~%d)" % (full, max(chapters)))
                 )
         for num in re.findall(r"(\d+(?:\.\d+)?)\s*%", ln):
             if report_nums is not None and num not in report_nums:
-                res.append(("FAIL", "C5", [i], "出现原报告没有的量化数字 %s%%" % num))
+                res.append(("FAIL", "C5", [i], f"出现原报告没有的量化数字 {num}%"))  # noqa: PERF401
         if re.search(r"准确率|可信度|占比|AI\s*生成", ln) and "%" in ln:
             res.append(
                 (
@@ -172,21 +172,21 @@ def main():
 
     files = collect(a.targets)
     if not files:
-        die("没找到 .md 文件：%s" % a.targets)
+        die(f"没找到 .md 文件：{a.targets}")
 
     fails = warns = 0
     for f in files:
         fn, res = check(f, report_nums, chapters)
         if not res:
-            print("PASS  %s" % fn)
+            print(f"PASS  {fn}")
             continue
-        print("------ %s ------" % fn)
+        print(f"------ {fn} ------")
         for level, code, ln, msg in res:
             if level == "FAIL":
                 fails += 1
             else:
                 warns += 1
-            loc = ("L%s" % "/".join(map(str, ln))) if ln else "-"
+            loc = ("L{}".format("/".join(map(str, ln)))) if ln else "-"
             print("  [%s] %s %-4s %s" % (level, loc, code, msg))
 
     print("\n==== 汇总：%d FAIL, %d WARN，文件 %d 个 ====" % (fails, warns, len(files)))

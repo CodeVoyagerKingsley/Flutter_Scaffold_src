@@ -7,16 +7,6 @@ from typing import Optional
 from ..core.exceptions import ValidationError
 
 
-def validate_project_name(name: str) -> bool:
-    """验证 Dart package 名称规范"""
-    return bool(re.match(r"^[a-z_][a-z0-9_]*$", name))
-
-
-def validate_reverse_domain(domain: str) -> bool:
-    """验证反向域名格式"""
-    return bool(re.match(r"^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)+$", domain))
-
-
 def validate_version(version: str) -> bool:
     """验证版本号格式 (semver + build number)"""
     # 支持 1.0.0, 1.0.0+1, 1.0.0-beta+1 等格式
@@ -30,9 +20,7 @@ def validate_path(path: str, must_exist: bool = False, must_be_dir: bool = False
         path_obj = Path(path).expanduser()
         if must_exist and not path_obj.exists():
             return False
-        if must_be_dir and not path_obj.is_dir():
-            return False
-        return True
+        return not (must_be_dir and not path_obj.is_dir())
     except Exception:
         return False
 

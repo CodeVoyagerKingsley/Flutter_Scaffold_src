@@ -38,8 +38,7 @@ def normalize_output(text: str) -> str:
     text = re.sub(r"\x1b\[[0-9;]*m", "", text)
     text = re.sub(r"\x1b\[[0-9;]*[A-Z]", "", text)
     # 统一换行
-    text = text.replace("\r\n", "\n").replace("\r", "\n")
-    return text
+    return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
 # ============================================================
@@ -168,7 +167,7 @@ def test_create_short_flags_work():
             "-o",
             "com.test",
             "-p",
-            "/tmp/short",
+            "/tmp/short",  # noqa: S108
             "--dry-run",
             "--no-interaction",
         ]
@@ -213,7 +212,7 @@ def test_patch_nonexistent_error_message():
     result = run_cli(["patch", "--project", "./this_path_does_not_exist_12345"])
     out = normalize_output(result.stdout + result.stderr)
     assert "this_path_does_not_exist_12345" in out
-    # 实际输出: "错误: ?????: path" - 检查通用错误标记
+    # 实际输出: "错误: ?????: path" - 检查通用错误标记  # noqa: ERA001
     assert any(kw in out for kw in ("错误", "Error", "fail", "????")), f"错误信息缺失: {out}"
 
 
@@ -265,7 +264,7 @@ def test_global_no_color_suppresses_ansi():
 
 
 def test_global_log_file_accepted():
-    result = run_cli(["--log-file", "/tmp/test_guard.log", "create", "--help"])
+    result = run_cli(["--log-file", "/tmp/test_guard.log", "create", "--help"])  # noqa: S108
     assert result.returncode == 0
 
 

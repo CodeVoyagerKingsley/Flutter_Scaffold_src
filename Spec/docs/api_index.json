@@ -47,12 +47,12 @@
     },
     "build_parser": {
       "type": "function",
-      "signature": "build_parser(lang: str = None) -> argparse.ArgumentParser",
+      "signature": "build_parser(lang: Optional[str] = None) -> argparse.ArgumentParser",
       "docstring": "构建主参数解析器 (支持动态语言)"
     },
     "build_parser_v2": {
       "type": "function",
-      "signature": "build_parser_v2(lang: str = None) -> argparse.ArgumentParser",
+      "signature": "build_parser_v2(lang: Optional[str] = None) -> argparse.ArgumentParser",
       "docstring": "构建参数解析器 (v2 - 手动构建子命令，支持动态语言)"
     }
   },
@@ -292,16 +292,16 @@
       "docstring": "模板相关错误",
       "methods": {}
     },
-    "ValidationError": {
-      "type": "class",
-      "signature": "ValidationError(ScaffoldError)",
-      "docstring": "验证错误",
-      "methods": {}
-    },
     "TemplateNotFoundError": {
       "type": "class",
       "signature": "TemplateNotFoundError(TemplateError)",
       "docstring": "模板未找到",
+      "methods": {}
+    },
+    "ValidationError": {
+      "type": "class",
+      "signature": "ValidationError(ScaffoldError)",
+      "docstring": "验证错误",
       "methods": {}
     },
     "TemplateRenderError": {
@@ -401,7 +401,7 @@
   "flutter_scaffold.templates.loader": {
     "load_template": {
       "type": "function",
-      "signature": "load_template(template_name: str, config: 'ProjectConfig', templates_root: str = None) -> Optional['TemplateEngine']",
+      "signature": "load_template(template_name: str, config: 'ProjectConfig', templates_root: Optional[str] = None) -> Optional['TemplateEngine']",
       "docstring": "加载模板并返回渲染引擎"
     }
   },
@@ -411,12 +411,12 @@
       "signature": "TemplateManager",
       "docstring": "模板管理器",
       "methods": {
-        "get_template": {
-          "signature": "get_template(self, name: str) -> Optional[Dict]",
-          "docstring": ""
-        },
         "list_templates": {
           "signature": "list_templates(self) -> List[Dict]",
+          "docstring": ""
+        },
+        "get_template": {
+          "signature": "get_template(self, name: str) -> Optional[Dict]",
           "docstring": ""
         }
       }
@@ -509,7 +509,7 @@
     },
     "copy_dir": {
       "type": "function",
-      "signature": "copy_dir(src: Union[str, Path], dst: Union[str, Path], ignore_patterns: List[str] = None) -> None",
+      "signature": "copy_dir(src: Union[str, Path], dst: Union[str, Path], ignore_patterns: Optional[List[str]] = None) -> None",
       "docstring": "复制目录"
     },
     "write_file": {
@@ -534,7 +534,7 @@
     },
     "pick_file_gui": {
       "type": "function",
-      "signature": "pick_file_gui(title: str, filetypes: List[tuple] = None) -> Optional[str]",
+      "signature": "pick_file_gui(title: str, filetypes: Optional[List[tuple]] = None) -> Optional[str]",
       "docstring": "跨平台 GUI 文件选择"
     }
   },
@@ -559,13 +559,13 @@
           "signature": "get_flutter_version(self) -> tuple[int, int, int]",
           "docstring": "获取 Flutter 版本 (major, minor, patch)"
         },
-        "get_flutter_version_obj": {
-          "signature": "get_flutter_version_obj(self)",
-          "docstring": ""
-        },
         "get_dependency_versions": {
           "signature": "get_dependency_versions(self) -> Dict[str, str]",
           "docstring": "获取当前 Flutter 环境对应的依赖版本映射"
+        },
+        "get_flutter_version_obj": {
+          "signature": "get_flutter_version_obj(self)",
+          "docstring": ""
         }
       }
     },
@@ -707,7 +707,7 @@
   "flutter_scaffold.utils.prompts": {
     "prompt_input": {
       "type": "function",
-      "signature": "prompt_input(message: str, default: str = '', validator: Callable[[str], bool] = None, transformer: Callable[[str], Any] = None) -> str",
+      "signature": "prompt_input(message: str, default: str = '', validator: Optional[Callable[[str], bool]] = None, transformer: Optional[Callable[[str], Any]] = None) -> str",
       "docstring": "文本输入"
     },
     "prompt_password": {
@@ -717,12 +717,12 @@
     },
     "prompt_select": {
       "type": "function",
-      "signature": "prompt_select(message: str, choices: List[tuple], default: str = None, instruction: str = None) -> str",
+      "signature": "prompt_select(message: str, choices: List[tuple], default: Optional[str] = None, instruction: Optional[str] = None) -> str",
       "docstring": "单选菜单"
     },
     "prompt_checkbox": {
       "type": "function",
-      "signature": "prompt_checkbox(message: str, choices: List[tuple], default: List[str] = None, instruction: str = None) -> List[str]",
+      "signature": "prompt_checkbox(message: str, choices: List[tuple], default: Optional[List[str]] = None, instruction: Optional[str] = None) -> List[str]",
       "docstring": "多选菜单"
     },
     "prompt_confirm": {
@@ -737,7 +737,7 @@
     },
     "prompt_file": {
       "type": "function",
-      "signature": "prompt_file(message: str, filetypes: List[tuple] = None) -> Optional[str]",
+      "signature": "prompt_file(message: str, filetypes: Optional[List[tuple]] = None) -> Optional[str]",
       "docstring": "文件选择（支持 GUI）"
     },
     "confirm_overwrite": {
@@ -813,12 +813,12 @@
   "flutter_scaffold.utils.subprocess": {
     "run_cmd": {
       "type": "function",
-      "signature": "run_cmd(cmd: List[str], cwd: Optional[str] = None, capture: bool = True, check: bool = False, env: dict = None, encoding: str = 'utf-8', errors: str = 'ignore') -> subprocess.CompletedProcess",
+      "signature": "run_cmd(cmd: List[str], cwd: Optional[str] = None, capture: bool = True, check: bool = False, env: Optional[dict] = None, encoding: str = 'utf-8', errors: str = 'ignore') -> subprocess.CompletedProcess",
       "docstring": "运行命令，返回 CompletedProcess"
     },
     "run_cmd_stream": {
       "type": "function",
-      "signature": "run_cmd_stream(cmd: List[str], cwd: Optional[str] = None, env: dict = None, encoding: str = 'utf-8', errors: str = 'ignore') -> subprocess.Popen",
+      "signature": "run_cmd_stream(cmd: List[str], cwd: Optional[str] = None, env: Optional[dict] = None, encoding: str = 'utf-8', errors: str = 'ignore') -> subprocess.Popen",
       "docstring": "流式运行命令（实时输出）"
     },
     "check_tool_installed": {
@@ -833,16 +833,6 @@
     }
   },
   "flutter_scaffold.utils.validation": {
-    "validate_project_name": {
-      "type": "function",
-      "signature": "validate_project_name(name: str) -> bool",
-      "docstring": "验证项目名称"
-    },
-    "validate_reverse_domain": {
-      "type": "function",
-      "signature": "validate_reverse_domain(domain: str) -> bool",
-      "docstring": "验证反向域名格式"
-    },
     "validate_version": {
       "type": "function",
       "signature": "validate_version(version: str) -> bool",
@@ -867,6 +857,16 @@
       "type": "function",
       "signature": "to_snake_case(pascal_str: str) -> str",
       "docstring": "PascalCase 转 snake_case"
+    },
+    "validate_project_name": {
+      "type": "function",
+      "signature": "validate_project_name(name: str) -> bool",
+      "docstring": "验证项目名称"
+    },
+    "validate_reverse_domain": {
+      "type": "function",
+      "signature": "validate_reverse_domain(domain: str) -> bool",
+      "docstring": "验证反向域名格式"
     },
     "validate_version_string": {
       "type": "function",

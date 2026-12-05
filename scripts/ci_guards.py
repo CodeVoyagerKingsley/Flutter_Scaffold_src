@@ -11,7 +11,7 @@ import json
 import ast
 import pathlib
 from pathlib import Path
-from typing import List, Dict, Set, Tuple
+from typing import List, Dict, Set, Tuple, Optional
 
 # Windows: 进程级强制 UTF-8 控制台代码页，子进程自动继承
 if sys.platform == "win32":
@@ -21,7 +21,7 @@ if sys.platform == "win32":
         kernel32 = ctypes.windll.kernel32
         kernel32.SetConsoleOutputCP(65001)  # 输出代码页
         kernel32.SetConsoleCP(65001)  # 输入代码页
-    except Exception:
+    except Exception:  # noqa: S110
         pass  # 失败不影响主流程
 
 # 强制当前进程 stdout/stderr 用 UTF-8（修复 CI 脚本自身打印乱码）
@@ -29,7 +29,7 @@ if hasattr(sys.stdout, "reconfigure"):
     try:
         sys.stdout.reconfigure(encoding="utf-8")
         sys.stderr.reconfigure(encoding="utf-8")
-    except Exception:
+    except Exception:  # noqa: S110
         pass
 
 ROOT = pathlib.Path(__file__).parent.parent
@@ -289,7 +289,9 @@ REQUIRED_EXPORTS = {
 }
 
 
-def run_cmd(cmd: List[str], cwd: Path = None, capture: bool = True) -> Tuple[int, str, str]:
+def run_cmd(
+    cmd: List[str], cwd: Optional[Path] = None, capture: bool = True
+) -> Tuple[int, str, str]:
     """运行命令，返回 (exit_code, stdout, stderr)"""
     print(f"[RUN] {' '.join(cmd)}")
 
@@ -351,11 +353,11 @@ def check_gen_api_docs() -> bool:
     return False
 
 
-def check_version_consistency() -> bool:
+def check_version_consistency() -> bool:  # noqa: PLR0912,PLR0915
     """检查版本号一致性（以 version.txt 为权威源）"""
     print("\n=== [2/4] 检查版本号一致性 ===")
 
-    # 读取权威版本号 (version.txt)
+    # 读取权威版本号 (version.txt)  # noqa: ERA001
     version_file = ROOT / "version.txt"
     if not version_file.exists():
         print(f"[FAIL] 版本文件不存在: {version_file}")
@@ -472,7 +474,7 @@ def check_plan_lint() -> bool:
     return True
 
 
-def check_exports() -> bool:
+def check_exports() -> bool:  # noqa: PLR0912,PLR0915
     """检查导出符号：白名单/黑名单/必需导出
 
     只检查 ALLOWED_EXPORTS 中定义的模块，忽略内部实现细节。
@@ -512,7 +514,8 @@ def check_exports() -> bool:
 
         # 只遍历模块级节点（tree.body），不递归进入函数/类内部
         # 但需要处理模块级的 If 语句（如 console 的条件定义）
-        def process_module_node(node):
+        # 通过默认参数绑定 module_name，避免闭包晚绑定（B023）
+        def process_module_node(node, module_name=module_name):
             if isinstance(
                 node, (ast.FunctionDef, ast.AsyncFunctionDef)
             ) and not node.name.startswith("_"):
@@ -550,7 +553,7 @@ def check_exports() -> bool:
             # 检查模块级黑名单
             for forbidden in FORBIDDEN_EXPORTS:
                 if forbidden.startswith(mod + ".") or forbidden == sym:
-                    violations.append(f"[FORBIDDEN] {mod}.{sym} 匹配黑名单: {forbidden}")
+                    violations.append(f"[FORBIDDEN] {mod}.{sym} 匹配黑名单: {forbidden}")  # noqa: PERF401
 
     # 检查必需导出
     missing = []
@@ -558,7 +561,7 @@ def check_exports() -> bool:
         actual = actual_exports.get(mod, set())
         for req in required:
             if req not in actual:
-                missing.append(f"[MISSING] {mod}.{req} 必需但未导出")
+                missing.append(f"[MISSING] {mod}.{req} 必需但未导出")  # noqa: PERF401
 
     # 检查白名单外的导出（警告但不阻塞，除非严格模式）
     extra = []
@@ -566,7 +569,7 @@ def check_exports() -> bool:
         allowed = ALLOWED_EXPORTS.get(mod, set())
         for sym in symbols:
             if sym not in allowed and sym not in FORBIDDEN_EXPORTS:
-                extra.append(f"[EXTRA] {mod}.{sym} 不在白名单中")
+                extra.append(f"[EXTRA] {mod}.{sym} 不在白名单中")  # noqa: PERF401
 
     if violations:
         print("[FAIL] 发现黑名单违规:")

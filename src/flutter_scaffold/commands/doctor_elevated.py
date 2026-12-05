@@ -19,7 +19,13 @@ except ImportError:
 
     def run_cmd(cmd, **kwargs):
         return subprocess.run(
-            cmd, capture_output=True, text=True, encoding="utf-8", errors="ignore", **kwargs
+            cmd,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="ignore",
+            **kwargs,
+            check=False,
         )
 
 
@@ -56,14 +62,14 @@ def scan_system_tools(system_path: str) -> Dict:
 
     for name, cmd, args in system_tools:
         try:
-            result = run_cmd([cmd] + args, env=env)
+            result = run_cmd([cmd, *args], env=env)
             output = (result.stdout or result.stderr or "").strip()
             if output:
                 version = output.split("\n")[0]
                 tools[name] = {"status": "found", "version": version}
             else:
                 tools[name] = {"status": "not_found"}
-        except Exception as e:
+        except Exception as e:  # noqa: PERF203
             tools[name] = {"status": "error", "error": str(e)}
 
     return tools
@@ -76,7 +82,7 @@ def scan_vs_installations() -> List[Dict]:
         import subprocess
 
         vswhere = r"C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe"
-        if not os.path.exists(vswhere):
+        if not os.path.exists(vswhere):  # noqa: PTH110
             return installations
 
         result = subprocess.run(
@@ -92,7 +98,7 @@ def scan_vs_installations() -> List[Dict]:
             import json
 
             installations = json.loads(result.stdout)
-    except Exception:
+    except Exception:  # noqa: S110
         pass
     return installations
 
@@ -137,7 +143,7 @@ if __name__ == "__main__":
                     None, "runas", sys.executable, f'"{__file__}"', None, 1
                 )
                 sys.exit(0)
-        except Exception:
+        except Exception:  # noqa: S110
             pass
 
     sys.exit(main())

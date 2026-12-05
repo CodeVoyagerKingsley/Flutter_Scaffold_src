@@ -116,18 +116,18 @@ class TestRegionDetector:
 
     def test_timezone_heuristic_china(self):
         """时区启发式：UTC+7 到 UTC+9 判定为中国区"""
-        with patch.dict(os.environ, {}, clear=True):
-            with patch("time.timezone", -8 * 3600):  # UTC+8
-                with patch("time.timezone", -8 * 3600):
-                    # 模拟 time.timezone 为 -28800 (UTC+8)
-                    import time
+        with patch.dict(os.environ, {}, clear=True), patch("time.timezone", -8 * 3600), patch(
+            "time.timezone", -8 * 3600
+        ):  # UTC+8
+            # 模拟 time.timezone 为 -28800 (UTC+8)
+            import time
 
-                    original_timezone = time.timezone
-                    time.timezone = -8 * 3600
-                    try:
-                        assert RegionDetector.detect() == Region.CHINA
-                    finally:
-                        time.timezone = original_timezone
+            original_timezone = time.timezone
+            time.timezone = -8 * 3600
+            try:
+                assert RegionDetector.detect() == Region.CHINA
+            finally:
+                time.timezone = original_timezone
 
     def test_language_heuristic(self):
         """语言环境启发式"""
@@ -139,9 +139,8 @@ class TestRegionDetector:
 
     def test_default_oversea(self):
         """默认海外"""
-        with patch.dict(os.environ, {}, clear=True):
-            with patch("time.timezone", 0):  # UTC
-                assert RegionDetector.detect() == Region.OVERSEA
+        with patch.dict(os.environ, {}, clear=True), patch("time.timezone", 0):  # UTC
+            assert RegionDetector.detect() == Region.OVERSEA
 
 
 # ============================================================

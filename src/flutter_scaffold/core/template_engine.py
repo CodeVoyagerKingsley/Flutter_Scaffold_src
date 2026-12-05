@@ -43,7 +43,7 @@ class TemplateEngine:
             "windows_legal_copyright": getattr(
                 c,
                 "windows_legal_copyright",
-                f"Copyright © {datetime.now().year} Company. All rights reserved.",
+                f"Copyright © {datetime.now().year} Company. All rights reserved.",  # noqa: DTZ005
             ),
             "windows_file_description": getattr(c, "windows_file_description", c.display_name),
         }
@@ -54,7 +54,7 @@ class TemplateEngine:
             template = self.env.from_string(content)
             return template.render(**self.context)
         except Exception as e:
-            raise TemplateRenderError(f"模板渲染失败: {e}")
+            raise TemplateRenderError(f"模板渲染失败: {e}") from e  # noqa: TRY003
 
     def render_file(self, src: Path, dst: Path) -> None:
         """渲染文件"""
@@ -64,4 +64,4 @@ class TemplateEngine:
             dst.parent.mkdir(parents=True, exist_ok=True)
             dst.write_text(rendered, encoding="utf-8")
         except Exception as e:
-            raise TemplateRenderError(f"文件渲染失败 {src}: {e}")
+            raise TemplateRenderError(f"文件渲染失败 {src}: {e}") from e  # noqa: TRY003

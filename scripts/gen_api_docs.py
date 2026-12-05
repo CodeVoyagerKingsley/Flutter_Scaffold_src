@@ -25,9 +25,7 @@ def is_public(name: str) -> bool:
     """判断是否为公开 API（不以下划线开头，或是 dunder 但非私有，或在显式白名单中）"""
     if name in IMPORTANT_PRIVATE:
         return True
-    if name.startswith("_"):
-        return False
-    return True
+    return not name.startswith("_")
 
 
 def get_func_signature(node: ast.FunctionDef) -> str:
@@ -149,7 +147,11 @@ def main() -> int:
         all_api.update(module_api)
 
     # 写入 JSON
-    OUT_FILE.write_text(json.dumps(all_api, ensure_ascii=False, indent=2), encoding="utf-8")
+    # 强制 LF 输出：Windows 默认 newline 会写 CRLF，导致 end-of-file-fixer /
+    # mixed-line-ending / gen-api-docs 三个钩子在提交时互相打架（详见 ADR-022）
+    OUT_FILE.write_text(
+        json.dumps(all_api, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
     print(f"已生成: {OUT_FILE} ({len(all_api)} 个模块)")
     return 0
 

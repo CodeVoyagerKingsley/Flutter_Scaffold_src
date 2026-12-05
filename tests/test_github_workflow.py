@@ -27,7 +27,7 @@ def test_workflow_yaml_valid():
         data = yaml.safe_load(content)
         assert data is not None, "YAML 解析结果为空"
     except yaml.YAMLError as e:
-        raise AssertionError(f"YAML 语法错误: {e}")
+        raise AssertionError(f"YAML 语法错误: {e}") from e  # noqa: TRY003
 
 
 def test_workflow_has_required_jobs():

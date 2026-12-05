@@ -41,7 +41,7 @@ def test_github_ci_uses_addopts():
         has_tb_short = "--tb=short" in line
         if has_q and has_tb_short:
             # 这种组合会覆盖 addopts，应该避免
-            assert False, f"GitHub CI 包含覆盖 addopts 的参数: {line.strip()}"
+            raise AssertionError(f"GitHub CI 包含覆盖 addopts 的参数: {line.strip()}")  # noqa: TRY003
 
     # 应直接调用 pytest 让 addopts 生效，或显式使用 -v --tb=short
     assert any("pytest" in line for line in content.split("\n")), "GitHub CI 应包含 pytest 命令"
@@ -64,7 +64,7 @@ def test_gitee_ci_uses_addopts():
         has_q = "-q" in line
         has_tb_short = "--tb=short" in line
         if has_q and has_tb_short:
-            assert False, f"Gitee CI 包含覆盖 addopts 的参数: {line.strip()}"
+            raise AssertionError(f"Gitee CI 包含覆盖 addopts 的参数: {line.strip()}")  # noqa: TRY003
 
     # 应直接调用 pytest 让 addopts 生效
     assert any("pytest" in line for line in content.split("\n")), "Gitee CI 应包含 pytest 命令"
@@ -93,7 +93,7 @@ def test_ci_commands_respect_addopts():
         for cmd in pytest_cmds:
             # 不应有 -q --tb=short 组合（会覆盖 -v）
             if "-q" in cmd and "--tb=short" in cmd:
-                assert False, f"{name} CI 的 pytest 命令 {cmd} 会覆盖 addopts 的 -v"
+                raise AssertionError(f"{name} CI 的 pytest 命令 {cmd} 会覆盖 addopts 的 -v")  # noqa: TRY003
 
             # 推荐写法：直接运行 pytest tests/ -m "not slow"，让 addopts 生效
             # 或显式使用 -v --tb=short（保留 -v）

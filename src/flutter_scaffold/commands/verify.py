@@ -7,7 +7,7 @@ import json
 import re
 from pathlib import Path
 from argparse import ArgumentParser, Namespace
-from typing import Optional, List, Dict
+from typing import ClassVar, Dict, List, Optional
 
 from ..commands.base import BaseCommand
 from ..utils.console import console, print_success, print_error
@@ -24,20 +24,20 @@ def _find_flutter() -> Optional[str]:
         r"I:\FlutterProjects\flutter\bin\flutter.bat",
         r"C:\flutter\bin\flutter.bat",
         r"C:\flutter\bin\flutter",
-        os.path.expanduser(r"~\flutter\bin\flutter.bat"),
-        os.path.expanduser(r"~\flutter\bin\flutter"),
-        os.path.join(os.environ.get("LOCALAPPDATA", ""), r"Flutter\bin\flutter.bat"),
-        os.path.join(os.environ.get("USERPROFILE", ""), r"flutter\bin\flutter.bat"),
+        os.path.expanduser(r"~\flutter\bin\flutter.bat"),  # noqa: PTH111
+        os.path.expanduser(r"~\flutter\bin\flutter"),  # noqa: PTH111
+        os.path.join(os.environ.get("LOCALAPPDATA", ""), r"Flutter\bin\flutter.bat"),  # noqa: PTH118
+        os.path.join(os.environ.get("USERPROFILE", ""), r"flutter\bin\flutter.bat"),  # noqa: PTH118
     ]
 
     for path in common_paths:
-        if os.path.exists(path):
+        if os.path.exists(path):  # noqa: PTH110
             return path
 
     for path_dir in os.environ.get("PATH", "").split(os.pathsep):
         for name in ("flutter.bat", "flutter"):
-            flutter_path = os.path.join(path_dir, name)
-            if os.path.exists(flutter_path):
+            flutter_path = os.path.join(path_dir, name)  # noqa: PTH118
+            if os.path.exists(flutter_path):  # noqa: PTH110
                 return flutter_path
 
     return None
@@ -54,8 +54,8 @@ def _parse_analyze_issues(output: str) -> List[Dict[str, str]]:
     issues: List[Dict[str, str]] = []
 
     # 1. 优先尝试 JSONL 格式（flutter analyze --machine 输出）
-    for line in output.splitlines():
-        line = line.strip()
+    for raw_line in output.splitlines():
+        line = raw_line.strip()
         if not line:
             continue
         try:
@@ -92,8 +92,8 @@ def _parse_analyze_issues(output: str) -> List[Dict[str, str]]:
                 r"^(?P<file>[^:]+):(?P<line>\d+):(?P<col>\d+):\s+(?P<message>.+)$", re.IGNORECASE
             ),
         ]
-        for line in output.splitlines():
-            line = line.strip()
+        for raw_line in output.splitlines():
+            line = raw_line.strip()
             if not line:
                 continue
             for pattern in patterns:
@@ -135,7 +135,7 @@ class VerifyCommand(BaseCommand):
 
     name = "verify"
     description = "验收检查: flutter analyze + 完整性校验"
-    aliases = ["v", "check"]
+    aliases: ClassVar[List[str]] = ["v", "check"]
 
     def _create_parser(self) -> ArgumentParser:
         parser = ArgumentParser(prog=f"{self.name}", description=self.description, add_help=False)
@@ -158,7 +158,7 @@ class VerifyCommand(BaseCommand):
         flutter_path = _find_flutter()
         flutter_env = os.environ.copy()
         if flutter_path:
-            flutter_dir = os.path.dirname(flutter_path)
+            flutter_dir = os.path.dirname(flutter_path)  # noqa: PTH120
             flutter_env["PATH"] = flutter_dir + os.pathsep + flutter_env.get("PATH", "")
 
         # 优先使用 --machine 获取结构化 JSON 输出，便于解析详细问题

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test_never_003.py - NEVER-003: 不要用 Rich console.print() 直接输出 ANSI 转义序列
+r"""test_never_003.py - NEVER-003: 不要用 Rich console.print() 直接输出 ANSI 转义序列
 
 验证：代码中不使用 console.print("\033[...") 等 ANSI 转义序列
 """
@@ -25,11 +25,11 @@ def test_never_003_no_ansi_in_console_print():
 
             for i, line in enumerate(lines, 1):
                 # 查找 console.print(...) 中包含 \033[ 或 \x1b[
-                if "console.print" in line:
+                if "console.print" in line:  # noqa: SIM102
                     # 检查是否包含 ANSI 转义序列
                     if re.search(r"\\033\[|\\x1b\[|\033\[|\x1b\[", line):
                         violations.append(f"{py_file.relative_to(root)}:{i}: {line.strip()}")
-        except Exception:
+        except Exception:  # noqa: S110
             pass
 
     assert not violations, (

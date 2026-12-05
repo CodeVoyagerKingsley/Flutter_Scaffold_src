@@ -10,6 +10,7 @@ import argparse
 import re
 import sys
 from pathlib import Path
+from typing import Optional
 
 ROOT = Path(__file__).parent.parent
 VERSION_FILE = ROOT / "version.txt"  # 权威版本源
@@ -19,13 +20,13 @@ VERSION_FILE = ROOT / "version.txt"  # 权威版本源
 def get_version():
     """从 version.txt 读取版本号"""
     if not VERSION_FILE.exists():
-        raise ValueError(f"版本文件不存在: {VERSION_FILE}")
+        raise ValueError(f"版本文件不存在: {VERSION_FILE}")  # noqa: TRY003
     content = VERSION_FILE.read_text(encoding="utf-8").strip()
     if not content:
-        raise ValueError(f"版本文件为空: {VERSION_FILE}")
+        raise ValueError(f"版本文件为空: {VERSION_FILE}")  # noqa: TRY003
     # 简单校验版本号格式
     if not re.match(r"^\d+\.\d+\.\d+(-[a-zA-Z0-9]+)?$", content):
-        raise ValueError(f"版本号格式不正确: {content}")
+        raise ValueError(f"版本号格式不正确: {content}")  # noqa: TRY003
     return content
 
 
@@ -94,7 +95,9 @@ def sync_simple_targets(version: str, check_only: bool = False) -> bool:
     return all_ok
 
 
-def sync_changelog(version: str, old_version: str = None, check_only: bool = False) -> bool:
+def sync_changelog(
+    version: str, old_version: Optional[str] = None, check_only: bool = False
+) -> bool:
     """同步 CHANGELOG.md（特殊处理）"""
     path = ROOT / "CHANGELOG.md"
     content = path.read_text(encoding="utf-8")
@@ -183,7 +186,7 @@ def check_pyproject_version(check_only: bool = False) -> bool:
     return False
 
 
-def sync_version(version: str, old_version: str = None, check_only: bool = False) -> bool:
+def sync_version(version: str, old_version: Optional[str] = None, check_only: bool = False) -> bool:
     """同步版本号到所有目标文件
 
     Returns

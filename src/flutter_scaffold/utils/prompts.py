@@ -17,8 +17,8 @@ from ..core.constants import L, PLATFORM_CHOICES, UAC_LEVELS, DEFAULT_PLATFORMS
 def prompt_input(
     message: str,
     default: str = "",
-    validator: Callable[[str], bool] = None,
-    transformer: Callable[[str], Any] = None,
+    validator: Optional[Callable[[str], bool]] = None,
+    transformer: Optional[Callable[[str], Any]] = None,
 ) -> str:
     """文本输入"""
     while True:
@@ -42,7 +42,10 @@ def prompt_password(message: str, default: str = "") -> str:
 
 
 def prompt_select(
-    message: str, choices: List[tuple], default: str = None, instruction: str = None
+    message: str,
+    choices: List[tuple],
+    default: Optional[str] = None,
+    instruction: Optional[str] = None,
 ) -> str:
     """单选菜单"""
     choices = [Choice(k, v) for k, v in choices]
@@ -60,7 +63,10 @@ def prompt_select(
 
 
 def prompt_checkbox(
-    message: str, choices: List[tuple], default: List[str] = None, instruction: str = None
+    message: str,
+    choices: List[tuple],
+    default: Optional[List[str]] = None,
+    instruction: Optional[str] = None,
 ) -> List[str]:
     """多选菜单"""
     choices = [Choice(k, v) for k, v in choices]
@@ -107,12 +113,11 @@ def prompt_path(message: str, default: str = "", only_directories: bool = True) 
         return str(path)
 
 
-def prompt_file(message: str, filetypes: List[tuple] = None) -> Optional[str]:
+def prompt_file(message: str, filetypes: Optional[List[tuple]] = None) -> Optional[str]:
     """文件选择（支持 GUI）"""
     from .filesystem import pick_file_gui
 
-    path = pick_file_gui(message, filetypes)
-    return path
+    return pick_file_gui(message, filetypes)
 
 
 def confirm_overwrite(path: str) -> bool:

@@ -23,23 +23,6 @@ ROOT = Path(__file__).parent.parent
 SRC = ROOT / "src" / "flutter_scaffold"
 
 
-def get_imported_modules(content: str) -> set:
-    """提取文件中已导入的模块名（仅顶层绝对导入）"""
-    imports = set()
-    try:
-        tree = ast.parse(content)
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Import):
-                for alias in node.names:
-                    imports.add(alias.name.split(".")[0])
-            elif isinstance(node, ast.ImportFrom):
-                if node.module and node.level == 0:  # 仅绝对导入
-                    imports.add(node.module.split(".")[0])
-    except SyntaxError:
-        pass
-    return imports
-
-
 def strip_comments_and_strings(content: str) -> str:
     """移除注释和字符串字面量，仅保留代码结构"""
     result = []
@@ -49,13 +32,12 @@ def strip_comments_and_strings(content: str) -> str:
             if tok_type not in (tokenize.COMMENT, tokenize.STRING):
                 result.append(tok_string)
     except (tokenize.TokenError, StopIteration):
-        # fallback: 简单正则去除注释和字符串
+        # fallback: 简单正则去除注释和字符串  # noqa: ERA001
         content = re.sub(r"#.*", "", content)
         content = re.sub(r'""".*?"""', "", content, flags=re.DOTALL)
         content = re.sub(r"'''.*?'''", "", content, flags=re.DOTALL)
         content = re.sub(r'"[^"]*"', "", content)
-        content = re.sub(r"'[^']*'", "", content)
-        return content
+        return re.sub(r"'[^']*'", "", content)
     return "".join(result)
 
 
@@ -127,7 +109,6 @@ STDLIB_USAGE_PATTERNS = {
     "decimal": [r"\bdecimal\.", r"\bimport\s+decimal\b", r"\bfrom\s+decimal\s+import"],
     "fractions": [r"\bfractions\.", r"\bimport\s+fractions\b", r"\bfrom\s+fractions\s+import"],
     "numbers": [r"\bnumbers\.", r"\bimport\s+numbers\b", r"\bfrom\s+numbers\s+import"],
-    "pathlib": [r"\bpathlib\.", r"\bimport\s+pathlib\b", r"\bfrom\s+pathlib\s+import"],
     "typing_extensions": [
         r"\btyping_extensions\.",
         r"\bimport\s+typing_extensions\b",
@@ -158,7 +139,7 @@ def get_imported_modules(content: str) -> set:
             if isinstance(node, ast.Import):
                 for alias in node.names:
                     imports.add(alias.name.split(".")[0])
-            elif isinstance(node, ast.ImportFrom):
+            elif isinstance(node, ast.ImportFrom):  # noqa: SIM102
                 if node.module and node.level == 0:  # 仅绝对导入
                     imports.add(node.module.split(".")[0])
     except SyntaxError:

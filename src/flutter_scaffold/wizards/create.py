@@ -60,7 +60,7 @@ class CreateWizard:
         self._collected = {}
 
     def _clear_content_area(self):
-        """把光标移到 banner 下方，并清除从当前位置到屏幕底部的所有内容。
+        r"""把光标移到 banner 下方，并清除从当前位置到屏幕底部的所有内容。
 
         banner 占据屏幕顶部约 12 行，从第 13 行开始才是步骤内容区。
         使用 raw ANSI 序列直接写 stdout，绕过 rich 的文本转义，避免
@@ -77,7 +77,7 @@ class CreateWizard:
         )
         self.console.print("[dim]输入 b/back 返回上一步, m/menu 返回主菜单, q 退出[/dim]\n")
 
-    def _prompt_with_navigation(self, prompt_func, *args, **kwargs):
+    def _prompt_with_navigation(self, prompt_func, *args, **kwargs):  # noqa: ARG002
         """带导航的提示函数
         返回 (value, action) 元组
         action 可以是: WizardAction.CONTINUE, WizardAction.BACK, WizardAction.MAIN_MENU, WizardAction.QUIT
@@ -103,7 +103,7 @@ class CreateWizard:
                     console.print("[red]不能为空[/red]")
                     continue
 
-                return value, WizardAction.CONTINUE
+                return value, WizardAction.CONTINUE  # noqa: TRY300
 
             except KeyboardInterrupt:
                 if Confirm.ask("\n确定要退出吗？", default=False):
@@ -300,8 +300,8 @@ class CreateWizard:
         ]
         template = inquirer.select(
             message="选择模板",
-            choices=template_choices
-            + [
+            choices=[
+                *template_choices,
                 Choice("back", "↩ 返回上一步"),
                 Choice("quit", "✕ 退出向导"),
             ],
@@ -443,9 +443,9 @@ class CreateWizard:
         self,
         message: str,
         default: str = "",
-        validator: Callable[[str], bool] = None,
+        validator: Optional[Callable[[str], bool]] = None,
         error_msg: str = "输入无效",
-        transformer: Callable[[str], Any] = None,
+        transformer: Optional[Callable[[str], Any]] = None,  # noqa: ARG002
     ) -> tuple:
         """带导航的输入提示
         返回: (value, action) 元组
@@ -475,7 +475,7 @@ class CreateWizard:
                     console.print(f"[red]{error_msg}[/red]")
                     continue
 
-                return value, WizardAction.CONTINUE
+                return value, WizardAction.CONTINUE  # noqa: TRY300
 
             except KeyboardInterrupt:
                 if Confirm.ask("\n确定要退出吗？", default=False):

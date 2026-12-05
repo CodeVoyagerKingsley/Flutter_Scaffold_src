@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test_never_019.py - NEVER-019 看门狗测试
+r"""test_never_019.py - NEVER-019 看门狗测试
 
 NEVER-019: 不要在 _show_full_help() 等大量输出函数中省略视觉分隔线
 
@@ -45,7 +45,7 @@ def test_show_full_help_flush_at_entry():
                 self.func_node = node
                 # 检查前 15 个语句（导入后）是否包含 flush
                 for stmt in node.body[:15]:
-                    if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call):
+                    if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call):  # noqa: SIM102
                         if (
                             isinstance(stmt.value.func, ast.Attribute)
                             and stmt.value.func.attr == "flush"
@@ -73,7 +73,7 @@ def test_show_full_help_has_visual_separator_and_flush():
     ), '缺少视觉分隔行 console.print("\\n" + "=" * 80)'
 
     # 入口 flush
-    assert "sys.stdout.flush()" in content and "sys.stderr.flush()" in content, "入口缺少双重 flush"
+    assert "sys.stdout.flush()" in content and "sys.stderr.flush()" in content, "入口缺少双重 flush"  # noqa: PT018
 
     # 函数内部以 flush 结束（检查函数体最后语句）
     # 提取函数内容

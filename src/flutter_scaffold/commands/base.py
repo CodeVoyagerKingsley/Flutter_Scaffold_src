@@ -2,7 +2,7 @@
 
 from abc import ABC, abstractmethod
 from argparse import ArgumentParser, Namespace
-from typing import Any, Dict, List, Optional
+from typing import Any, ClassVar, Dict, List, Optional
 
 from ..utils.console import console
 from ..core.exceptions import CommandError
@@ -13,9 +13,9 @@ class BaseCommand(ABC):
 
     name: str = ""
     description: str = ""
-    aliases: List[str] = []
+    aliases: ClassVar[List[str]] = []
 
-    def __init__(self, console_instance=None):
+    def __init__(self, console_instance=None):  # noqa: ARG002
         self.console = console
         self.parser = self._create_parser()
 

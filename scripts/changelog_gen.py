@@ -126,7 +126,7 @@ def get_git_log(since: Optional[str] = None, until: Optional[str] = None) -> Lis
         check=False,
     )
     if result.returncode != 0:
-        raise RuntimeError(f"git log 失败: {result.stderr}")
+        raise RuntimeError(f"git log 失败: {result.stderr}")  # noqa: TRY003
 
     stdout = result.stdout or ""
     commits = []
@@ -134,13 +134,13 @@ def get_git_log(since: Optional[str] = None, until: Optional[str] = None) -> Lis
         if not line:
             continue
         parts = line.split("|", 3)
-        if len(parts) < 3:
+        if len(parts) < 3:  # noqa: PLR2004
             continue
         hash_, date, subject, body = (
             parts[0],
             parts[1],
             parts[2],
-            parts[3] if len(parts) > 3 else "",
+            parts[3] if len(parts) > 3 else "",  # noqa: PLR2004
         )
         message = subject + ("\n" + body if body else "")
         commit = parse_commit_message(message)
@@ -228,7 +228,7 @@ def generate_unreleased(commits: List[Commit]) -> str:
         if items:
             lines.append(f"### {category}")
             for commit in items:
-                lines.append(format_commit(commit))
+                lines.append(format_commit(commit))  # noqa: PERF401
             lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
@@ -247,7 +247,7 @@ def generate_version_section(tag: str, date: str, commits: List[Commit]) -> str:
         if items:
             lines.append(f"### {category}")
             for commit in items:
-                lines.append(format_commit(commit))
+                lines.append(format_commit(commit))  # noqa: PERF401
             lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
@@ -326,10 +326,7 @@ def main():
             commits = get_git_log(since=args.since)
         else:
             tags = get_version_tags()
-            if tags:
-                commits = get_git_log(since=tags[0][0])
-            else:
-                commits = get_git_log()
+            commits = get_git_log(since=tags[0][0]) if tags else get_git_log()
         output = generate_unreleased(commits)
     elif args.full:
         output = generate_full_changelog()

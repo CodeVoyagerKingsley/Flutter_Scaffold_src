@@ -18,15 +18,15 @@ def ensure_dir(path: Union[str, Path]) -> Path:
 
 
 def copy_dir(
-    src: Union[str, Path], dst: Union[str, Path], ignore_patterns: List[str] = None
+    src: Union[str, Path], dst: Union[str, Path], ignore_patterns: Optional[List[str]] = None
 ) -> None:
     """复制目录"""
     src = Path(src)
     dst = Path(dst)
     if not src.exists():
-        raise FileNotFoundError(f"源目录不存在: {src}")
+        raise FileNotFoundError(f"源目录不存在: {src}")  # noqa: TRY003
 
-    def ignore_func(dir_path, names):
+    def ignore_func(dir_path, names):  # noqa: ARG001
         ignored = []
         if ignore_patterns:
             import fnmatch
@@ -69,12 +69,13 @@ def pick_folder_gui(title: str, initial_dir: str = "") -> Optional[str]:
         root.withdraw()
         root.attributes("-topmost", True)
         path = filedialog.askdirectory(
-            title=title, initialdir=initial_dir or os.path.expanduser("~")
+            title=title,
+            initialdir=initial_dir or os.path.expanduser("~"),  # noqa: PTH111
         )
         root.destroy()
         if path:
             return path
-    except Exception:
+    except Exception:  # noqa: S110
         pass
     # 2. zenity (Linux GNOME)
     if shutil.which("zenity"):
@@ -82,19 +83,19 @@ def pick_folder_gui(title: str, initial_dir: str = "") -> Optional[str]:
             return subprocess.check_output(
                 ["zenity", "--file-selection", "--directory", f"--title={title}"], text=True
             ).strip()
-        except Exception:
+        except Exception:  # noqa: S110
             pass
     # 3. osascript (macOS 原生)
     if sys.platform == "darwin" and shutil.which("osascript"):
         try:
-            script = f'POSIX path of (choose folder with prompt "{title}" default location "{initial_dir or os.path.expanduser("~")}")'
+            script = f'POSIX path of (choose folder with prompt "{title}" default location "{initial_dir or os.path.expanduser("~")}")'  # noqa: PTH111
             return subprocess.check_output(["osascript", "-e", script], text=True).strip()
-        except Exception:
+        except Exception:  # noqa: S110
             pass
     return None
 
 
-def pick_file_gui(title: str, filetypes: List[tuple] = None) -> Optional[str]:
+def pick_file_gui(title: str, filetypes: Optional[List[tuple]] = None) -> Optional[str]:
     """跨平台 GUI 文件选择"""
     try:
         import tkinter as tk
@@ -108,6 +109,6 @@ def pick_file_gui(title: str, filetypes: List[tuple] = None) -> Optional[str]:
         root.destroy()
         if path:
             return path
-    except Exception:
+    except Exception:  # noqa: S110
         pass
     return None

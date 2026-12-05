@@ -19,33 +19,33 @@ def _find_flutter() -> Optional[str]:
         r"I:\FlutterProjects\flutter\bin\flutter.bat",
         r"C:\flutter\bin\flutter.bat",
         r"C:\flutter\bin\flutter",
-        os.path.expanduser(r"~\flutter\bin\flutter.bat"),
-        os.path.expanduser(r"~\flutter\bin\flutter"),
-        os.path.join(os.environ.get("LOCALAPPDATA", ""), r"Flutter\bin\flutter.bat"),
-        os.path.join(os.environ.get("USERPROFILE", ""), r"flutter\bin\flutter.bat"),
+        os.path.expanduser(r"~\flutter\bin\flutter.bat"),  # noqa: PTH111
+        os.path.expanduser(r"~\flutter\bin\flutter"),  # noqa: PTH111
+        os.path.join(os.environ.get("LOCALAPPDATA", ""), r"Flutter\bin\flutter.bat"),  # noqa: PTH118
+        os.path.join(os.environ.get("USERPROFILE", ""), r"flutter\bin\flutter.bat"),  # noqa: PTH118
     ]
 
     for path in common_paths:
-        if os.path.exists(path):
+        if os.path.exists(path):  # noqa: PTH110
             return path
 
     for path_dir in os.environ.get("PATH", "").split(os.pathsep):
         for name in ("flutter.bat", "flutter"):
-            flutter_path = os.path.join(path_dir, name)
-            if os.path.exists(flutter_path):
+            flutter_path = os.path.join(path_dir, name)  # noqa: PTH118
+            if os.path.exists(flutter_path):  # noqa: PTH110
                 return flutter_path
 
     return None
 
 
-def run_cmd(
+def run_cmd(  # noqa: D417,PLR0913
     cmd: List[str],
     cwd: Optional[str] = None,
     capture: bool = True,
     check: bool = False,
-    env: dict = None,
-    encoding: str = "utf-8",
-    errors: str = "ignore",
+    env: Optional[dict] = None,
+    encoding: str = "utf-8",  # noqa: ARG001
+    errors: str = "ignore",  # noqa: ARG001
 ) -> subprocess.CompletedProcess:
     """运行命令，返回 CompletedProcess
 
@@ -60,7 +60,7 @@ def run_cmd(
         if env:
             env_vars.update(env)
 
-        result = subprocess.run(
+        return subprocess.run(
             cmd,
             cwd=cwd,
             capture_output=capture,
@@ -70,19 +70,18 @@ def run_cmd(
             errors="ignore",
             env=env_vars,
         )
-        return result
     except FileNotFoundError:
         return subprocess.CompletedProcess(cmd, -1, "", f"Command not found: {cmd[0]}")
     except Exception as e:
         return subprocess.CompletedProcess(cmd, -1, "", str(e))
 
 
-def run_cmd_stream(
+def run_cmd_stream(  # noqa: D417
     cmd: List[str],
     cwd: Optional[str] = None,
-    env: dict = None,
-    encoding: str = "utf-8",
-    errors: str = "ignore",
+    env: Optional[dict] = None,
+    encoding: str = "utf-8",  # noqa: ARG001
+    errors: str = "ignore",  # noqa: ARG001
 ) -> subprocess.Popen:
     """流式运行命令（实时输出）
 
@@ -109,10 +108,10 @@ def run_cmd_stream(
     )
 
 
-def check_tool_installed(tool: str, encoding: str = "utf-8") -> bool:
+def check_tool_installed(tool: str, encoding: str = "utf-8") -> bool:  # noqa: ARG001
     """检查工具是否安装"""
     try:
-        subprocess.run(
+        subprocess.run(  # noqa: S602
             [tool, "--version"],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
@@ -121,12 +120,12 @@ def check_tool_installed(tool: str, encoding: str = "utf-8") -> bool:
             errors="ignore",
             check=False,
         )
-        return True
+        return True  # noqa: TRY300
     except FileNotFoundError:
         return False
 
 
-def check_flutter_version(min_version: str = "3.50.0", encoding: str = "utf-8") -> bool:
+def check_flutter_version(min_version: str = "3.50.0", encoding: str = "utf-8") -> bool:  # noqa: ARG001
     """检查 Flutter 版本（使用 _find_flutter 定位全路径）"""
     flutter_path = _find_flutter()
     if not flutter_path:
@@ -148,7 +147,7 @@ def check_flutter_version(min_version: str = "3.50.0", encoding: str = "utf-8") 
         if match:
             version = match.group(1)
             return _compare_versions(version, min_version) >= 0
-    except Exception:
+    except Exception:  # noqa: S110
         pass
     return False
 

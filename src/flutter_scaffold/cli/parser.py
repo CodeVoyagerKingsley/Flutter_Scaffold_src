@@ -1,7 +1,7 @@
 # 参数解析器构建
 
 import argparse
-from typing import List
+from typing import List, Optional
 
 from ..utils.console import console
 from ..core.constants import __tool_name__, __version__, __author__, get_current_language, L
@@ -10,7 +10,7 @@ from ..core.constants import __tool_name__, __version__, __author__, get_current
 class DynamicHelpFormatter(argparse.HelpFormatter):
     """自定义 HelpFormatter：使用语言系统动态生成帮助文本"""
 
-    def __init__(self, prog, lang: str = None, **kwargs):
+    def __init__(self, prog, lang: Optional[str] = None, **kwargs):
         self.lang = lang or get_current_language()
         super().__init__(prog, **kwargs)
 
@@ -62,7 +62,7 @@ def _t(key: str) -> str:
     return f"L:{key}"
 
 
-def build_parser(lang: str = None) -> argparse.ArgumentParser:
+def build_parser(lang: Optional[str] = None) -> argparse.ArgumentParser:  # noqa: PLR0915
     """构建主参数解析器 (支持动态语言)
 
     Args:
@@ -315,7 +315,7 @@ def build_parser(lang: str = None) -> argparse.ArgumentParser:
     return parser
 
 
-def build_parser_v2(lang: str = None) -> argparse.ArgumentParser:
+def build_parser_v2(lang: Optional[str] = None) -> argparse.ArgumentParser:
     """构建参数解析器 (v2 - 手动构建子命令，支持动态语言)
 
     Args:
