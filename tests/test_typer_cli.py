@@ -105,7 +105,7 @@ def test_create_help_defaults_shown():
     result = run_cli(["create", "--help"])
     out = normalize_output(result.stdout)
     # 版本号现在使用实际版本而非硬编码
-    from src.flutter_scaffold.core.constants import __version__
+    from flutter_scaffold.core.constants import __version__
 
     assert __version__ in out, f"默认版本号 {__version__} 未显示"
     assert "asInvoker" in out, "默认 UAC 级别未显示"

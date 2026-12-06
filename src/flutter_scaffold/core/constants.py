@@ -4,6 +4,8 @@ import os
 import sys
 from pathlib import Path
 
+import yaml
+
 # 工具元信息
 from .._version import __version__, __version_tuple__, __version_info__
 
@@ -15,7 +17,7 @@ __author__ = ""
 # 配置文件路径：~/.flutter_scaffold/config.yaml
 def _get_config_path() -> Path:
     home = Path.home()
-    config_dir = home * ".flutter_scaffold"
+    config_dir = home / ".flutter_scaffold"
     config_dir.mkdir(parents=True, exist_ok=True)
     return config_dir / "config.yaml"
 
@@ -88,6 +90,13 @@ def get_current_language() -> str:
 # 语言包加载器 - 从 YAML 文件加载
 _LOCALES_DIR = Path(__file__).parent.parent / "locales"
 _LANG_CACHE: dict[str, dict] = {}
+
+# 导入时预加载语言包：语言包为静态资源，预热后运行时切换只查缓存；
+# 同时避免测试环境 mock os.path.join 时 Path 拼接被劫持导致语言包加载失败
+for _pre_lang in ("zh", "en"):
+    _pre_path = _LOCALES_DIR / f"{_pre_lang}.yaml"
+    if _pre_path.exists():
+        _LANG_CACHE[_pre_lang] = yaml.safe_load(_pre_path.read_text(encoding="utf-8")) or {}
 
 
 def _load_lang_from_yaml(lang: str) -> dict:

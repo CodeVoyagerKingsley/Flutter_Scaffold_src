@@ -102,7 +102,7 @@ class TestFindFlutter:
         """从 PATH 环境变量查找"""
         with patch("shutil.which", return_value=None), patch(
             "os.path.exists", return_value=False
-        ), patch("os.environ.get", return_value="/custom/path:/other"), patch(
+        ), patch.dict("os.environ", {"PATH": "/custom/path:/other"}), patch(
             "os.path.exists", side_effect=[False, True]
         ), patch("os.path.join", side_effect=lambda *args: "/custom/path/flutter"):
             result = _find_flutter()
@@ -112,7 +112,7 @@ class TestFindFlutter:
         """完全找不到"""
         with patch("shutil.which", return_value=None), patch(
             "os.path.exists", return_value=False
-        ), patch("os.environ.get", return_value=""):
+        ), patch.dict("os.environ", {"PATH": ""}):
             result = _find_flutter()
             assert result is None
 
@@ -265,16 +265,17 @@ class TestFindAdb:
 
     def test_find_adb_from_android_home(self):
         """从 ANDROID_HOME 推断"""
-        with patch("shutil.which", return_value=None), patch(
-            "os.environ.get", return_value="/android/sdk"
+        with patch("shutil.which", return_value=None), patch.dict(
+            "os.environ",
+            {"ANDROID_HOME": "/android/sdk", "ANDROID_SDK_ROOT": "/android/sdk"},
         ), patch("os.path.exists", return_value=True):
             result = _find_adb()
             assert result is not None
 
     def test_find_adb_common_paths(self):
         """常见路径"""
-        with patch("shutil.which", return_value=None), patch(
-            "os.environ.get", return_value=""
+        with patch("shutil.which", return_value=None), patch.dict(
+            "os.environ", {}, clear=True
         ), patch("os.path.expanduser", return_value="/home/user"), patch(
             "os.path.exists", side_effect=[False, True]
         ):
@@ -283,8 +284,8 @@ class TestFindAdb:
 
     def test_find_adb_from_path_dir(self):
         """从 PATH 目录推断"""
-        with patch("shutil.which", return_value=None), patch(
-            "os.environ.get", return_value="/custom/path"
+        with patch("shutil.which", return_value=None), patch.dict(
+            "os.environ", {"PATH": "/custom/path"}
         ), patch("os.path.exists", side_effect=[False, True]), patch(
             "os.path.join", return_value="/custom/path/adb.exe"
         ):
@@ -293,9 +294,9 @@ class TestFindAdb:
 
     def test_find_adb_not_found(self):
         """完全找不到"""
-        with patch("shutil.which", return_value=None), patch(
-            "os.environ.get", return_value=""
-        ), patch("os.path.exists", return_value=False), patch("os.environ.get", return_value=""):
+        with patch("shutil.which", return_value=None), patch.dict(
+            "os.environ", {"PATH": ""}
+        ), patch("os.path.exists", return_value=False):
             result = _find_adb()
             assert result is None
 
@@ -748,8 +749,9 @@ class TestFindAdbEdgeCases:
 
     def test_find_adb_from_android_home_platform_tools(self):
         """从 ANDROID_HOME 推断 platform-tools"""
-        with patch("shutil.which", return_value=None), patch(
-            "os.environ.get", return_value="/android/sdk"
+        with patch("shutil.which", return_value=None), patch.dict(
+            "os.environ",
+            {"ANDROID_HOME": "/android/sdk", "ANDROID_SDK_ROOT": "/android/sdk"},
         ), patch("os.path.exists", return_value=True), patch(
             "os.path.join", return_value="/android/sdk/platform-tools/adb.exe"
         ):
@@ -758,8 +760,8 @@ class TestFindAdbEdgeCases:
 
     def test_find_adb_common_paths_multiple(self):
         """常见路径多个尝试"""
-        with patch("shutil.which", return_value=None), patch(
-            "os.environ.get", return_value=""
+        with patch("shutil.which", return_value=None), patch.dict(
+            "os.environ", {}, clear=True
         ), patch("os.path.expanduser", return_value="/home/user"), patch(
             "os.path.exists", side_effect=[False, False, False, False, True]
         ):
@@ -768,8 +770,8 @@ class TestFindAdbEdgeCases:
 
     def test_find_adb_from_path_dir_direct(self):
         """从 PATH 目录直接找到 adb.exe"""
-        with patch("shutil.which", return_value=None), patch(
-            "os.environ.get", return_value="/custom/path:/other"
+        with patch("shutil.which", return_value=None), patch.dict(
+            "os.environ", {"PATH": "/custom/path:/other"}
         ), patch("os.path.exists", side_effect=[False, True]), patch(
             "os.path.join", return_value="/custom/path/adb.exe"
         ):
@@ -778,8 +780,8 @@ class TestFindAdbEdgeCases:
 
     def test_find_adb_from_path_platform_tools(self):
         """从 PATH 目录推断 platform-tools"""
-        with patch("shutil.which", return_value=None), patch(
-            "os.environ.get", return_value="/android/sdk:/other"
+        with patch("shutil.which", return_value=None), patch.dict(
+            "os.environ", {"PATH": "/android/sdk:/other"}
         ), patch("os.path.exists", side_effect=[False, False, True]), patch(
             "os.path.join", side_effect=lambda *a: "/android/sdk/platform-tools/adb.exe"
         ):
@@ -788,9 +790,9 @@ class TestFindAdbEdgeCases:
 
     def test_find_adb_from_sdk_dir_name(self):
         """从 SDK 目录名推断"""
-        with patch("shutil.which", return_value=None), patch(
-            "os.environ.get", return_value="/custom/android-sdk:/other"
-        ), patch("os.path.exists", side_effect=[False, False, False, True]), patch(
+        with patch("shutil.which", return_value=None), patch.dict(
+            "os.environ", {"PATH": "/custom/android-sdk:/other"}
+        ), patch("os.path.exists", side_effect=[False, False, False, False, True]), patch(
             "os.path.join",
             side_effect=lambda *a: "/custom/android-sdk/platform-tools/adb.exe",
         ), patch("os.path.basename", return_value="android-sdk"):
@@ -799,8 +801,8 @@ class TestFindAdbEdgeCases:
 
     def test_find_adb_path_scan_done(self):
         """PATH 扫描完成日志"""
-        with patch("shutil.which", return_value=None), patch(
-            "os.environ.get", return_value="/path1:/path2"
+        with patch("shutil.which", return_value=None), patch.dict(
+            "os.environ", {"PATH": "/path1:/path2"}
         ), patch("os.path.exists", return_value=False), patch(
             "flutter_scaffold.commands.doctor.console"
         ) as mock_console:
@@ -817,7 +819,7 @@ class TestFindFlutterPathEnv:
         """从 PATH 环境变量查找 (覆盖第 332 行)"""
         with patch("shutil.which", return_value=None), patch(
             "os.path.exists", side_effect=[False] * 7 + [True]
-        ), patch("os.environ.get", return_value="/flutter/path:/other"), patch(
+        ), patch.dict("os.environ", {"PATH": "/flutter/path:/other"}), patch(
             "os.path.join", side_effect=lambda *a: "/flutter/path/flutter.bat"
         ):
             result = _find_flutter()

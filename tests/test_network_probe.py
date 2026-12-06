@@ -24,7 +24,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from src.flutter_scaffold.utils.network import (
+from flutter_scaffold.utils.network import (
     Region,
     SourceType,
     Source,
@@ -371,7 +371,7 @@ class TestNetworkProbeWatchdog:
     async def test_caching_works(self):
         """缓存机制生效"""
         # 清理可能的缓存
-        import src.flutter_scaffold.utils.network as net_module
+        import flutter_scaffold.utils.network as net_module
 
         net_module._global_cache = None
 

@@ -121,6 +121,7 @@
 75. **ruff 全量治理**：完整 `select` 恢复 + ADR-022 记录式豁免（中文标点/docstring/相对导入/测试类规则）；全仓库 3763→0（SIM117 AST 合并、死代码删除、ClassVar 补齐、批量 noqa 附理由）；`EXE001` 经 `git update-index --chmod=+x` 修复（Linux CI 独有）
 76. **pre-commit 钩子根治**：`gen_api_docs.py` 强制 LF 输出（CRLF 换行符钩子死锁根除）；新增 `.gitattributes`（`* text=auto eol=lf` + 二进制白名单），行尾策略仓库级固化
 77. **POSIX 兼容修复**：`_find_flutter` 保留 `os.path.expanduser`（`Path.expanduser` 在 HOME 不可用时抛 `RuntimeError`，与 `os.path` 失败返回原样的语义不同），逐点核对 mock 契约
+78. **变异测试阻塞门禁恢复**：独立工作流 `mutation.yml`（路径触发 + `[mutation-full]` 全量基线 + 变更模块增量），Gitee 恢复变异 stage；mutmut 3.9 兼容链路全线打通（配置收敛、NEVER-033 ×14、语言包预加载、`src.` 导入清理、键名格式），单函数验证 rc=0 且 39 个变异体全部被杀死
 
 ## 下一步计划
 

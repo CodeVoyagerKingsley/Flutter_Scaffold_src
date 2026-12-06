@@ -1,0 +1,104 @@
+name: Mutation Testing
+
+# 变异测试独立工作流：
+# - push 仅在源码/测试/变异配置变更时触发（文档类 push 不跑，节省等待）
+# - 全量基线：提交信息含 [mutation-full]，或在 Actions 页面手动触发并选择 full
+# - 增量模式：只运行本次变更模块的变异体（统计收集一次，多模块通配符合并调用）
+# - timeout 60 分钟只约束全量模式；增量模式天然几分钟内结束
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "pyproject.toml"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "运行模式：incremental=仅变更模块，full=全量基线"
+        type: choice
+        default: "incremental"
+        options:
+          - incremental
+          - full
+
+jobs:
+  mutation:
+    name: Mutation Testing
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      # 需要完整历史：增量模式要 diff 出变更模块
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Ensure version.txt exists
+        run: |
+          if [ ! -f version.txt ]; then
+            echo "1.2.0" > version.txt
+          fi
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+          python -c "import pytest_asyncio; print('pytest-asyncio OK')"
+
+      - name: Determine run mode
+        id: mode
+        run: |
+          MODE="${{ github.event.inputs.mode || 'incremental' }}"
+          if [ "${{ github.event_name }}" = "push" ] && printf '%s' "${{ github.event.head_commit.message }}" | grep -q "\[mutation-full\]"; then
+            MODE="full"
+          fi
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "run mode: $MODE"
+
+      - name: Collect changed modules (incremental)
+        if: steps.mode.outputs.mode == 'incremental'
+        id: changed
+        run: |
+          BASE="${{ github.event.before }}"
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            BASE="HEAD~1"
+          fi
+          FILES=$(git diff --name-only "$BASE" HEAD -- 'src/flutter_scaffold/' | grep '\.py$' | grep -v '__init__\.py' || true)
+          WILDCARDS=""
+          for f in $FILES; do
+            MOD=$(echo "$f" | sed 's#^src/##; s#\.py$##; s#/#.#g')
+            WILDCARDS="$WILDCARDS flutter_scaffold.$MOD.*"
+          done
+          WILDCARDS=$(echo $WILDCARDS)
+          echo "wildcards=$WILDCARDS" >> "$GITHUB_OUTPUT"
+          echo "changed module wildcards: $WILDCARDS"
+
+      - name: Run mutation testing (full baseline)
+        if: steps.mode.outputs.mode == 'full'
+        run: mutmut run --max-children 2
+
+      - name: Run mutation testing (incremental, changed modules only)
+        if: steps.mode.outputs.mode == 'incremental' && steps.changed.outputs.wildcards != ''
+        run: mutmut run --max-children 2 ${{ steps.changed.outputs.wildcards }}
+
+      - name: No source module changes
+        if: steps.mode.outputs.mode == 'incremental' && steps.changed.outputs.wildcards == ''
+        run: echo "No source module changes in this push; mutation run skipped."
+
+      - name: Mutation summary
+        if: always()
+        run: |
+          if [ -d mutants ]; then
+            mutmut results || true
+          else
+            echo "no mutants workspace"
+          fi

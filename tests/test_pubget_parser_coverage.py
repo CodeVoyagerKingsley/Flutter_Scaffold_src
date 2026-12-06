@@ -3,8 +3,10 @@
 覆盖缺失分支：map_to_failure_reason (both functions), parse_pubget_output (both versions), _get_patterns, main block
 """
 
+import os
 import sys
 import re
+from pathlib import Path
 from unittest.mock import patch, MagicMock
 
 import pytest
@@ -26,8 +28,17 @@ from flutter_scaffold.utils.pubget_parser import (
 )
 
 # 通过 exec 获取第一个定义的函数（被第二个覆盖的）
-with open("src/flutter_scaffold/utils/pubget_parser.py", encoding="utf-8") as f:  # noqa: PTH123
-    source = f.read()
+source = Path(pubget_parser.__file__).read_text(encoding="utf-8")
+
+# mutmut 会给源码加 trampoline 装饰器（模块内出现 _mutmut 标记），exec() 需要
+# 原始未装饰源码，因此检测到 trampoline 时模块级 skip（test_pubget_parser.py
+# 仍覆盖同一模块）。注意：不能用 MUTMUT_DEPENDENCY_DEPTH 判断——mutmut 的
+# 测试列表收集与 clean tests 阶段不设置该变量。
+if "_mutmut" in source:
+    pytest.skip(
+        "source introspection is incompatible with mutmut trampolines",
+        allow_module_level=True,
+    )
 
 # 执行源码前半部分，获取第一个定义
 first_half = source[

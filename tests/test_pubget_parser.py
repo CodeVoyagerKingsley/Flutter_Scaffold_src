@@ -19,7 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from src.flutter_scaffold.utils.pubget_parser import (
+from flutter_scaffold.utils.pubget_parser import (
     parse_pubget_output,
     map_to_failure_reason,
     PubGetErrorType,

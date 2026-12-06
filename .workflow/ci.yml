@@ -33,3 +33,15 @@ stages:
           - pip install -e ".[dev]"
           - python -c "import cfonts; print('cfonts OK')"
           - python -m pytest tests/ -m "not slow" -v
+
+  - stage: mutation-testing
+    displayName: 变异测试
+    steps:
+      - step: build@python
+        name: mutmut
+        pythonVersion: '3.13'
+        commands:
+          - pip install -e ".[dev]"
+          - python -c "import pytest_asyncio; print('pytest-asyncio OK')"
+          # 全量基线；并发限 2 核，避免 runner 资源争抢导致超时误判
+          - mutmut run --max-children 2

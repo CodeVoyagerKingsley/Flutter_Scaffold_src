@@ -120,9 +120,19 @@ markers = [
 
 [tool.mutmut]
 source_paths = ["src/flutter_scaffold"]
-pytest_add_cli_args_test_selection = ["tests"]
-runner = "python -m pytest tests/ -x -q --tb=short"
+# mutmut 3.x 忽略 runner/max_children（并发用 CLI --max-children 控制）；只运行
+# 真正覆盖 src/ 的单测。仓库策略测试（test_never_*、test_adr_021、test_local_ci、
+# test_github_workflow 等）不覆盖 src/flutter_scaffold，且在 mutants/ 隔离副本中会
+# 读取仓库外部文件（如 Spec/02-DECISIONS.md）或启动子进程，纳入只会制造假失败。
+pytest_add_cli_args_test_selection = [
+    "tests/test_commands_doctor.py",
+    "tests/test_creators_project.py",
+    "tests/test_encoding.py",
+    "tests/test_network_probe_coverage.py",
+    "tests/test_pubget_parser.py",
+    "tests/test_pubget_parser_coverage.py",
+]
 mutate_only_covered_lines = true
-max_children = 1
+also_copy = ["templates/", "version.txt"]
 timeout_multiplier = 2.0
 timeout_constant = 30.0

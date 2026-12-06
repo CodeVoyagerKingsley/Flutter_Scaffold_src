@@ -83,7 +83,7 @@ class TestFindFlutter:
 
         with patch("shutil.which", return_value=None), patch(
             "os.path.exists", return_value=False
-        ), patch("os.environ.get", return_value=""):
+        ), patch.dict("os.environ", {"PATH": ""}):
             result = creator._find_flutter()
             assert result is None
 
