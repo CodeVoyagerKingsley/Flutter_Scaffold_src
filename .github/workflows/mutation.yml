@@ -75,7 +75,7 @@ jobs:
           FILES=$(git diff --name-only "$BASE" HEAD -- 'src/flutter_scaffold/' | grep '\.py$' | grep -v '__init__\.py' || true)
           WILDCARDS=""
           for f in $FILES; do
-            MOD=$(echo "$f" | sed 's#^src/##; s#\.py$##; s#/#.#g')
+            MOD=$(echo "$f" | sed 's#^src/flutter_scaffold/##; s#\.py$##; s#/#.#g')
             WILDCARDS="$WILDCARDS flutter_scaffold.$MOD.*"
           done
           WILDCARDS=$(echo $WILDCARDS)
