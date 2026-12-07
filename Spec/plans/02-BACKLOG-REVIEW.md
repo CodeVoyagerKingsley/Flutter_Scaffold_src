@@ -109,7 +109,7 @@
 - [x] P3 | 版本号单一化升级：version.txt + pyproject.toml dynamic + sync脚本 + CI一致性检查 | commit b6d4150 | 测试 version_check.py + ci_guards 全通过 | 2026-12-04
 - [ ] P3 | 核心模块单测覆盖率提升：pubget_parser.py (68%→80%+) | 内部讨论 | 0.5d
 - [x] P3 | 核心模块单测覆盖率提升：patchers/project.py (13.1%→89.4%) | 内部讨论 | commit HEAD | 测试 test_patchers_project.py (45 passed) | 2026-12-06
-- [ ] P3 | 核心模块单测覆盖率提升：wizards/create.py (17%→60%+) | 内部讨论 | 1d
+- [x] P3 | 核心模块单测覆盖率提升：wizards/create.py (16.7%→86.4%) | 内部讨论 | commit HEAD | 测试 test_wizards_create.py (44 passed) | 2026-12-06
 - [ ] P3 | 核心模块单测覆盖率提升：wizards/patch.py (16%→60%+) | 内部讨论 | 1d
 - [ ] P3 | 核心模块单测覆盖率提升：utils/subprocess.py (18%→60%+) | 内部讨论 | 0.5d
 - [ ] P3 | 核心模块单测覆盖率提升：utils/validation.py (40%→60%+) | 内部讨论 | 0.5d
