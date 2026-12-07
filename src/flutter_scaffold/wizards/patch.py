@@ -221,6 +221,9 @@ class PatchWizard:
                 return None
             # 意外选项，继续循环
             continue
+
+    def _show_patch_summary(self, updates: Dict) -> None:
+        """打印即将应用的变更摘要（确认前调用）。"""
         self.console.clear()
         print_banner()
 
@@ -235,4 +238,3 @@ class PatchWizard:
             table.add_row(key, str(value))
 
         console.print(table)
-        return None
