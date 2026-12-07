@@ -108,7 +108,7 @@
 - [x] P3 | CI 守门自动化钩子：pre-commit + GitHub/Gitee CI 集成 | commit b6d4150 | 测试 pre-commit + ci_guards 全通过 | 2026-12-04
 - [x] P3 | 版本号单一化升级：version.txt + pyproject.toml dynamic + sync脚本 + CI一致性检查 | commit b6d4150 | 测试 version_check.py + ci_guards 全通过 | 2026-12-04
 - [ ] P3 | 核心模块单测覆盖率提升：pubget_parser.py (68%→80%+) | 内部讨论 | 0.5d
-- [ ] P3 | 核心模块单测覆盖率提升：patchers/project.py (13%→60%+) | 内部讨论 | 1d
+- [x] P3 | 核心模块单测覆盖率提升：patchers/project.py (13.1%→89.4%) | 内部讨论 | commit HEAD | 测试 test_patchers_project.py (45 passed) | 2026-12-06
 - [ ] P3 | 核心模块单测覆盖率提升：wizards/create.py (17%→60%+) | 内部讨论 | 1d
 - [ ] P3 | 核心模块单测覆盖率提升：wizards/patch.py (16%→60%+) | 内部讨论 | 1d
 - [ ] P3 | 核心模块单测覆盖率提升：utils/subprocess.py (18%→60%+) | 内部讨论 | 0.5d
@@ -125,5 +125,9 @@
 - [ ] P3 | 核心模块单测覆盖率提升：core/constants.py (59%→80%+) | 内部讨论 | 0.5d
 - [ ] P3 | 核心模块单测覆盖率提升：core/template_engine.py (68%→80%+) | 内部讨论 | 0.5d
 - [ ] P3 | 核心模块单测覆盖率提升：core/exceptions.py (67%→80%+) | 内部讨论 | 0.5d
+- [ ] P3 | 核心模块单测覆盖率提升：cli/dispatcher.py (3.8%→60%+) | 2026-12-06 覆盖率基线补录（全仓最大缺口 509 行） | 内部讨论 | 2d
+- [ ] P3 | 核心模块单测覆盖率提升：utils/filesystem.py (18.7%→60%+) | 2026-12-06 覆盖率基线补录 | 内部讨论 | 0.5d
+- [ ] P3 | 核心模块单测覆盖率提升：main.py (20.6%→60%+) | 2026-12-06 覆盖率基线补录 | 内部讨论 | 0.5d
+- [ ] P3 | 核心模块单测覆盖率提升：commands/create.py (27.6%→60%+) | 2026-12-06 覆盖率基线补录 | 内部讨论 | 0.5d
 
 ---：完成任务后在"完成记录"表中追加行，勾选 `- [x]`，附 commit hash + 对应测试，保持文件仅追加不回改。
