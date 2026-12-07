@@ -12,6 +12,8 @@ from typing import ClassVar, Dict, List, Optional
 from ..commands.base import BaseCommand
 from ..utils.console import console, print_success, print_error
 from ..utils.subprocess import run_cmd
+from rich.box import ASCII as BOX_ASCII
+from rich.table import Table
 
 
 def _find_flutter() -> Optional[str]:
@@ -99,10 +101,10 @@ def _parse_analyze_issues(output: str) -> List[Dict[str, str]]:
             for pattern in patterns:
                 m = pattern.match(line)
                 if m:
+                    # 第三个正则无 level 组：用 groupdict 避免取不存在的命名组
+                    level_raw = m.groupdict().get("level")
                     level = (
-                        m.group("level").replace("[", "").replace("]", "").upper()
-                        if m.group("level")
-                        else "INFO"
+                        level_raw.replace("[", "").replace("]", "").upper() if level_raw else "INFO"
                     )
                     issues.append(
                         {
@@ -227,9 +229,6 @@ class VerifyCommand(BaseCommand):
                 Path(args.project) / "windows/runner" / "runner.exe.manifest",
             ),
         ]
-
-        from rich.table import Table
-        from rich.box import ASCII as BOX_ASCII
 
         table = Table(title="完整性检查", show_lines=True, box=BOX_ASCII)
         table.add_column("文件", style="cyan")
