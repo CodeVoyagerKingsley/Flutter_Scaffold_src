@@ -114,7 +114,7 @@
 - [x] P3 | 核心模块单测覆盖率提升：utils/subprocess.py (18.2%→94%) | 内部讨论 | commit HEAD | 测试 test_utils_subprocess.py (17 passed) | 2026-12-08
 - [ ] P3 | 核心模块单测覆盖率提升：utils/validation.py (40%→60%+) | 内部讨论 | 0.5d
 - [ ] P3 | 核心模块单测覆盖率提升：utils/console.py (64%→80%+) | 内部讨论 | 0.5d
-- [ ] P3 | 核心模块单测覆盖率提升：utils/flutter_version.py (23%→60%+) | 内部讨论 | 0.5d
+- [x] P3 | 核心模块单测覆盖率提升：utils/flutter_version.py (22.9%→89%) | 内部讨论 | commit HEAD | 测试 test_utils_flutter_version.py (21 passed) | 2026-12-08
 - [ ] P3 | 核心模块单测覆盖率提升：utils/icons.py (22%→60%+) | 内部讨论 | 0.5d
 - [ ] P3 | 核心模块单测覆盖率提升：utils/prompts.py (35%→60%+) | 内部讨论 | 0.5d
 - [ ] P3 | 核心模块单测覆盖率提升：cli/parser.py (11%→60%+) | 内部讨论 | 0.5d
