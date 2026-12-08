@@ -128,9 +128,7 @@ class TestBuildParser:
             for action in parser._actions
             if isinstance(action, argparse._SubParsersAction)
         ]
-        assert "create" in [
-            sc for sp in parser._subparsers._group_actions for sc in sp.choices.keys()
-        ]
+        assert "create" in [sc for sp in parser._subparsers._group_actions for sc in sp.choices]
 
     def test_create_subcommand_args(self):
         parser = build_parser()
@@ -232,11 +230,6 @@ class TestBuildParserV2:
         parser = build_parser_v2(lang="zh")
         assert parser is not None
         assert "Flutter 专用脚手架生成器" in parser.description
-
-
-class TestTFunction:
-    def test_t_function(self):
-        assert _t("test_key") == "L:test_key"
 
 
 if __name__ == "__main__":

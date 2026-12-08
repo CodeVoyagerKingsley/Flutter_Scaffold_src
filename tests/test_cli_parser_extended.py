@@ -65,12 +65,13 @@ class TestDynamicHelpFormatterExtended:
         formatter = DynamicHelpFormatter("prog", lang="zh")
         action = MagicMock()
         action.help = {"zh": "中文帮助", "en": "English help"}
-        with patch.object(DynamicHelpFormatter, "_get_help_string", return_value="中文帮助"):
-            with patch.object(
-                DynamicHelpFormatter.__bases__[0], "_format_action", return_value="formatted"
-            ):
-                result = formatter._format_action(MagicMock())
-                # Just verify no exception
+        with patch.object(
+            DynamicHelpFormatter, "_get_help_string", return_value="中文帮助"
+        ), patch.object(
+            DynamicHelpFormatter.__bases__[0], "_format_action", return_value="formatted"
+        ):
+            result = formatter._format_action(MagicMock())
+            # Just verify no exception
 
     def test_format_action_with_string_help(self):
         formatter = DynamicHelpFormatter("prog", lang="zh")

@@ -41,16 +41,16 @@ class TestIconGenerator:
     def generator(self):
         return IconGenerator()
 
-    def test_generate_no_pillow(self, generator):
+    def test_generate_no_pillow(self, generator, tmp_path):
         with patch("flutter_scaffold.utils.icons.HAS_PILLOW", False):
-            result = generate_icons("icon.png", Path("/tmp/out"), "test_app")
+            result = generate_icons("icon.png", tmp_path, "test_app")
             assert result is False
 
-    def test_generate_missing_source(self, generator):
+    def test_generate_missing_source(self, generator, tmp_path):
         with patch("flutter_scaffold.utils.icons.HAS_PILLOW", True), patch(
             "flutter_scaffold.utils.icons.Image.open", side_effect=FileNotFoundError
         ):
-            result = generate_icons("nonexistent.png", Path("/tmp/out"), "test")
+            result = generate_icons("nonexistent.png", tmp_path, "test")
             assert result is False
 
     def test_generate_success_android_ios_windows(self, generator, tmp_path):
@@ -66,7 +66,7 @@ class TestIconGenerator:
             mock_progress_instance.__exit__.return_value = None
             mock_progress_class.return_value = mock_progress_instance
 
-            result = generate_icons("icon.png", Path("/tmp/out"), "test_app")
+            result = generate_icons("icon.png", tmp_path, "test_app")
             assert result is True
 
     def test_android_mipmap_sizes(self, generator, tmp_path):
@@ -82,7 +82,7 @@ class TestIconGenerator:
             mock_progress_instance.__exit__.return_value = None
             mock_progress_class.return_value = mock_progress_instance
 
-            result = generate_icons("icon.png", Path("/tmp/out"), "test")
+            result = generate_icons("icon.png", tmp_path, "test")
             assert result is True
 
     def test_windows_ico_scaling_large_image(self, generator, tmp_path):
@@ -98,7 +98,7 @@ class TestIconGenerator:
             mock_progress_instance.__exit__.return_value = None
             mock_progress_class.return_value = mock_progress_instance
 
-            result = generate_icons("icon.png", Path("/tmp/out"), "test")
+            result = generate_icons("icon.png", tmp_path, "test")
             assert result is True
 
     def test_windows_ico_no_scaling_small_image(self, generator, tmp_path):
@@ -114,14 +114,14 @@ class TestIconGenerator:
             mock_progress_instance.__exit__.return_value = None
             mock_progress_class.return_value = mock_progress_instance
 
-            result = generate_icons("icon.png", Path("/tmp/out"), "test")
+            result = generate_icons("icon.png", tmp_path, "test")
             assert result is True
 
 
 class TestGenerateIconsFunction:
     def test_generate_icons_convenience_function(self, tmp_path):
         with patch("flutter_scaffold.utils.icons.HAS_PILLOW", False):
-            result = generate_icons("icon.png", Path("/tmp/out"), "test")
+            result = generate_icons("icon.png", tmp_path, "test")
             assert result is False
 
     def test_generate_icons_calls_generator(self, tmp_path):
@@ -132,21 +132,21 @@ class TestGenerateIconsFunction:
             mock_gen.generate.return_value = True
             mock_gen_class.return_value = mock_gen
 
-            result = generate_icons("icon.png", Path("/tmp/out"), "test")
+            result = generate_icons("icon.png", tmp_path, "test")
             assert result is True
             mock_gen_class.assert_called_once()
             mock_gen.generate.assert_called_once()
 
 
 class TestEdgeCases:
-    def test_pillow_not_installed_returns_false(self):
+    def test_pillow_not_installed_returns_false(self, tmp_path):
         with patch("flutter_scaffold.utils.icons.HAS_PILLOW", False):
-            result = generate_icons("icon.png", Path("/tmp/out"), "test")
+            result = generate_icons("icon.png", tmp_path, "test")
             assert result is False
 
     def test_generate_exception_handling(self, tmp_path):
         with patch("flutter_scaffold.utils.icons.HAS_PILLOW", True), patch(
             "flutter_scaffold.utils.icons.Image.open", side_effect=Exception("corrupt")
         ):
-            result = generate_icons("icon.png", Path("/tmp/out"), "test")
+            result = generate_icons("icon.png", tmp_path, "test")
             assert result is False
