@@ -117,7 +117,7 @@
 - [x] P3 | 核心模块单测覆盖率提升：utils/flutter_version.py (22.9%→89%) | 内部讨论 | commit HEAD | 测试 test_utils_flutter_version.py (21 passed) | 2026-12-08
 - [ ] P3 | 核心模块单测覆盖率提升：utils/icons.py (22%→60%+) | 内部讨论 | 0.5d
 - [ ] P3 | 核心模块单测覆盖率提升：utils/prompts.py (35%→60%+) | 内部讨论 | 0.5d
-- [ ] P3 | 核心模块单测覆盖率提升：cli/parser.py (11%→60%+) | 内部讨论 | 0.5d
+- [x] P3 | 核心模块单测覆盖率提升：cli/parser.py (11.2%→94%) | 内部讨论 | commit HEAD | 测试 test_cli_parser_extended.py (21 passed) | 2026-12-08 (11%→60%+) | 内部讨论 | 0.5d
 - [ ] P3 | 核心模块单测覆盖率提升：cli/typer_cli.py (25%→60%+) | 内部讨论 | 0.5d
 - [ ] P3 | 核心模块单测覆盖率提升：commands/patch.py (16%→60%+) | 内部讨论 | 0.5d
 - [x] P3 | 核心模块单测覆盖率提升：commands/verify.py (16.7%→97%) | 内部讨论 | commit HEAD | 测试 test_commands_verify.py (20 passed)；连带修复 2 个生产 bug（analyze 无级别行 IndexError、execute Table UnboundLocalError 即 NEVER-013 实例） | 2026-12-06

@@ -4,7 +4,14 @@ import argparse
 from typing import List, Optional
 
 from ..utils.console import console
-from ..core.constants import __tool_name__, __version__, __author__, get_current_language, L
+from ..core.constants import (
+    __tool_name__,
+    __version__,
+    __author__,
+    get_current_language,
+    L,
+    get_lang_dict,
+)
 
 
 class DynamicHelpFormatter(argparse.HelpFormatter):
