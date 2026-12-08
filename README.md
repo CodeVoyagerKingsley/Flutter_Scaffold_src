@@ -9,7 +9,6 @@
   <img src="https://img.shields.io/badge/Python-3.8%2B-green?style=for-the-badge&logo=python" alt="Python">
   <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="License">
 </div>
-
 **Flutter 专用脚手架生成器** - 从零到可跑的 MVVM 项目一条龙
 
 ## ✨ 特性

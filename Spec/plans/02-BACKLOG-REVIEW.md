@@ -111,7 +111,7 @@
 - [x] P3 | 核心模块单测覆盖率提升：patchers/project.py (13.1%→89.4%) | 内部讨论 | commit HEAD | 测试 test_patchers_project.py (45 passed) | 2026-12-06
 - [x] P3 | 核心模块单测覆盖率提升：wizards/create.py (16.7%→86.4%) | 内部讨论 | commit HEAD | 测试 test_wizards_create.py (44 passed) | 2026-12-06
 - [x] P3 | 核心模块单测覆盖率提升：wizards/patch.py (16%→87%) | 内部讨论 | commit HEAD | 测试 test_wizards_patch.py (19 passed)；连带修复 _show_patch_summary 缺失生产 bug | 2026-12-06
-- [ ] P3 | 核心模块单测覆盖率提升：utils/subprocess.py (18%→60%+) | 内部讨论 | 0.5d
+- [x] P3 | 核心模块单测覆盖率提升：utils/subprocess.py (18.2%→94%) | 内部讨论 | commit HEAD | 测试 test_utils_subprocess.py (17 passed) | 2026-12-08
 - [ ] P3 | 核心模块单测覆盖率提升：utils/validation.py (40%→60%+) | 内部讨论 | 0.5d
 - [ ] P3 | 核心模块单测覆盖率提升：utils/console.py (64%→80%+) | 内部讨论 | 0.5d
 - [ ] P3 | 核心模块单测覆盖率提升：utils/flutter_version.py (23%→60%+) | 内部讨论 | 0.5d
