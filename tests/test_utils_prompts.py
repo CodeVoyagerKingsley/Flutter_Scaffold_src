@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 # 从 conftest 获取 mock
-mock_inquirer = sys.modules['InquirerPy'].inquirer
+mock_inquirer = sys.modules["InquirerPy"].inquirer
 
 import pytest
 
@@ -162,17 +162,18 @@ class TestPromptPath:
 
     def test_prompt_path_gui_selection(self):
         _setup_text_side_effect(["g", "/some/path"])
-        with patch("flutter_scaffold.utils.filesystem.pick_folder_gui") as mock_pick, \
-             patch("flutter_scaffold.utils.prompts.console") as mock_console:
+        with patch("flutter_scaffold.utils.filesystem.pick_folder_gui") as mock_pick, patch(
+            "flutter_scaffold.utils.prompts.console"
+        ) as mock_console:
             mock_pick.return_value = "/gui/selected/path"
             result = prompt_path("Enter path:")
             assert result == "/gui/selected/path"
 
     def test_prompt_path_gui_cancel_then_input(self):
         _setup_text_side_effect(["g", "\\manual\\path", "\\manual\\path"])
-        with patch("flutter_scaffold.utils.filesystem.pick_folder_gui") as mock_pick, \
-             patch("flutter_scaffold.utils.prompts.console") as mock_console, \
-             patch("pathlib.Path.is_dir", return_value=True):
+        with patch("flutter_scaffold.utils.filesystem.pick_folder_gui") as mock_pick, patch(
+            "flutter_scaffold.utils.prompts.console"
+        ) as mock_console, patch("pathlib.Path.is_dir", return_value=True):
             mock_pick.return_value = None
             result = prompt_path("Enter path:")
             assert os.path.normpath(result) == os.path.normpath("\\manual\\path")
@@ -185,16 +186,18 @@ class TestPromptPath:
 
     def test_prompt_path_invalid_then_valid(self):
         _setup_text_side_effect(["\\invalid", "/valid", "/valid"])
-        with patch("flutter_scaffold.utils.prompts.console") as mock_console, \
-             patch("pathlib.Path.is_dir", side_effect=[False, True]):
+        with patch("flutter_scaffold.utils.prompts.console") as mock_console, patch(
+            "pathlib.Path.is_dir", side_effect=[False, True]
+        ):
             result = prompt_path("Enter path:")
             assert os.path.normpath(result) == os.path.normpath("/valid")
             mock_console.print.assert_called()
 
     def test_prompt_path_file_allowed(self):
         _setup_text_side_effect(["\\file.txt", "\\file.txt"])
-        with patch("pathlib.Path.is_dir", return_value=False), \
-             patch("pathlib.Path.is_file", return_value=True):
+        with patch("pathlib.Path.is_dir", return_value=False), patch(
+            "pathlib.Path.is_file", return_value=True
+        ):
             result = prompt_path("Enter path:", only_directories=False)
             assert os.path.normpath(result) == os.path.normpath("\\file.txt")
 

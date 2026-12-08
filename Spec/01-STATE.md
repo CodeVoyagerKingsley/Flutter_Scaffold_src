@@ -123,6 +123,7 @@
 77. **POSIX 兼容修复**：`_find_flutter` 保留 `os.path.expanduser`（`Path.expanduser` 在 HOME 不可用时抛 `RuntimeError`，与 `os.path` 失败返回原样的语义不同），逐点核对 mock 契约
 78. **变异测试阻塞门禁恢复**：独立工作流 `mutation.yml`（路径触发 + `[mutation-full]` 全量基线 + 变更模块增量），Gitee 恢复变异 stage；mutmut 3.9 兼容链路全线打通（配置收敛、NEVER-033 ×14、语言包预加载、`src.` 导入清理、键名格式），单函数验证 rc=0 且 39 个变异体全部被杀死
 79. **变异增量通配符修复（待推送）**：CI 增量首跑暴露双重前缀（`flutter_scaffold.flutter_scaffold.*`），mutation.yml 剥离 `src/flutter_scaffold/` 全前缀；`constants.py` 行尾归一。提交 `941ebb7` 待推送，推送后 Run Tests 应转绿
+80. **覆盖率批次四圆满完成**：utils/subprocess.py 18.2%→94%（17 tests）、utils/filesystem.py 18.7%→91%（17 tests）、utils/flutter_version.py 22.9%→89%（21 tests）、cli/parser.py 11.2%→94%（21 tests）、utils/icons.py 18.7%→97%（10 tests）、utils/prompts.py 36%→100%（24 tests）。conftest.py InquirerPy mock 预置解决 prompt_toolkit 交互阻塞。全测试 722 passed、CI 守门全绿
 
 ## 下一步计划
 
@@ -131,7 +132,9 @@
 - **核心模块单测覆盖率提升（详见 02-BACKLOG-REVIEW.md 第 112-130 行）：**
   - 高优先：pubget_parser.py (68%→80%+)
   - 中优先：patchers/project.py (13%→60%+)、wizards/create.py (17%→60%+)、wizards/patch.py (16%→60%+)
-  - 低优先：utils/subprocess.py (18%)、utils/validation.py (40%)、utils/console.py (64%)、utils/flutter_version.py (23%)、utils/icons.py (22%)、utils/prompts.py (35%)、cli/parser.py (11%)、cli/typer_cli.py (25%)、commands/patch.py (16%)、commands/verify.py (17%)、commands/doctor_elevated.py (0%)、core/constants.py (59%)、core/template_engine.py (68%)、core/exceptions.py (67%)
+  - 低优先：utils/validation.py (40%)、utils/console.py (64%)、core/constants.py (59%)、core/template_engine.py (68%)、core/exceptions.py (67%)、cli/typer_cli.py (25%)、commands/patch.py (16%)、commands/verify.py (17%)、commands/doctor_elevated.py (0%)
+  - ✅ 已完成：utils/subprocess.py 94%、utils/filesystem.py 91%、utils/flutter_version.py 89%、cli/parser.py 94%、utils/icons.py 97%、utils/prompts.py 100%
+- **cli/dispatcher.py 专项**：509 行缺口，需 InquirerPy 深度 mock 方案单独安排
 - 运行 `python scripts/gen_api_docs.py` 同步 API 索引
 - 用户手动 `git add/commit/push` 归档提交
 

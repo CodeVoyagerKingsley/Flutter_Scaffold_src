@@ -115,9 +115,9 @@
 - [ ] P3 | 核心模块单测覆盖率提升：utils/validation.py (40%→60%+) | 内部讨论 | 0.5d
 - [ ] P3 | 核心模块单测覆盖率提升：utils/console.py (64%→80%+) | 内部讨论 | 0.5d
 - [x] P3 | 核心模块单测覆盖率提升：utils/flutter_version.py (22.9%→89%) | 内部讨论 | commit HEAD | 测试 test_utils_flutter_version.py (21 passed) | 2026-12-08
-- [ ] P3 | 核心模块单测覆盖率提升：utils/icons.py (22%→60%+) | 内部讨论 | 0.5d
-- [ ] P3 | 核心模块单测覆盖率提升：utils/prompts.py (35%→60%+) | 内部讨论 | 0.5d
-- [x] P3 | 核心模块单测覆盖率提升：cli/parser.py (11.2%→94%) | 内部讨论 | commit HEAD | 测试 test_cli_parser_extended.py (21 passed) | 2026-12-08 (11%→60%+) | 内部讨论 | 0.5d
+- [x] P3 | 核心模块单测覆盖率提升：utils/icons.py (18.7%→97%) | 内部讨论 | commit 628db92 | 测试 test_utils_icons.py (10 passed) | 2026-12-08
+- [x] P3 | 核心模块单测覆盖率提升：utils/prompts.py (36%→100%) | 内部讨论 | commit 628db92 | 测试 test_utils_prompts.py (24 passed) | 2026-12-08
+- [x] P3 | 核心模块单测覆盖率提升：cli/parser.py (11.2%→94%) | 内部讨论 | commit HEAD | 测试 test_cli_parser_extended.py (21 passed) | 2026-12-08
 - [ ] P3 | 核心模块单测覆盖率提升：cli/typer_cli.py (25%→60%+) | 内部讨论 | 0.5d
 - [ ] P3 | 核心模块单测覆盖率提升：commands/patch.py (16%→60%+) | 内部讨论 | 0.5d
 - [x] P3 | 核心模块单测覆盖率提升：commands/verify.py (16.7%→97%) | 内部讨论 | commit HEAD | 测试 test_commands_verify.py (20 passed)；连带修复 2 个生产 bug（analyze 无级别行 IndexError、execute Table UnboundLocalError 即 NEVER-013 实例） | 2026-12-06
@@ -127,6 +127,10 @@
 - [ ] P3 | 核心模块单测覆盖率提升：core/exceptions.py (67%→80%+) | 内部讨论 | 0.5d
 - [ ] P3 | 核心模块单测覆盖率提升：cli/dispatcher.py (3.8%→60%+) | 2026-12-06 覆盖率基线补录（全仓最大缺口 509 行） | 内部讨论 | 2d
 - [x] P3 | 核心模块单测覆盖率提升：utils/filesystem.py (18.7%→91%) | 2026-12-06 覆盖率基线补录 | commit HEAD | 测试 test_utils_filesystem.py (17 passed) | 2026-12-08
+- [x] P3 | 核心模块单测覆盖率提升：utils/flutter_version.py (22.9%→89%) | 内部讨论 | commit HEAD | 测试 test_utils_flutter_version.py (21 passed) | 2026-12-08
+- [x] P3 | 核心模块单测覆盖率提升：utils/icons.py (18.7%→97%) | 内部讨论 | commit 628db92 | 测试 test_utils_icons.py (10 passed) | 2026-12-08
+- [x] P3 | 核心模块单测覆盖率提升：utils/prompts.py (36%→100%) | 内部讨论 | commit 628db92 | 测试 test_utils_prompts.py (24 passed) | 2026-12-08
+- [x] P3 | 核心模块单测覆盖率提升：cli/parser.py (11.2%→94%) | 内部讨论 | commit HEAD | 测试 test_cli_parser_extended.py (21 passed) | 2026-12-08
 - [ ] P3 | 核心模块单测覆盖率提升：main.py (20.6%→60%+) | 2026-12-06 覆盖率基线补录 | 内部讨论 | 0.5d
 - [ ] P3 | 核心模块单测覆盖率提升：commands/create.py (27.6%→60%+) | 2026-12-06 覆盖率基线补录 | 内部讨论 | 0.5d
 

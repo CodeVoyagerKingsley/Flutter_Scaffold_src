@@ -7,7 +7,7 @@ from unittest.mock import MagicMock
 
 # 在任何测试导入之前 mock InquirerPy
 for mod in list(sys.modules.keys()):
-    if 'InquirerPy' in mod:
+    if "InquirerPy" in mod:
         del sys.modules[mod]
 
 mock_inquirer = MagicMock()
@@ -24,12 +24,12 @@ mock_base.control.Choice = MagicMock()
 mock_validator = MagicMock()
 mock_validator.PathValidator = MagicMock()
 
-inquirer_pkg = types.ModuleType('InquirerPy')
+inquirer_pkg = types.ModuleType("InquirerPy")
 inquirer_pkg.inquirer = mock_inquirer
 inquirer_pkg.base = mock_base
 inquirer_pkg.validator = mock_validator
 
-sys.modules['InquirerPy'] = inquirer_pkg
-sys.modules['InquirerPy.base'] = mock_base
-sys.modules['InquirerPy.base.control'] = mock_base.control
-sys.modules['InquirerPy.validator'] = mock_validator
+sys.modules["InquirerPy"] = inquirer_pkg
+sys.modules["InquirerPy.base"] = mock_base
+sys.modules["InquirerPy.base.control"] = mock_base.control
+sys.modules["InquirerPy.validator"] = mock_validator
