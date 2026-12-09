@@ -134,7 +134,7 @@
   - 中优先：patchers/project.py (13%→60%+)、wizards/create.py (17%→60%+)、wizards/patch.py (16%→60%+)
   - 低优先：utils/validation.py (40%)、utils/console.py (64%)、core/constants.py (59%)、core/template_engine.py (68%)、core/exceptions.py (67%)、cli/typer_cli.py (25%)、commands/patch.py (16%)、commands/verify.py (17%)、commands/doctor_elevated.py (0%)
   - ✅ 已完成：utils/subprocess.py 94%、utils/filesystem.py 91%、utils/flutter_version.py 89%、cli/parser.py 94%、utils/icons.py 97%、utils/prompts.py 100%
-- **cli/dispatcher.py 专项**：509 行缺口，需 InquirerPy 深度 mock 方案单独安排
+- **cli/dispatcher.py 专项**：509 行缺口，测试骨架完成（22 passed, 6 skipped），需 InquirerPy 深度 mock 方案单独安排
 - 运行 `python scripts/gen_api_docs.py` 同步 API 索引
 - 用户手动 `git add/commit/push` 归档提交
 
