@@ -92,12 +92,12 @@ jobs:
 
       - name: Run mutation testing (full baseline)
         if: steps.mode.outputs.mode == 'full'
-        run: mutmut run --max-children 2 --exclude "flutter_scaffold/__main__"
+        run: mutmut run --max-children 2
         shell: bash
 
       - name: Run mutation testing (incremental, changed modules only)
         if: steps.mode.outputs.mode == 'incremental' && steps.changed.outputs.wildcards != ''
-        run: mutmut run --max-children 2 --exclude "flutter_scaffold/__main__" ${{ steps.changed.outputs.wildcards }}
+        run: mutmut run --max-children 2 ${{ steps.changed.outputs.wildcards }}
         shell: bash
 
       - name: No source module changes
