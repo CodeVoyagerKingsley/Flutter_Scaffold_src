@@ -175,10 +175,10 @@ class TestClearScreen:
     @patch("os.system")
     def test_clear_screen_windows(self, mock_system):
         """Windows 平台 cls"""
-        with patch("sys.platform", "win32"):
-            import importlib
-            import flutter_scaffold.cli.dispatcher as disp
+        import importlib
+        import flutter_scaffold.cli.dispatcher as disp
 
+        with patch("sys.platform", "win32"):
             importlib.reload(disp)
             disp._clear_screen()
             mock_system.assert_called_with("cls")
@@ -186,10 +186,9 @@ class TestClearScreen:
     @patch("os.system")
     def test_clear_screen_unix(self, mock_system):
         """Unix 平台 clear"""
-        with patch("sys.platform", "linux"):
-            import importlib
-            import flutter_scaffold.cli.dispatcher as disp
+        import flutter_scaffold.cli.dispatcher as disp
 
+        with patch("sys.platform", "linux"):
             importlib.reload(disp)
             disp._clear_screen()
             mock_system.assert_called_with("clear")
