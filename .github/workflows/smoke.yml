@@ -1,0 +1,40 @@
+name: Smoke Test
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - "src/**"
+      - "templates/**"
+      - "pyproject.toml"
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Run smoke create
+        run: |
+          python -m flutter_scaffold create \
+            --name smoke_test --org com.test \
+            --no-interaction --no-auto-deps --no-verify-analyze \
+            --platforms android
+        shell: bash
+
+      - name: Analyze generated project
+        run: |
+          cd smoke_test && flutter analyze
+        shell: bash
