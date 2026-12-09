@@ -11,7 +11,7 @@ from flutter_scaffold.cli.typer_cli import app
 
 def test_main_module_imports():
     """测试 __main__ 模块可以正常导入"""
-    assert hasattr(__main__, 'main')
+    assert hasattr(__main__, "main")
     assert callable(__main__.main)
 
 

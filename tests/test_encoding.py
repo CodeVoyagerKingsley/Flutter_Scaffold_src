@@ -2,9 +2,13 @@
 """跨平台编码处理测试"""
 
 import sys
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch, MagicMock, PropertyMock
 
-from flutter_scaffold.utils.encoding import get_console_encoding, get_console_codepage, _is_console_tty
+from flutter_scaffold.utils.encoding import (
+    get_console_encoding,
+    get_console_codepage,
+    _is_console_tty,
+)
 
 
 class TestConsoleEncoding:
@@ -17,7 +21,7 @@ class TestConsoleEncoding:
                 assert get_console_codepage() is None
 
     def test_get_console_codepage_macos(self):
-        """macOS 下返回 None"""
+        """MacOS 下返回 None"""
         with patch("sys.platform", "darwin"):
             with patch("sys.__stdout__.isatty", return_value=True):
                 assert get_console_codepage() is None
@@ -26,7 +30,9 @@ class TestConsoleEncoding:
         """Windows TTY 下返回代码页"""
         with patch("sys.platform", "win32"):
             with patch("sys.__stdout__.isatty", return_value=True):
-                with patch("ctypes.windll.kernel32.GetConsoleOutputCP", return_value=65001):
+                # 需要 mock 整个 ctypes.windll 模块
+                with patch("ctypes.windll", new_callable=MagicMock) as mock_windll:
+                    mock_windll.kernel32.GetConsoleOutputCP.return_value = 65001
                     assert get_console_codepage() == 65001
 
     def test_get_console_codepage_windows_not_tty(self):
@@ -39,14 +45,16 @@ class TestConsoleEncoding:
         """Windows GBK 代码页"""
         with patch("sys.platform", "win32"):
             with patch("sys.__stdout__.isatty", return_value=True):
-                with patch("ctypes.windll.kernel32.GetConsoleOutputCP", return_value=936):
+                with patch("ctypes.windll", new_callable=MagicMock) as mock_windll:
+                    mock_windll.kernel32.GetConsoleOutputCP.return_value = 936
                     assert get_console_codepage() == 936
 
     def test_get_console_codepage_windows_error(self):
         """Windows 获取代码页失败返回 None"""
         with patch("sys.platform", "win32"):
             with patch("sys.__stdout__.isatty", return_value=True):
-                with patch("ctypes.windll.kernel32.GetConsoleOutputCP", side_effect=Exception("error")):
+                with patch("ctypes.windll", new_callable=MagicMock) as mock_windll:
+                    mock_windll.kernel32.GetConsoleOutputCP.side_effect = Exception("error")
                     assert get_console_codepage() is None
 
     def test_get_console_encoding_utf8(self):
@@ -67,13 +75,18 @@ class TestConsoleEncoding:
     def test_get_console_encoding_unknown(self):
         """未知环境回退到 sys.__stdout__.encoding"""
         with patch("flutter_scaffold.utils.encoding.get_console_codepage", return_value=None):
-            with patch("sys.__stdout__.encoding", "utf-8"):
+            # 需要 mock 整个 sys.__stdout__ 对象，因为 encoding 是只读属性
+            mock_stdout = MagicMock()
+            mock_stdout.encoding = "utf-8"
+            with patch("sys.__stdout__", mock_stdout):
                 assert get_console_encoding() == "utf-8"
 
     def test_get_console_encoding_none_encoding(self):
         """sys.__stdout__.encoding 为 None 时回退到 utf-8"""
         with patch("flutter_scaffold.utils.encoding.get_console_codepage", return_value=None):
-            with patch("sys.__stdout__.encoding", None):
+            mock_stdout = MagicMock()
+            mock_stdout.encoding = None
+            with patch("sys.__stdout__", mock_stdout):
                 assert get_console_encoding() == "utf-8"
 
 
