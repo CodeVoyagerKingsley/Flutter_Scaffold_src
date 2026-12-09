@@ -26,8 +26,12 @@ on:
 jobs:
   mutation:
     name: Mutation Testing
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
 
     steps:
       # 需要完整历史：增量模式要 diff 出变更模块
@@ -47,12 +51,14 @@ jobs:
           if [ ! -f version.txt ]; then
             echo "1.2.0" > version.txt
           fi
+        shell: bash
 
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
           python -c "import pytest_asyncio; print('pytest-asyncio OK')"
+        shell: bash
 
       - name: Determine run mode
         id: mode
@@ -63,6 +69,7 @@ jobs:
           fi
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"
           echo "run mode: $MODE"
+        shell: bash
 
       - name: Collect changed modules (incremental)
         if: steps.mode.outputs.mode == 'incremental'
@@ -81,18 +88,22 @@ jobs:
           WILDCARDS=$(echo $WILDCARDS)
           echo "wildcards=$WILDCARDS" >> "$GITHUB_OUTPUT"
           echo "changed module wildcards: $WILDCARDS"
+        shell: bash
 
       - name: Run mutation testing (full baseline)
         if: steps.mode.outputs.mode == 'full'
         run: mutmut run --max-children 2
+        shell: bash
 
       - name: Run mutation testing (incremental, changed modules only)
         if: steps.mode.outputs.mode == 'incremental' && steps.changed.outputs.wildcards != ''
         run: mutmut run --max-children 2 ${{ steps.changed.outputs.wildcards }}
+        shell: bash
 
       - name: No source module changes
         if: steps.mode.outputs.mode == 'incremental' && steps.changed.outputs.wildcards == ''
         run: echo "No source module changes in this push; mutation run skipped."
+        shell: bash
 
       - name: Mutation summary
         if: always()
@@ -102,3 +113,4 @@ jobs:
           else
             echo "no mutants workspace"
           fi
+        shell: bash
