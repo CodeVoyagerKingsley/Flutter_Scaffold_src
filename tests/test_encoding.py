@@ -28,11 +28,13 @@ class TestConsoleEncoding:
 
     def test_get_console_codepage_windows_tty(self):
         """Windows TTY 下返回代码页"""
-        with patch("sys.platform", "win32"):
-            with patch("sys.__stdout__.isatty", return_value=True):
-                # 需要 mock 整个 ctypes.windll 模块
-                with patch("ctypes.windll", new_callable=MagicMock) as mock_windll:
-                    mock_windll.kernel32.GetConsoleOutputCP.return_value = 65001
+        # Mock ctypes.windll in sys.modules before the function is called
+        mock_windll = MagicMock()
+        mock_windll.kernel32.GetConsoleOutputCP.return_value = 65001
+
+        with patch.dict("sys.modules", {"ctypes": MagicMock(windll=mock_windll)}):
+            with patch("sys.platform", "win32"):
+                with patch("sys.__stdout__.isatty", return_value=True):
                     assert get_console_codepage() == 65001
 
     def test_get_console_codepage_windows_not_tty(self):
@@ -43,18 +45,31 @@ class TestConsoleEncoding:
 
     def test_get_console_codepage_windows_cp936(self):
         """Windows GBK 代码页"""
-        with patch("sys.platform", "win32"):
-            with patch("sys.__stdout__.isatty", return_value=True):
-                with patch("ctypes.windll", new_callable=MagicMock) as mock_windll:
-                    mock_windll.kernel32.GetConsoleOutputCP.return_value = 936
+        mock_windll = MagicMock()
+        mock_windll.kernel32.GetConsoleOutputCP.return_value = 936
+
+        with patch.dict(
+            "sys.modules",
+            {
+                "ctypes": MagicMock(
+                    windll=MagicMock(
+                        kernel32=MagicMock(GetConsoleOutputCP=MagicMock(return_value=936))
+                    )
+                )
+            },
+        ):
+            with patch("sys.platform", "win32"):
+                with patch("sys.__stdout__.isatty", return_value=True):
                     assert get_console_codepage() == 936
 
     def test_get_console_codepage_windows_error(self):
         """Windows 获取代码页失败返回 None"""
-        with patch("sys.platform", "win32"):
-            with patch("sys.__stdout__.isatty", return_value=True):
-                with patch("ctypes.windll", new_callable=MagicMock) as mock_windll:
-                    mock_windll.kernel32.GetConsoleOutputCP.side_effect = Exception("error")
+        mock_windll = MagicMock()
+        mock_windll.kernel32.GetConsoleOutputCP.side_effect = Exception("error")
+
+        with patch.dict("sys.modules", {"ctypes": MagicMock(windll=mock_windll)}):
+            with patch("sys.platform", "win32"):
+                with patch("sys.__stdout__.isatty", return_value=True):
                     assert get_console_codepage() is None
 
     def test_get_console_encoding_utf8(self):
