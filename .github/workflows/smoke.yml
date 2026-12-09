@@ -41,7 +41,7 @@ jobs:
 
       - name: Run smoke create
         run: |
-          python -m flutter_scaffold create \
+          flutter_scaffold create \
             --name smoke_test --org com.test \
             --no-interaction --no-auto-deps --no-verify-analyze \
             --platforms android
