@@ -26,6 +26,12 @@ jobs:
         with:
           channel: stable
 
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+        shell: bash
+
       - name: Run smoke create
         run: |
           python -m flutter_scaffold create \
