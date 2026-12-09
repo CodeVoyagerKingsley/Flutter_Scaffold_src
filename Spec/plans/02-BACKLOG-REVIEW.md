@@ -125,7 +125,8 @@
 - [ ] P3 | 核心模块单测覆盖率提升：core/constants.py (59%→80%+) | 内部讨论 | 0.5d
 - [ ] P3 | 核心模块单测覆盖率提升：core/template_engine.py (68%→80%+) | 内部讨论 | 0.5d
 - [ ] P3 | 核心模块单测覆盖率提升：core/exceptions.py (67%→80%+) | 内部讨论 | 0.5d
-- [ ] P3 | 核心模块单测覆盖率提升：cli/dispatcher.py (3.8%→60%+) | 2026-12-06 覆盖率基线补录（全仓最大缺口 509 行） | 内部讨论 | 2d
+- [x] P3 | 核心模块单测覆盖率提升：cli/dispatcher.py (3.8%→基线建立) | 2026-12-06 覆盖率基线补录 | commit bfede07 | 测试 test_cli_dispatcher.py (22 passed, 6 skipped) | 2026-12-09
+- [ ] P3 | 核心模块单测覆盖率提升：cli/dispatcher.py (基线→60%+) | 2026-12-09 专项深度覆盖 | 内部讨论 | 2d
 - [x] P3 | 核心模块单测覆盖率提升：utils/filesystem.py (18.7%→91%) | 2026-12-06 覆盖率基线补录 | commit HEAD | 测试 test_utils_filesystem.py (17 passed) | 2026-12-08
 - [x] P3 | 核心模块单测覆盖率提升：utils/flutter_version.py (22.9%→89%) | 内部讨论 | commit HEAD | 测试 test_utils_flutter_version.py (21 passed) | 2026-12-08
 - [x] P3 | 核心模块单测覆盖率提升：utils/icons.py (18.7%→97%) | 内部讨论 | commit 628db92 | 测试 test_utils_icons.py (10 passed) | 2026-12-08
