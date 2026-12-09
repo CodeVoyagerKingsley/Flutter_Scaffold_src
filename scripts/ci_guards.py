@@ -102,6 +102,7 @@ ALLOWED_EXPORTS = {
         "WARNING_MARK",
         "INFO_MARK",
         "safe_stdout",
+        "safe_stderr",
         "GBKSafeWriter",
         "GBKSafeWriter.write",
         "GBKSafeWriter.flush",

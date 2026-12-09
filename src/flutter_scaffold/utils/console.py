@@ -32,8 +32,17 @@ if sys.platform == "win32":
                 try:
                     self.stream.write(text)
                 except UnicodeEncodeError:
-                    # 替换无法编码的字符
-                    self.stream.write(text.encode("gbk", errors="replace").decode("gbk"))
+                    # 将无法编码的字符替换为安全字符，直接写入 buffer 避免编码转换问题
+                    try:
+                        encoded = text.encode("gbk", errors="replace")
+                        if hasattr(self.stream, "buffer"):
+                            self.stream.buffer.write(encoded)
+                        else:
+                            self.stream.write(encoded.decode("gbk", errors="replace"))
+                    except Exception:
+                        # 最后兜底：替换为 ASCII 安全字符
+                        safe_text = text.encode("ascii", errors="replace").decode("ascii")
+                        self.stream.write(safe_text)
             else:
                 self.stream.write(text)
 
@@ -44,6 +53,7 @@ if sys.platform == "win32":
             return getattr(self.stream, name)
 
     safe_stdout = GBKSafeWriter(sys.__stdout__)
+    safe_stderr = GBKSafeWriter(sys.__stderr__)
     console = Console(
         record=True, force_terminal=True, legacy_windows=True, safe_box=True, file=safe_stdout
     )

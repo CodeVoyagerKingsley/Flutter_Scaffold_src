@@ -128,6 +128,7 @@ pytest_add_cli_args_test_selection = [
     "tests/test_commands_doctor.py",
     "tests/test_creators_project.py",
     "tests/test_encoding.py",
+    "tests/test_main.py",
     "tests/test_network_probe_coverage.py",
     "tests/test_pubget_parser.py",
     "tests/test_pubget_parser_coverage.py",
