@@ -8,6 +8,13 @@ on:
       - "src/**"
       - "templates/**"
       - "pyproject.toml"
+  pull_request:
+    branches:
+      - master
+    paths:
+      - "src/**"
+      - "templates/**"
+      - "pyproject.toml"
   workflow_dispatch:
 
 jobs:
