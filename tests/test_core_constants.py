@@ -16,7 +16,9 @@ import pytest
 # Mock ctypes.windll BEFORE importing the module to avoid AttributeError on non-Windows
 mock_windll = MagicMock()
 mock_windll.kernel32.GetUserDefaultUILanguage.return_value = 2052
-sys.modules['ctypes'] = MagicMock(windll=MagicMock(kernel32=MagicMock(GetUserDefaultUILanguage=MagicMock(return_value=2052))))
+sys.modules["ctypes"] = MagicMock(
+    windll=MagicMock(kernel32=MagicMock(GetUserDefaultUILanguage=MagicMock(return_value=2052)))
+)
 
 from flutter_scaffold.core.constants import (
     __version__,
@@ -40,6 +42,7 @@ from flutter_scaffold.utils.icons import generate_icons
 # Test _get_config_path
 # =====================================================================
 
+
 class TestGetConfigPath:
     def test_returns_path(self, tmp_path):
         result = generate_icons("icon.png", tmp_path / "out", "test_app")
@@ -49,6 +52,7 @@ class TestGetConfigPath:
 # =====================================================================
 # Test _load_config_language
 # =====================================================================
+
 
 class TestLoadConfigLanguage:
     def test_no_file_returns_none(self, tmp_path, monkeypatch):
@@ -73,6 +77,7 @@ class TestLoadConfigLanguage:
 # Test save_language
 # =====================================================================
 
+
 class TestSaveLanguage:
     def test_save_valid_language(self, tmp_path):
         fake_path = tmp_path / "config.yaml"
@@ -89,19 +94,32 @@ class TestSaveLanguage:
 # Test _detect_system_language
 # =====================================================================
 
+
 class TestDetectSystemLanguage:
     def test_windows_zh(self):
-        with patch.dict("sys.modules", {
-            "ctypes": MagicMock(windll=MagicMock(kernel32=MagicMock(
-                GetUserDefaultUILanguage=MagicMock(return_value=2052))))
-        }), patch("sys.platform", "win32"), patch("os.name", "nt"):
+        with patch.dict(
+            "sys.modules",
+            {
+                "ctypes": MagicMock(
+                    windll=MagicMock(
+                        kernel32=MagicMock(GetUserDefaultUILanguage=MagicMock(return_value=2052))
+                    )
+                )
+            },
+        ), patch("sys.platform", "win32"), patch("os.name", "nt"):
             assert _detect_system_language() == "zh"
 
     def test_windows_en(self):
-        with patch.dict("sys.modules", {
-            "ctypes": MagicMock(windll=MagicMock(kernel32=MagicMock(
-                GetUserDefaultUILanguage=MagicMock(return_value=1033))))
-        }), patch("sys.platform", "win32"), patch("os.name", "nt"):
+        with patch.dict(
+            "sys.modules",
+            {
+                "ctypes": MagicMock(
+                    windll=MagicMock(
+                        kernel32=MagicMock(GetUserDefaultUILanguage=MagicMock(return_value=1033))
+                    )
+                )
+            },
+        ), patch("sys.platform", "win32"), patch("os.name", "nt"):
             assert _detect_system_language() == "en"
 
     def test_linux_zh(self):
@@ -109,7 +127,9 @@ class TestDetectSystemLanguage:
             assert _detect_system_language() == "zh"
 
     def test_linux_en(self):
-        with patch("sys.platform", "linux"), patch.dict(os.environ, {"LANG": "en_US.UTF-8"}), patch("os.name", "posix"):
+        with patch("sys.platform", "linux"), patch.dict(os.environ, {"LANG": "en_US.UTF-8"}), patch(
+            "os.name", "posix"
+        ):
             assert _detect_system_language() == "en"
 
     def test_unknown_os_defaults_en(self):
@@ -121,21 +141,25 @@ class TestDetectSystemLanguage:
 # Test get_current_language
 # =====================================================================
 
+
 class TestGetCurrentLanguage:
     def test_default_english(self):
-        with patch("flutter_scaffold.core.constants._load_config_language", return_value=None), \
-             patch("flutter_scaffold.core.constants._detect_system_language", return_value="en"):
+        with patch(
+            "flutter_scaffold.core.constants._load_config_language", return_value=None
+        ), patch("flutter_scaffold.core.constants._detect_system_language", return_value="en"):
             assert get_current_language() == "en"
 
     def test_config_overrides_system(self):
-        with patch("flutter_scaffold.core.constants._load_config_language", return_value="zh"), \
-             patch("flutter_scaffold.core.constants._detect_system_language", return_value="en"):
+        with patch(
+            "flutter_scaffold.core.constants._load_config_language", return_value="zh"
+        ), patch("flutter_scaffold.core.constants._detect_system_language", return_value="en"):
             assert get_current_language() == "zh"
 
 
 # =====================================================================
 # Test _load_lang_from_yaml
 # =====================================================================
+
 
 class TestLoadLangFromYaml:
     def test_existing_lang(self, tmp_path):
@@ -154,6 +178,7 @@ class TestLoadLangFromYaml:
 # Test get_lang_dict
 # =====================================================================
 
+
 class TestGetLangDict:
     def test_get_lang_dict_zh(self):
         result = get_lang_dict()
@@ -168,6 +193,7 @@ class TestGetLangDict:
 # =====================================================================
 # Test __version__ and __author__
 # =====================================================================
+
 
 class TestVersionAndAuthor:
     def test_version(self):
@@ -186,6 +212,7 @@ class TestVersionAndAuthor:
 # =====================================================================
 # Test component exports
 # =====================================================================
+
 
 class TestConstantsExports:
     def test_platform_choices(self):

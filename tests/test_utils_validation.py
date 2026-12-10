@@ -41,16 +41,16 @@ class TestValidateVersion:
     def test_invalid_versions(self):
         """非法版本号应返回 False"""
         invalid_versions = [
-            "1.0",           # 缺少第三段
-            "v1.0.0",        # 带前缀
-            "1.0.0.0",       # 四段
-            "abc",           # 非数字
-            "",              # 空字符串
-            "1.2",           # 只有两段
-            "1.0.0-",        # 连字符后空
-            "1.0.0-!",       # 特殊字符
-            "1..0",          # 双点
-            "1..0.0",        # 双点
+            "1.0",  # 缺少第三段
+            "v1.0.0",  # 带前缀
+            "1.0.0.0",  # 四段
+            "abc",  # 非数字
+            "",  # 空字符串
+            "1.2",  # 只有两段
+            "1.0.0-",  # 连字符后空
+            "1.0.0-!",  # 特殊字符
+            "1..0",  # 双点
+            "1..0.0",  # 双点
         ]
         for v in invalid_versions:
             assert validate_version(v) is False, f"Expected {v!r} to be invalid"
