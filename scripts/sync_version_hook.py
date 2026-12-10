@@ -3,12 +3,12 @@
 
 逻辑：
 1. 检查 version.txt 是否在暂存区修改
-2. 若是，运行 sync_version.py 同步所有文件
+2. 若是，运行 sync_version.py 同步所有文件（工作区）
 3. 同步后若有文件被修改，退出码 1 提示用户重新 git add && git commit
 4. 若 version.txt 未变更，静默通过（退出码 0）
 
-用法：
-  python scripts/sync_version_hook.py
+标准 pre-commit 模式：hook 修复文件但不自动暂存，用户手动 git add . && git commit。
+第二次提交时文件已同步，hook 通过，后续 hook 正常跑。
 """
 
 import subprocess
@@ -54,6 +54,7 @@ def main() -> int:
         cwd=ROOT,
         capture_output=True,
         text=True,
+        check=False,
     )
 
     if result.returncode != 0:
@@ -78,7 +79,8 @@ def main() -> int:
         print("\n请执行：")
         print("  git add .")
         print("  git commit")
-        return 1  # 非零退出，pre-commit 会中止提交，让用户重新 add
+        print("\n(第二次提交将通过所有检查)")
+        return 1  # 非零退出，pre-commit 中止提交
 
     print("[sync_version] 无需同步，所有文件已一致")
     return 0
