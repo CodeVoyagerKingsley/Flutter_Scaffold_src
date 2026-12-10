@@ -8,6 +8,10 @@
   <a href="https://github.com/CodeVoyagerKingsley/Flutter_Scaffold_src/actions/workflows/ci.yml"><img src="https://github.com/CodeVoyagerKingsley/Flutter_Scaffold_src/actions/workflows/ci.yml/badge.svg" alt="CI Build Passing"></a>
   <img src="https://img.shields.io/badge/Python-3.8%2B-green?style=for-the-badge&logo=python" alt="Python">
   <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="License">
+  <br>
+  <img src="https://github.com/CodeVoyagerKingsley/Flutter_Scaffold_src/actions/workflows/smoke.yml/badge.svg?branch=master&event=push&matrix=os%3Aubuntu-latest" alt="Smoke Test - Ubuntu">
+  <img src="https://github.com/CodeVoyagerKingsley/Flutter_Scaffold_src/actions/workflows/smoke.yml/badge.svg?branch=master&event=push&matrix=os%3Awindows-latest" alt="Smoke Test - Windows">
+  <img src="https://github.com/CodeVoyagerKingsley/Flutter_Scaffold_src/actions/workflows/smoke.yml/badge.svg?branch=master&event=push&matrix=os%3Amacos-latest" alt="Smoke Test - macOS">
 </div>
 **Flutter 专用脚手架生成器** - 从零到可跑的 MVVM 项目一条龙
 
