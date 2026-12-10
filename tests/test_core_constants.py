@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """utils/core/constants.py 覆盖率提升测试 - 目标 80%+
 
 覆盖：_get_config_path、_load_config_language、save_language、
