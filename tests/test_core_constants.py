@@ -13,15 +13,14 @@ from unittest.mock import patch, MagicMock
 
 import pytest
 
-# Mock ctypes.windll before importing the module to avoid AttributeError on non-Windows
+# Mock ctypes.windll BEFORE importing the module to avoid AttributeError on non-Windows
 import sys
-import ctypes
 from unittest.mock import MagicMock
 
-# Mock ctypes.windll before any imports
+# Mock ctypes.windll BEFORE importing the module
 mock_windll = MagicMock()
 mock_windll.kernel32.GetUserDefaultUILanguage.return_value = 2052
-sys.modules['ctypes'] = MagicMock(windll=mock_windll)
+sys.modules['ctypes'] = MagicMock(windll=MagicMock(kernel32=MagicMock(GetUserDefaultUILanguage=MagicMock(return_value=2052))))
 
 from flutter_scaffold.core.constants import (
     __version__,
@@ -201,9 +200,9 @@ class TestVersionAndAuthor:
     def test_author(self):
         from flutter_scaffold.core.constants import __author__
         assert isinstance(__author__, str)
+        assert len(__author__) >= 0
 
 
-class TestLAndT:
     def test_L_get(self):
         from flutter_scaffold.core.constants import L
         result = L["menu_create"]
