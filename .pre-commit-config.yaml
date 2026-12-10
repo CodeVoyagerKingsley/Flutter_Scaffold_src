@@ -40,7 +40,7 @@ repos:
         name: "sync_version: version.txt 变更时自动同步版本号"
         entry: python scripts/sync_version_hook.py
         language: system
-        types: [python]
+        files: ^version\.txt$
         pass_filenames: false
         verbose: true
         stages: [commit]
