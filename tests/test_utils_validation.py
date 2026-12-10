@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """utils/validation.py 覆盖率提升测试 - 目标 60%+
 
 覆盖：validate_version、validate_path、validate_url、
