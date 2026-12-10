@@ -124,6 +124,7 @@
 78. **变异测试阻塞门禁恢复**：独立工作流 `mutation.yml`（路径触发 + `[mutation-full]` 全量基线 + 变更模块增量），Gitee 恢复变异 stage；mutmut 3.9 兼容链路全线打通（配置收敛、NEVER-033 ×14、语言包预加载、`src.` 导入清理、键名格式），单函数验证 rc=0 且 39 个变异体全部被杀死
 79. **变异增量通配符修复（待推送）**：CI 增量首跑暴露双重前缀（`flutter_scaffold.flutter_scaffold.*`），mutation.yml 剥离 `src/flutter_scaffold/` 全前缀；`constants.py` 行尾归一。提交 `941ebb7` 待推送，推送后 Run Tests 应转绿
 80. **覆盖率批次四圆满完成**：utils/subprocess.py 18.2%→94%（17 tests）、utils/filesystem.py 18.7%→91%（17 tests）、utils/flutter_version.py 22.9%→89%（21 tests）、cli/parser.py 11.2%→94%（21 tests）、utils/icons.py 18.7%→97%（10 tests）、utils/prompts.py 36%→100%（24 tests）。conftest.py InquirerPy mock 预置解决 prompt_toolkit 交互阻塞。全测试 722 passed、CI 守门全绿
+81. **test_core_constants.py / test_utils_validation.py 跨平台测试修复**：修复 macOS/Linux CI 上 `ctypes.windll` 不存在导致的 `AttributeError`，使用 `patch.dict("sys.modules", ...)` 在导入前注入 mock；新增 `TestDetectSystemLanguage` 类包装 5 个 `_detect_system_language` 测试；Windows 测试增加 `patch("os.name", "nt")` 匹配源码逻辑；修复所有 lint 规则（SIM117/PLC0415/F811/S108/W292/EXE001）；40 tests 全通过，ruff check/format 全绿
 
 ## 下一步计划
 

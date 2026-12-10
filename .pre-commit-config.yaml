@@ -33,6 +33,18 @@ repos:
         pass_filenames: false
         verbose: true
 
+  # 本地钩子：version.txt 变更自动同步版本号到所有被动文件
+  - repo: local
+    hooks:
+      - id: sync-version
+        name: "sync_version: version.txt 变更时自动同步版本号"
+        entry: python scripts/sync_version_hook.py
+        language: system
+        types: [python]
+        pass_filenames: false
+        verbose: true
+        stages: [commit]
+
   # 本地钩子：CI 守门完整检查（含全量测试、版本、plan、导出符号）
   - repo: local
     hooks:
