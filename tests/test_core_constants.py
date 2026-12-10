@@ -98,7 +98,7 @@ class TestDetectSystemLanguage:
             "ctypes": MagicMock(windll=MagicMock(kernel32=MagicMock(
                 GetUserDefaultUILanguage=MagicMock(return_value=2052))))
         }):
-            with patch("sys.platform", "win32"):
+            with patch("sys.platform", "win32"), patch("os.name", "nt"):
                 assert _detect_system_language() == "zh"
 
     def test_windows_en(self):
@@ -107,7 +107,7 @@ class TestDetectSystemLanguage:
             "ctypes": MagicMock(windll=MagicMock(kernel32=MagicMock(
                 GetUserDefaultUILanguage=MagicMock(return_value=1033))))
         }):
-            with patch("sys.platform", "win32"):
+            with patch("sys.platform", "win32"), patch("os.name", "nt"):
                 assert _detect_system_language() == "en"
 
     def test_linux_zh(self):
