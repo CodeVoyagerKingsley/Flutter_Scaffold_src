@@ -24,59 +24,99 @@ class TestValidateVersion:
     """validate_version 测试"""
 
     def test_valid_versions(self):
-        for v in ["1.0.0", "3.24.0", "2.1.0+1", "3.24.0-beta+5", "0.0.1-alpha"]:
-            assert validate_version(v) is True
+        """合法版本号应返回 True"""
+        valid_versions = [
+            "1.0.0",
+            "3.24.0",
+            "2.1.0+1",
+            "3.24.0-beta",
+            "3.24.0-beta+1",
+            "3.24.0-beta.1",
+            "1.0.0-alpha.1",
+            "0.0.1",
+            "0.0.0",
+        ]
+        for v in valid_versions:
+            assert validate_version(v) is True, f"Expected {v!r} to be valid"
 
     def test_invalid_versions(self):
-        for v in ["1.0", "v1.0.0", "1.0.0.0", "abc", "", "1.2", "3.24.0-beta"]:
-            assert validate_version(v) is False
+        """非法版本号应返回 False"""
+        invalid_versions = [
+            "1.0",           # 缺少第三段
+            "v1.0.0",        # 带前缀
+            "1.0.0.0",       # 四段
+            "abc",           # 非数字
+            "",              # 空字符串
+            "1.2",           # 只有两段
+            "1.0.0-",        # 连字符后空
+            "1.0.0-!",       # 特殊字符
+            "1..0",          # 双点
+            "1..0.0",        # 双点
+        ]
+        for v in invalid_versions:
+            assert validate_version(v) is False, f"Expected {v!r} to be invalid"
 
 
 class TestValidatePath:
     """validate_path 测试"""
 
     def test_valid_existing_path(self, tmp_path):
+        """既有目录应返回 True"""
         assert validate_path(str(tmp_path)) is True
         assert validate_path(str(tmp_path), must_exist=True) is True
-        assert validate_path(str(tmp_path), only_directories=True) is True
+        assert validate_path(str(tmp_path), must_be_dir=True) is True
 
     def test_nonexistent_path(self, tmp_path):
+        """不存在的路径应返回 True（可选参数）"""
         p = tmp_path / "nonexistent"
         assert validate_path(str(p)) is True
         assert validate_path(str(p), must_exist=True) is False
 
     def test_nonexistent_as_dir(self, tmp_path):
-        p = tmp_path / "notadir"
-        p.mkdir()
-        assert validate_path(str(p), only_directories=True) is True
-
-    def test_nonexistent_as_dir_fail(self, tmp_path):
-        p = tmp_path / "notadir"
-        p.mkdir()
-        p.rmdir()
-        assert validate_path(str(p), only_directories=True) is False
+        """不存在的路径作为目录应返回 False"""
+        p = tmp_path / "nonexistent"
+        assert validate_path(str(p), must_be_dir=True) is False
 
     def test_file_as_dir(self, tmp_path):
+        """文件路径作为目录参数应返回 False"""
         f = tmp_path / "file.txt"
         f.write_text("x")
-        assert validate_path(str(f), only_directories=True) is False
+        assert validate_path(str(f), must_be_dir=True) is False
+
+    def test_nonexistent_file_as_dir(self, tmp_path):
+        """不存在的文件作为目录参数应返回 False"""
+        f = tmp_path / "file.txt"
+        assert validate_path(str(f), must_be_dir=True) is False
 
 
 class TestValidateUrl:
     """validate_url 测试"""
 
     def test_valid_urls(self):
-        for u in [
+        """合法 URL 应返回 True"""
+        valid_urls = [
             "http://example.com",
             "https://example.com",
             "https://example.com/path",
             "https://example.com:8080/path?a=1",
-        ]:
-            assert validate_url(u) is True
+            "https://sub.domain.com/path/to/resource",
+        ]
+        for u in valid_urls:
+            assert validate_url(u) is True, f"Expected {u!r} to be valid"
 
     def test_invalid_urls(self):
-        for u in ["", "ftp://example.com", "http://", "://example.com", "notaurl"]:
-            assert validate_url(u) is False
+        """非法 URL 应返回 False"""
+        invalid_urls = [
+            "",
+            "ftp://example.com",
+            "http://",
+            "://example.com",
+            "notaurl",
+            "http://",  # 只有协议
+            "htp://example.com",  # 拼写错误
+        ]
+        for u in invalid_urls:
+            assert validate_url(u) is False, f"Expected {u!r} to be invalid"
 
 
 class TestToPascalCase:
@@ -103,24 +143,24 @@ class TestValidateProjectName:
     """validate_project_name 测试"""
 
     def test_valid_names(self):
-        for n in ["my_app", "test", "a", "abc_def_123"]:
-            assert validate_project_name(n) is True
+        for name in ["my_app", "test", "a", "abc_def_123"]:
+            assert validate_project_name(name) is True
 
     def test_invalid_names(self):
-        for n in ["MyApp", "123abc", "-test", "test-name", "", "test name"]:
-            assert validate_project_name(n) is False
+        for name in ["MyApp", "123abc", "-test", "test-name", "", "test name"]:
+            assert validate_project_name(name) is False
 
 
 class TestValidateReverseDomain:
     """validate_reverse_domain 测试"""
 
     def test_valid_domains(self):
-        for d in ["com.example", "com.example.myapp", "io.github.user", "a.b.c"]:
-            assert validate_reverse_domain(d) is True
+        for domain in ["com.example", "com.example.myapp", "io.github.user", "a.b.c"]:
+            assert validate_reverse_domain(domain) is True
 
     def test_invalid_domains(self):
-        for d in ["", "example", "Com.Example", "a..b", "-example.com", "example."]:
-            assert validate_reverse_domain(d) is False
+        for domain in ["", "example", "Com.Example", "a..b", "-example.com", "example."]:
+            assert validate_reverse_domain(domain) is False
 
 
 class TestValidateVersionString:

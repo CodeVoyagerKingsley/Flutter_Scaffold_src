@@ -13,6 +13,16 @@ from unittest.mock import patch, MagicMock
 
 import pytest
 
+# Mock ctypes.windll before importing the module to avoid AttributeError on non-Windows
+import sys
+import ctypes
+from unittest.mock import MagicMock
+
+# Mock ctypes.windll before any imports
+mock_windll = MagicMock()
+mock_windll.kernel32.GetUserDefaultUILanguage.return_value = 2052
+sys.modules['ctypes'] = MagicMock(windll=mock_windll)
+
 from flutter_scaffold.core.constants import (
     __version__,
     __author__,
@@ -85,14 +95,20 @@ class TestSaveLanguage:
 class TestDetectSystemLanguage:
     def test_windows_zh(self):
         from flutter_scaffold.core.constants import _detect_system_language
-        with patch("sys.platform", "win32"):
-            with patch("ctypes.windll.kernel32.GetUserDefaultUILanguage", return_value=2052):
+        with patch.dict("sys.modules", {
+            "ctypes": MagicMock(windll=MagicMock(kernel32=MagicMock(
+                GetUserDefaultUILanguage=MagicMock(return_value=2052))))
+        }):
+            with patch("sys.platform", "win32"):
                 assert _detect_system_language() == "zh"
 
     def test_windows_en(self):
         from flutter_scaffold.core.constants import _detect_system_language
-        with patch("sys.platform", "win32"):
-            with patch("ctypes.windll.kernel32.GetUserDefaultUILanguage", return_value=1033):
+        with patch.dict("sys.modules", {
+            "ctypes": MagicMock(windll=MagicMock(kernel32=MagicMock(
+                GetUserDefaultUILanguage=MagicMock(return_value=1033))))
+        }):
+            with patch("sys.platform", "win32"):
                 assert _detect_system_language() == "en"
 
     def test_linux_zh(self):
