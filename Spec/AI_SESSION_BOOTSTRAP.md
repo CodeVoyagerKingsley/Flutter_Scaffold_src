@@ -79,6 +79,7 @@ src/flutter_scaffold/
 4. **禁止用字符串替换修改源码来让测试通过**。如果测试需要改源码行为，应该改源码本身（加参数、加环境变量），不是在测试里 hack。
 
 5. **交付物清单必须与 `git status` + `git diff` 一致**。列文件前先跑 `git status --short`，以实际输出为准，不得凭记忆列。
+6. **严禁使用 `--no-verify`、`--skip-tests`、`-n` 等任何绕过 pre-commit / CI 守门的参数**。全量测试失败必须修复源码/测试，不得以任何形式绕过守门。违反即视为会话失效，需立即回滚并修复根因。
 
 ---
 
@@ -135,6 +136,7 @@ pip install -e .
 - ❌ 不要在交互向导每个步骤重印 banner
 - ❌ 不要漏掉子进程 `encoding='utf-8', errors='ignore'`
 - ❌ **交互模式创建成功后不得自动返回主菜单，必须提示用户按回车确认**（`cli/dispatcher.py` create 分支：成功分支也要 `Prompt.ask("\n按回车键返回主菜单")`）
+- ❌ **严禁使用 `--no-verify`、`--skip-tests`、`-n` 等任何绕过 pre-commit / CI 守门的参数**。全量测试失败必须修复根因，不得以任何形式绕过守门。参见 `Spec/03-NEVER-RETRY.md` NEVER-041。
 
 ---
 
@@ -142,7 +144,7 @@ pip install -e .
 
 > 每日开发结束需执行标准化归档，保持 Spec 文档体系同步。
 
-**前置约束**：需推送时，必须先完成归档。
+**前置约束**：需推送时，必须先完成归档。**严禁使用 `--no-verify`、`--skip-tests` 绕过归档前的 pre-commit 检查。**
 
 ### 归档步骤（四步走）
 
