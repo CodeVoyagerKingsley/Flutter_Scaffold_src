@@ -11,7 +11,7 @@
   <br>
   <img src="https://img.shields.io/github/actions/workflow/status/CodeVoyagerKingsley/Flutter_Scaffold_src/smoke.yml?branch=master&label=Smoke%20Test%20-%20Ubuntu&logo=ubuntu&labelColor=E95420&color=success" alt="Smoke Test - Ubuntu">
   <img src="https://img.shields.io/github/actions/workflow/status/CodeVoyagerKingsley/Flutter_Scaffold_src/smoke.yml?branch=master&label=Smoke%20Test%20-%20Windows&logo=windows&labelColor=0078D6&color=success" alt="Smoke Test - Windows">
-  <img src="https://github.com/CodeVoyagerKingsley/Flutter_Scaffold_src/actions/workflows/smoke.yml/badge.svg?branch=master&event=push&matrix=os%3Amacos-latest" alt="Smoke Test - macOS">
+  <img src="https://img.shields.io/github/actions/workflow/status/CodeVoyagerKingsley/Flutter_Scaffold_src/smoke.yml?branch=master&label=Smoke%20Test%20-%20macOS&logo=apple&labelColor=999999&color=success" alt="Smoke Test - macOS">
 </div>
 **Flutter 专用脚手架生成器** - 从零到可跑的 MVVM 项目一条龙
 
