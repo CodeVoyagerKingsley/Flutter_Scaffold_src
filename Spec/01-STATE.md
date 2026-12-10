@@ -125,6 +125,7 @@
 79. **变异增量通配符修复（待推送）**：CI 增量首跑暴露双重前缀（`flutter_scaffold.flutter_scaffold.*`），mutation.yml 剥离 `src/flutter_scaffold/` 全前缀；`constants.py` 行尾归一。提交 `941ebb7` 待推送，推送后 Run Tests 应转绿
 80. **覆盖率批次四圆满完成**：utils/subprocess.py 18.2%→94%（17 tests）、utils/filesystem.py 18.7%→91%（17 tests）、utils/flutter_version.py 22.9%→89%（21 tests）、cli/parser.py 11.2%→94%（21 tests）、utils/icons.py 18.7%→97%（10 tests）、utils/prompts.py 36%→100%（24 tests）。conftest.py InquirerPy mock 预置解决 prompt_toolkit 交互阻塞。全测试 722 passed、CI 守门全绿
 81. **test_core_constants.py / test_utils_validation.py 跨平台测试修复**：修复 macOS/Linux CI 上 `ctypes.windll` 不存在导致的 `AttributeError`，使用 `patch.dict("sys.modules", ...)` 在导入前注入 mock；新增 `TestDetectSystemLanguage` 类包装 5 个 `_detect_system_language` 测试；Windows 测试增加 `patch("os.name", "nt")` 匹配源码逻辑；修复所有 lint 规则（SIM117/PLC0415/F811/S108/W292/EXE001）；40 tests 全通过，ruff check/format 全绿
+82. **⚠️ 预存测试失败 69 个（高危阻断）**：本地全量 pytest 暴露 69 失败（712 passed, 5 skipped, 69 failed），核心原因 `rich.console` 单例 mock `side_effect` 队列耗尽 `StopIteration`。影响 6 个测试文件：`test_commands_doctor.py` 20+、`test_creators_project.py` 20+、`test_utils_icons.py` 5、`test_commands_verify.py` 7、`test_patchers_project.py` 4、`test_typer_cli.py` 3。导致 `ci_guards.py` 全挂、所有提交被拦截、v1.3.0 搁置。已创建 `Spec/plans/05-PREEXISTING-TEST-FAILURES.md` 修复计划。核心缺陷：`console` 全局单例 mock `side_effect` 有限队列耗尽、多测试污染。修复策略：阶段 1 `tests/conftest.py` 统一 `mock_console` fixture → 阶段 2 按模块修复（优先 `test_commands_doctor.py`）→ 阶段 3 全量通过后恢复 pre-commit 完整守门。**严禁** `--no-verify`/`--skip-tests` 绕过。
 
 ## 下一步计划
 

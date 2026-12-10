@@ -13,7 +13,7 @@
 - CHANGELOG.md 变更日志
 
 ### Changed
-- 版本从 1.1.0 升级至 1.2.0 (P2/P3 里程碑完成)
+- 版本从 1.1.0 升级至 1.3.0 (P2/P3 里程碑完成)
 
 ---
 
@@ -38,7 +38,7 @@
   - 入口: `main.dart` 配置 `AppLocalizations.delegate` + localeResolutionCallback
 
 ### Changed
-- 版本从 1.1.0 升级至 1.2.0
+- 版本从 1.1.0 升级至 1.3.0
 - `constants.py` 移除内嵌语言包，改为从 YAML 加载 (`_load_lang_from_yaml` + `_LANG_CACHE`)
 - `parser.py` 重构: `build_parser(lang)` 接受 lang 参数，延迟构建避免模块级静态帮助文本
 - `dispatcher.py` 使用动态解析器，帮助显示随语言切换
@@ -132,8 +132,8 @@
 
 ## 版本对比链接
 
-[Unreleased]: https://github.com/Kingsley/Flutter_Scaffold/compare/v1.2.0...HEAD
-[1.2.0]: https://github.com/Kingsley/Flutter_Scaffold/compare/v1.1.0...v1.2.0
+[Unreleased]: https://github.com/Kingsley/Flutter_Scaffold/compare/v1.3.0...HEAD
+[1.2.0]: https://github.com/Kingsley/Flutter_Scaffold/compare/v1.1.0...v1.3.0
 [1.1.0]: https://github.com/Kingsley/Flutter_Scaffold/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/Kingsley/Flutter_Scaffold/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/Kingsley/Flutter_Scaffold/compare/v1.0.0...v1.0.1

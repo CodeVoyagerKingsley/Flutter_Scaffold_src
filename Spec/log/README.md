@@ -2,7 +2,7 @@
 
 | 日期 | 文件 | 里程碑 | 关键产出 |
 |------|------|--------|----------|
-| 2026-12-10 | [2026-12-10.md](2026-12-10.md) | test_core_constants / test_utils_validation 跨平台修复 | ctypes.windll mock、23+17 tests 全通过、lint 全绿 |
+| 2026-12-10 | [2026-12-10.md](2026-12-10.md) | test_core_constants/test_utils_validation 跨平台修复 + 发现预存失败 69 个 | ctypes.windll mock、40 tests 全通过、lint 全绿、创建 05-PREEXISTING-TEST-FAILURES.md 高危计划 |
 | 2026-12-09 | [2026-12-09.md](2026-12-09.md) | 批次五完成+全覆盖+smoke.yml | dispatcher 测试骨架、全覆盖 mutmut、encoding 跨平台、smoke.yml 三平台冒烟、742 passed |
 | 2026-12-07 | [2026-12-07.md](2026-12-07.md) | CI 全绿+变异门禁恢复+覆盖率批次 1-3b | 变异增量通配符修复、4 个生产 bug、NEVER-038~040、582 passed |
 | 2026-12-06 | [2026-12-06.md](2026-12-06.md) | 回退重启执行 | CI 工作流修复、ruff 全量治理启动、模板归档修复、交接快照 |

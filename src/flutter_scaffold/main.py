@@ -2,7 +2,7 @@
 """Flutter_Scaffold - Flutter 专用脚手架生成器
 从零到可跑的 MVVM 项目一条龙
 
-版本: 1.2.0
+版本: 1.3.0
 作者: Kingsley|Kaixin9611
 """
 
