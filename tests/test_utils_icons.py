@@ -6,6 +6,7 @@ generate_icons 便捷函数、Pillow 未安装降级、异常处理、图片尺�
 """
 
 import json
+import sys
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -27,15 +28,38 @@ def _make_mock_image(size=(1024, 1024)):
     return mock_img
 
 
+def _make_mock_pil_module(mock_img):
+    """创建一个模拟的 PIL 模块"""
+    mock_pil = MagicMock()
+    mock_pil.Image = MagicMock()
+    mock_pil.Image.open.return_value = mock_img
+    mock_pil.Image.LANCZOS = 3
+    mock_pil.Image.Image = mock_pil.Image  # For PIL.Image.Image references
+    return mock_pil
+
+
+@pytest.fixture(autouse=True)
+def mock_pil_module():
+    """在所有测试中模拟 PIL 模块"""
+    mock_img = _make_mock_image((1024, 1024))
+    mock_pil = _make_mock_pil_module(mock_img)
+
+    # 将 mock PIL 模块注入 sys.modules
+    original_pil = sys.modules.get("PIL")
+    sys.modules["PIL"] = mock_pil
+    yield mock_pil
+    # 恢复
+    if original_pil:
+        sys.modules["PIL"] = original_pil
+    else:
+        del sys.modules["PIL"]
+
+
 class TestIconGenerator:
     @pytest.fixture
     def mock_console(self):
         with patch("flutter_scaffold.utils.icons.console") as mock_console:
             yield mock_console
-
-    @pytest.fixture
-    def mock_pil_image(self):
-        return _make_mock_image((1024, 1024))
 
     @pytest.fixture
     def generator(self):
@@ -46,19 +70,14 @@ class TestIconGenerator:
             result = generate_icons("icon.png", tmp_path, "test_app")
             assert result is False
 
-    def test_generate_missing_source(self, generator, tmp_path):
-        with patch("flutter_scaffold.utils.icons.HAS_PILLOW", True), patch(
-            "flutter_scaffold.utils.icons.Image.open", side_effect=FileNotFoundError
-        ):
+    def test_generate_missing_source(self, generator, tmp_path, mock_pil_module):
+        mock_pil_module.Image.open.side_effect = FileNotFoundError
+        with patch("flutter_scaffold.utils.icons.HAS_PILLOW", True):
             result = generate_icons("nonexistent.png", tmp_path, "test")
             assert result is False
 
-    def test_generate_success_android_ios_windows(self, generator, tmp_path):
-        mock_img = _make_mock_image((1024, 1024))
-
+    def test_generate_success_android_ios_windows(self, generator, tmp_path, mock_pil_module):
         with patch("flutter_scaffold.utils.icons.HAS_PILLOW", True), patch(
-            "flutter_scaffold.utils.icons.Image.open", return_value=mock_img
-        ), patch("flutter_scaffold.utils.icons.Image.LANCZOS", 3), patch(
             "rich.progress.Progress"
         ) as mock_progress_class, patch("flutter_scaffold.utils.icons.console"):
             mock_progress_instance = MagicMock()
@@ -69,12 +88,8 @@ class TestIconGenerator:
             result = generate_icons("icon.png", tmp_path, "test_app")
             assert result is True
 
-    def test_android_mipmap_sizes(self, generator, tmp_path):
-        mock_img = _make_mock_image((1024, 1024))
-
+    def test_android_mipmap_sizes(self, generator, tmp_path, mock_pil_module):
         with patch("flutter_scaffold.utils.icons.HAS_PILLOW", True), patch(
-            "flutter_scaffold.utils.icons.Image.open", return_value=mock_img
-        ), patch("flutter_scaffold.utils.icons.Image.LANCZOS", 3), patch(
             "rich.progress.Progress"
         ) as mock_progress_class, patch("flutter_scaffold.utils.icons.console"):
             mock_progress_instance = MagicMock()
@@ -85,12 +100,8 @@ class TestIconGenerator:
             result = generate_icons("icon.png", tmp_path, "test")
             assert result is True
 
-    def test_windows_ico_scaling_large_image(self, generator, tmp_path):
-        mock_img = _make_mock_image((1024, 1024))
-
+    def test_windows_ico_scaling_large_image(self, generator, tmp_path, mock_pil_module):
         with patch("flutter_scaffold.utils.icons.HAS_PILLOW", True), patch(
-            "flutter_scaffold.utils.icons.Image.open", return_value=mock_img
-        ), patch("flutter_scaffold.utils.icons.Image.LANCZOS", 3), patch(
             "rich.progress.Progress"
         ) as mock_progress_class, patch("flutter_scaffold.utils.icons.console"):
             mock_progress_instance = MagicMock()
@@ -101,12 +112,11 @@ class TestIconGenerator:
             result = generate_icons("icon.png", tmp_path, "test")
             assert result is True
 
-    def test_windows_ico_no_scaling_small_image(self, generator, tmp_path):
+    def test_windows_ico_no_scaling_small_image(self, generator, tmp_path, mock_pil_module):
+        # For small image test, we need a different mock image
         mock_img = _make_mock_image((256, 256))
-
+        mock_pil_module.Image.open.return_value = mock_img
         with patch("flutter_scaffold.utils.icons.HAS_PILLOW", True), patch(
-            "flutter_scaffold.utils.icons.Image.open", return_value=mock_img
-        ), patch("flutter_scaffold.utils.icons.Image.LANCZOS", 3), patch(
             "rich.progress.Progress"
         ) as mock_progress_class, patch("flutter_scaffold.utils.icons.console"):
             mock_progress_instance = MagicMock()
@@ -144,9 +154,8 @@ class TestEdgeCases:
             result = generate_icons("icon.png", tmp_path, "test")
             assert result is False
 
-    def test_generate_exception_handling(self, tmp_path):
-        with patch("flutter_scaffold.utils.icons.HAS_PILLOW", True), patch(
-            "flutter_scaffold.utils.icons.Image.open", side_effect=Exception("corrupt")
-        ):
+    def test_generate_exception_handling(self, tmp_path, mock_pil_module):
+        mock_pil_module.Image.open.side_effect = Exception("corrupt")
+        with patch("flutter_scaffold.utils.icons.HAS_PILLOW", True):
             result = generate_icons("icon.png", tmp_path, "test")
             assert result is False

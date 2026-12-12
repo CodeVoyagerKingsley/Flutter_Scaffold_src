@@ -34,6 +34,7 @@ from flutter_scaffold.utils.network import (
     Region,
 )
 from flutter_scaffold.utils.console import console as test_console
+from tests.mock_helpers import make_exists_mock_infinite, make_exists_mock_for_path
 
 
 class TestFindToolPath:
@@ -277,7 +278,10 @@ class TestFindAdb:
         with patch("shutil.which", return_value=None), patch.dict(
             "os.environ", {}, clear=True
         ), patch("os.path.expanduser", return_value="/home/user"), patch(
-            "os.path.exists", side_effect=[False, True]
+            "flutter_scaffold.commands.doctor.os.path.exists",
+            make_exists_mock_for_path(
+                "/home/user/AppData/Local/Android/Sdk/platform-tools/adb.exe"
+            ),
         ):
             result = _find_adb()
             assert result is not None
@@ -286,11 +290,12 @@ class TestFindAdb:
         """从 PATH 目录推断"""
         with patch("shutil.which", return_value=None), patch.dict(
             "os.environ", {"PATH": "/custom/path"}
-        ), patch("os.path.exists", side_effect=[False, True]), patch(
-            "os.path.join", return_value="/custom/path/adb.exe"
-        ):
+        ), patch(
+            "flutter_scaffold.commands.doctor.os.path.exists",
+            make_exists_mock_for_path("/custom/path/adb.exe"),
+        ), patch("os.path.join", return_value="/custom/path/adb.exe"):
             result = _find_adb()
-            assert result is not None
+            assert result == "/custom/path/adb.exe"
 
     def test_find_adb_not_found(self):
         """完全找不到"""
@@ -763,7 +768,10 @@ class TestFindAdbEdgeCases:
         with patch("shutil.which", return_value=None), patch.dict(
             "os.environ", {}, clear=True
         ), patch("os.path.expanduser", return_value="/home/user"), patch(
-            "os.path.exists", side_effect=[False, False, False, False, True]
+            "flutter_scaffold.commands.doctor.os.path.exists",
+            make_exists_mock_for_path(
+                "/home/user/AppData/Local/Android/Sdk/platform-tools/adb.exe"
+            ),
         ):
             result = _find_adb()
             assert result is not None
@@ -772,9 +780,10 @@ class TestFindAdbEdgeCases:
         """从 PATH 目录直接找到 adb.exe"""
         with patch("shutil.which", return_value=None), patch.dict(
             "os.environ", {"PATH": "/custom/path:/other"}
-        ), patch("os.path.exists", side_effect=[False, True]), patch(
-            "os.path.join", return_value="/custom/path/adb.exe"
-        ):
+        ), patch(
+            "flutter_scaffold.commands.doctor.os.path.exists",
+            make_exists_mock_for_path("/custom/path/adb.exe"),
+        ), patch("os.path.join", return_value="/custom/path/adb.exe"):
             result = _find_adb()
             assert result == "/custom/path/adb.exe"
 
@@ -782,9 +791,10 @@ class TestFindAdbEdgeCases:
         """从 PATH 目录推断 platform-tools"""
         with patch("shutil.which", return_value=None), patch.dict(
             "os.environ", {"PATH": "/android/sdk:/other"}
-        ), patch("os.path.exists", side_effect=[False, False, True]), patch(
-            "os.path.join", side_effect=lambda *a: "/android/sdk/platform-tools/adb.exe"
-        ):
+        ), patch(
+            "flutter_scaffold.commands.doctor.os.path.exists",
+            make_exists_mock_for_path("/android/sdk/platform-tools/adb.exe"),
+        ), patch("os.path.join", side_effect=lambda *a: "/android/sdk/platform-tools/adb.exe"):
             result = _find_adb()
             assert result == "/android/sdk/platform-tools/adb.exe"
 
@@ -792,7 +802,10 @@ class TestFindAdbEdgeCases:
         """从 SDK 目录名推断"""
         with patch("shutil.which", return_value=None), patch.dict(
             "os.environ", {"PATH": "/custom/android-sdk:/other"}
-        ), patch("os.path.exists", side_effect=[False, False, False, False, True]), patch(
+        ), patch(
+            "flutter_scaffold.commands.doctor.os.path.exists",
+            make_exists_mock_for_path("/custom/android-sdk/platform-tools/adb.exe"),
+        ), patch(
             "os.path.join",
             side_effect=lambda *a: "/custom/android-sdk/platform-tools/adb.exe",
         ), patch("os.path.basename", return_value="android-sdk"):
@@ -818,7 +831,8 @@ class TestFindFlutterPathEnv:
     def test_find_flutter_from_path_env(self):
         """从 PATH 环境变量查找 (覆盖第 332 行)"""
         with patch("shutil.which", return_value=None), patch(
-            "os.path.exists", side_effect=[False] * 7 + [True]
+            "flutter_scaffold.commands.doctor.os.path.exists",
+            make_exists_mock_for_path("/flutter/path/flutter.bat"),
         ), patch.dict("os.environ", {"PATH": "/flutter/path:/other"}), patch(
             "os.path.join", side_effect=lambda *a: "/flutter/path/flutter.bat"
         ):

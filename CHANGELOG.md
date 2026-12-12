@@ -17,6 +17,24 @@
 
 ---
 
+## [1.3.0] - 2026-12-11
+
+### Fixed
+- P0-预存失败修复专项：修复 69 个预存测试失败
+- 统一 Mock 基础设施 (`tests/mock_helpers.py`, `tests/conftest.py`)
+- Doctor 模块核心修复：_find_adb/_find_flutter mock 策略重构
+- Icons 模块修复：PIL mock 注入法解决 Pillow 缺失环境
+- changelog_gen 脚本：Windows/MSYS2 git 命令兼容性 (bash -c)
+- Typer CLI 兼容性：Click 8.1+ 短标志移除、版本标志预处理
+- Core Constants：跨平台语言检测 mock 修复、版本号同步
+
+### Changed
+- Click 8.0.4 降级兼容 Typer 0.9.0
+- Click 8.x Parameter.make_metavar 自适应补丁
+- Typer 版本标志预处理 (--ver) 在 main.py 前置处理
+
+---
+
 ## [1.2.0] - 2026-11-30
 
 ### Added

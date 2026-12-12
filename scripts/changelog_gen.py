@@ -10,6 +10,7 @@
 """
 
 import re
+import shutil
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -17,6 +18,32 @@ from datetime import datetime
 from enum import Enum
 from pathlib import Path
 from typing import List, Optional
+
+
+_REPO_ROOT = Path(__file__).parent.parent
+
+
+def _run_git(cmd_args: list[str]) -> subprocess.CompletedProcess:
+    """在 bash 中运行 git 命令（解决 Windows/MSYS2 环境下的路径问题）"""
+    # 使用单引号包裹整个命令防止 bash 解释特殊字符
+    # 但需要处理参数中的单引号
+    quoted_args = []
+    for arg in cmd_args:
+        if "'" in arg:
+            # 包含单引号的参数，用双引号包裹并转义内部双引号
+            quoted_args.append('"' + arg.replace('"', '\\"') + '"')
+        else:
+            quoted_args.append("'" + arg + "'")
+    cmd_str = "git " + " ".join(quoted_args)
+    cmd = ["bash", "-c", cmd_str]
+    return subprocess.run(
+        cmd,
+        capture_output=True,
+        encoding="utf-8",
+        errors="ignore",
+        cwd=_REPO_ROOT,
+        check=False,
+    )
 
 
 class CommitType(Enum):
@@ -111,20 +138,18 @@ def parse_commit_message(message: str) -> Optional[Commit]:
 
 def get_git_log(since: Optional[str] = None, until: Optional[str] = None) -> List[Commit]:
     """获取 git log 并解析为 Commit 对象列表"""
-    cmd = ["git", "log", "--pretty=format:%H|%ad|%s|%b", "--date=short", "--no-merges"]
+    cmd_args = [
+        "log",
+        "--pretty=format:%H|%ad|%s|%b",
+        "--date=short",
+        "--no-merges",
+    ]
     if since:
-        cmd.append(f"{since}..HEAD")
+        cmd_args.append(f"{since}..HEAD")
     if until:
-        cmd[-1] = f"{since}..{until}" if since else f"HEAD..{until}"
+        cmd_args[-1] = f"{since}..{until}" if since else f"HEAD..{until}"
 
-    result = subprocess.run(
-        cmd,
-        capture_output=True,
-        encoding="utf-8",
-        errors="ignore",
-        cwd=Path(__file__).parent.parent,
-        check=False,
-    )
+    result = _run_git(cmd_args)
     if result.returncode != 0:
         raise RuntimeError(f"git log 失败: {result.stderr}")  # noqa: TRY003
 
@@ -154,14 +179,7 @@ def get_git_log(since: Optional[str] = None, until: Optional[str] = None) -> Lis
 
 def get_version_tags() -> List[tuple]:
     """获取版本标签及其日期"""
-    result = subprocess.run(
-        ["git", "tag", "-l", "v*", "--sort=-v:refname"],
-        capture_output=True,
-        encoding="utf-8",
-        errors="ignore",
-        cwd=Path(__file__).parent.parent,
-        check=False,
-    )
+    result = _run_git(["tag", "-l", "v*", "--sort=-v:refname"])
     if result.returncode != 0:
         return []
 
@@ -171,14 +189,7 @@ def get_version_tags() -> List[tuple]:
         if not tag:
             continue
         # 获取标签日期
-        date_result = subprocess.run(
-            ["git", "log", "-1", "--format=%ad", "--date=short", tag],
-            capture_output=True,
-            encoding="utf-8",
-            errors="ignore",
-            cwd=Path(__file__).parent.parent,
-            check=False,
-        )
+        date_result = _run_git(["log", "-1", "--format=%ad", "--date=short", tag])
         date = (date_result.stdout or "").strip() if date_result.returncode == 0 else ""
         tags.append((tag, date))
     return tags

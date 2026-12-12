@@ -299,6 +299,8 @@ def run_cmd(
     env = os.environ.copy()
     env["PYTHONIOENCODING"] = "utf-8"
     env["PYTHONUTF8"] = "1"
+    # 确保 pytest 能找到 flutter_scaffold 包
+    env["PYTHONPATH"] = str(ROOT / "src") + os.pathsep + env.get("PYTHONPATH", "")
 
     # Python 子进程：插入 -X utf8 强制 UTF-8 模式
     if cmd and ("python" in cmd[0].lower() or cmd[0].endswith(".py")):

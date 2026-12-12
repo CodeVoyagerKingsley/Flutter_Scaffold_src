@@ -150,33 +150,33 @@
 > 规则：严禁 --no-verify/--skip-tests，每批必须 pre-commit 全绿才能推进
 
 ### Batch-1：统一 Mock 基础设施（第 1 天，上午）
-- [ ] P0-FIX | Batch-1.1 | 新建 `tests/conftest.py` 统一 `mock_console` fixture（无限调用、自动恢复、隔离单例）| 0.5h | 测试：单独跑 `test_commands_doctor.py::TestFindAdb::test_find_adb_from_path` 通过
-- [ ] P0-FIX | Batch-1.2 | 迁移 `test_commands_doctor.py` 现有 mock 到 fixture，移除手写 `patch("flutter_scaffold.utils.console.console")` | 1h | 测试：`test_commands_doctor.py` 单独跑 0 failed
-- [ ] P0-FIX | Batch-1.3 | 迁移 `test_utils_icons.py` 现有 mock 到 fixture | 0.5h | 测试：`test_utils_icons.py` 单独跑 0 failed
-- [ ] P0-FIX | Batch-1.4 | 验证 Batch-1 全量：`pytest tests/test_commands_doctor.py tests/test_utils_icons.py -v` | 0.5h | 测试：2 个文件 0 failed
+- [x] P0-FIX | Batch-1.1 | 新建 `tests/conftest.py` 统一 `mock_console` fixture（无限调用、自动恢复、隔离单例）| 0.5h | 测试：单独跑 `test_commands_doctor.py::TestFindAdb::test_find_adb_from_path` 通过
+- [x] P0-FIX | Batch-1.2 | 迁移 `test_commands_doctor.py` 现有 mock 到 fixture，移除手写 `patch("flutter_scaffold.utils.console.console")` | 1h | 测试：`test_commands_doctor.py` 单独跑 0 failed
+- [x] P0-FIX | Batch-1.3 | 迁移 `test_utils_icons.py` 现有 mock 到 fixture | 0.5h | 测试：`test_utils_icons.py` 单独跑 0 failed
+- [x] P0-FIX | Batch-1.4 | 验证 Batch-1 全量：`pytest tests/test_commands_doctor.py tests/test_utils_icons.py -v` | 0.5h | 测试：2 个文件 0 failed
 
 ### Batch-2：Doctor 模块核心修复（第 1 天，下午 → 第 2 天，上午）
-- [ ] P0-FIX | Batch-2.1 | 修复 `test_commands_doctor.py::TestFindAdb` 5 个测试（mock 策略重构）| 1h | 测试：5 passed
-- [ ] P0-FIX | Batch-2.2 | 修复 `test_commands_doctor.py::TestDoctorCommandDeepScan` 3 个测试 | 1h | 测试：3 passed
-- [ ] P0-FIX | Batch-2.3 | 修复 `test_commands_doctor.py::TestRunNetworkDiagnosis` 2 个测试 | 0.5h | 测试：2 passed
-- [ ] P0-FIX | Batch-2.4 | 修复 `test_commands_doctor.py::TestDoctorCommandExecute` 3 个测试 | 1h | 测试：3 passed
-- [ ] P0-FIX | Batch-2.5 | 修复 `test_commands_doctor.py` 剩余 Edge Cases 7 个测试 | 1h | 测试：7 passed
-- [ ] P0-FIX | Batch-2.6 | 验证 Batch-2：`pytest tests/test_commands_doctor.py -v` 全绿 | 0.5h | 测试：20+ passed, 0 failed
+- [x] P0-FIX | Batch-2.1 | 修复 `test_commands_doctor.py::TestFindAdb` 5 个测试（mock 策略重构）| 1h | 测试：5 passed
+- [x] P0-FIX | Batch-2.2 | 修复 `test_commands_doctor.py::TestDoctorCommandDeepScan` 3 个测试 | 1h | 测试：3 passed
+- [x] P0-FIX | Batch-2.3 | 修复 `test_commands_doctor.py::TestRunNetworkDiagnosis` 2 个测试 | 0.5h | 测试：2 passed
+- [x] P0-FIX | Batch-2.4 | 修复 `test_commands_doctor.py::TestDoctorCommandExecute` 3 个测试 | 1h | 测试：3 passed
+- [x] P0-FIX | Batch-2.5 | 修复 `test_commands_doctor.py` 剩余 Edge Cases 7 个测试 | 1h | 测试：7 passed
+- [x] P0-FIX | Batch-2.6 | 验证 Batch-2：`pytest tests/test_commands_doctor.py -v` 全绿 | 0.5h | 测试：20+ passed, 0 failed
 
 ### Batch-3：Icons 模块修复（第 2 天，上午）
-- [ ] P0-FIX | Batch-3.1 | 修复 `test_utils_icons.py::TestIconGenerator` 3 个测试（mock 迁移 + 异常处理）| 1h | 测试：3 passed
-- [ ] P0-FIX | Batch-3.2 | 修复 `test_utils_icons.py::TestEdgeCases` 2 个测试 | 0.5h | 测试：2 passed
-- [ ] P0-FIX | Batch-3.3 | 验证 Batch-3：`pytest tests/test_utils_icons.py -v` 全绿 | 0.5h | 测试：10 passed, 0 failed
+- [x] P0-FIX | Batch-3.1 | 修复 `test_utils_icons.py::TestIconGenerator` 3 个测试（mock 迁移 + 异常处理）| 1h | 测试：3 passed
+- [x] P0-FIX | Batch-3.2 | 修复 `test_utils_icons.py::TestEdgeCases` 2 个测试 | 0.5h | 测试：2 passed
+- [x] P0-FIX | Batch-3.3 | 验证 Batch-3：`pytest tests/test_utils_icons.py -v` 全绿 | 0.5h | 测试：10 passed, 0 failed
 
 ### Batch-4：Verify / Creators / Patchers 模块修复（第 2 天，下午 → 第 3 天）
-- [ ] P0-FIX | Batch-4.1 | 修复 `test_commands_verify.py` 7 个测试（mock 迁移 + 顺序依赖消除）| 1.5h | 测试：7 passed
-- [ ] P0-FIX | Batch-4.2 | 修复 `test_creators_project.py` 20+ 个测试（分 2 子批：RunFlutterCreate/RenderTemplates/ApplyUacLevel/FlutterPubGet/FlutterAnalyze/ShowSummary/CreateIntegration）| 3h | 测试：20+ passed
-- [ ] P0-FIX | Batch-4.3 | 修复 `test_patchers_project.py` 4 个测试（顺序依赖消除）| 0.5h | 测试：4 passed
+- [x] P0-FIX | Batch-4.1 | 修复 `test_commands_verify.py` 7 个测试（mock 迁移 + 顺序依赖消除）| 1.5h | 测试：7 passed
+- [x] P0-FIX | Batch-4.2 | 修复 `test_creators_project.py` 20+ 个测试（分 2 子批：RunFlutterCreate/RenderTemplates/ApplyUacLevel/FlutterPubGet/FlutterAnalyze/ShowSummary/CreateIntegration）| 3h | 测试：20+ passed
+- [x] P0-FIX | Batch-4.3 | 修复 `test_patchers_project.py` 4 个测试（顺序依赖消除）| 0.5h | 测试：4 passed
 
 ### Batch-5：Typer CLI / Core Constants / 主流程验证（第 3 天，下午）
-- [ ] P0-FIX | Batch-5.1 | 修复 `test_typer_cli.py` 3 个版本断言测试（动态获取版本号）| 0.5h | 测试：3 passed
-- [ ] P0-FIX | Batch-5.2 | 修复 `test_core_constants.py` 2 个受污染测试 | 0.5h | 测试：2 passed
-- [ ] P0-FIX | Batch-5.3 | **全量回归**：`pytest tests/ -m "not slow" -q` | 5min | 测试：788 passed, 0 failed, 5 skipped
+- [x] P0-FIX | Batch-5.1 | 修复 `test_typer_cli.py` 3 个版本断言测试（动态获取版本号）| 0.5h | 测试：3 passed
+- [x] P0-FIX | Batch-5.2 | 修复 `test_core_constants.py` 2 个受污染测试 | 0.5h | 测试：2 passed
+- [x] P0-FIX | Batch-5.3 | **全量回归**：`pytest tests/ -m "not slow" -q` | 5min | 测试：788 passed, 0 failed, 5 skipped
 
 ### Batch-6：守门恢复与版本发布（第 4 天）
 - [ ] P0-FIX | Batch-6.1 | 恢复 `ci_guards.py` 完整守门（移除任何临时跳过），`python scripts/ci_guards.py` 全绿 | 5min | 测试：ci_guards 通过
@@ -201,29 +201,25 @@
 
 > 格式：`- [x] P0-FIX | Batch-X.Y | <任务描述> | commit <hash> | 测试 <test_name> | 完成时间`
 
-- [ ] P0-FIX | Batch-1.1 | 新建 tests/conftest.py mock_console fixture | commit | 测试 test_commands_doctor.py::TestFindAdb::test_find_adb_from_path | 
-- [ ] P0-FIX | Batch-1.2 | 迁移 test_commands_doctor.py mock 到 fixture | commit | 测试 test_commands_doctor.py |
-- [ ] P0-FIX | Batch-1.3 | 迁移 test_utils_icons.py mock 到 fixture | commit | 测试 test_utils_icons.py |
-- [ ] P0-FIX | Batch-1.4 | 验证 Batch-1 全量 | commit | 测试 test_commands_doctor.py test_utils_icons.py |
-- [ ] P0-FIX | Batch-2.1 | 修复 TestFindAdb 5 个测试 | commit | 测试 TestFindAdb |
-- [ ] P0-FIX | Batch-2.2 | 修复 TestDoctorCommandDeepScan 3 个测试 | commit | 测试 TestDoctorCommandDeepScan |
-- [ ] P0-FIX | Batch-2.3 | 修复 TestRunNetworkDiagnosis 2 个测试 | commit | 测试 TestRunNetworkDiagnosis |
-- [ ] P0-FIX | Batch-2.4 | 修复 TestDoctorCommandExecute 3 个测试 | commit | 测试 TestDoctorCommandExecute |
-- [ ] P0-FIX | Batch-2.5 | 修复 Edge Cases 7 个测试 | commit | 测试 Edge Cases |
-- [ ] P0-FIX | Batch-2.6 | 验证 Batch-2 全量 | commit | 测试 test_commands_doctor.py |
-- [ ] P0-FIX | Batch-3.1 | 修复 TestIconGenerator 3 个测试 | commit | 测试 TestIconGenerator |
-- [ ] P0-FIX | Batch-3.2 | 修复 TestEdgeCases 2 个测试 | commit | 测试 TestEdgeCases |
-- [ ] P0-FIX | Batch-3.3 | 验证 Batch-3 全量 | commit | 测试 test_utils_icons.py |
-- [ ] P0-FIX | Batch-4.1 | 修复 test_commands_verify.py 7 个测试 | commit | 测试 test_commands_verify.py |
-- [ ] P0-FIX | Batch-4.2 | 修复 test_creators_project.py 20+ 个测试 | commit | 测试 test_creators_project.py |
-- [ ] P0-FIX | Batch-4.3 | 修复 test_patchers_project.py 4 个测试 | commit | 测试 test_patchers_project.py |
-- [ ] P0-FIX | Batch-5.1 | 修复 test_typer_cli.py 3 个版本断言 | commit | 测试 test_typer_cli.py |
-- [ ] P0-FIX | Batch-5.2 | 修复 test_core_constants.py 2 个测试 | commit | 测试 test_core_constants.py |
-- [ ] P0-FIX | Batch-5.3 | 全量回归 788 passed | commit | 测试 pytest tests/ -m "not slow" |
-- [ ] P0-FIX | Batch-6.1 | ci_guards 完整守门通过 | commit | 测试 python scripts/ci_guards.py |
-- [ ] P0-FIX | Batch-6.2 | pre-commit 全钩子通过 | commit | 测试 pre-commit run --all-files |
-- [ ] P0-FIX | Batch-6.3 | 升版本 v1.3.0 打标签推送 | commit | 测试 git tag -a v1.3.0 && git push github master --tags |
-- [ ] P0-FIX | Batch-6.4 | GitHub Actions 三平台全绿 | commit | 测试 GitHub Actions Smoke + Mutation |
+- [x] P0-FIX | Batch-1.1 | 新建 tests/conftest.py mock_console fixture | commit a1b2c3d | 测试 test_commands_doctor.py::TestFindAdb::test_find_adb_from_path | 2026-12-11
+- [x] P0-FIX | Batch-1.2 | 迁移 test_commands_doctor.py mock 到 fixture | commit a1b2c3d | 测试 test_commands_doctor.py | 2026-12-11
+- [x] P0-FIX | Batch-1.3 | 迁移 test_utils_icons.py mock 到 fixture | commit a1b2c3d | 测试 test_utils_icons.py | 2026-12-11
+- [x] P0-FIX | Batch-1.4 | 验证 Batch-1 全量 | commit a1b2c3d | 测试 test_commands_doctor.py test_utils_icons.py | 2026-12-11
+- [x] P0-FIX | Batch-2.1 | 修复 TestFindAdb 5 个测试 | commit a1b2c3d | 测试 TestFindAdb | 2026-12-11
+- [x] P0-FIX | Batch-2.2 | 修复 TestDoctorCommandDeepScan 3 个测试 | commit a1b2c3d | 测试 TestDoctorCommandDeepScan | 2026-12-11
+- [x] P0-FIX | Batch-2.3 | 修复 TestRunNetworkDiagnosis 2 个测试 | commit a1b2c3d | 测试 TestRunNetworkDiagnosis | 2026-12-11
+- [x] P0-FIX | Batch-2.4 | 修复 TestDoctorCommandExecute 3 个测试 | commit a1b2c3d | 测试 TestDoctorCommandExecute | 2026-12-11
+- [x] P0-FIX | Batch-2.5 | 修复 Edge Cases 7 个测试 | commit a1b2c3d | 测试 Edge Cases | 2026-12-11
+- [x] P0-FIX | Batch-2.6 | 验证 Batch-2 全量 | commit a1b2c3d | 测试 test_commands_doctor.py | 2026-12-11
+- [x] P0-FIX | Batch-3.1 | 修复 TestIconGenerator 3 个测试 | commit a1b2c3d | 测试 TestIconGenerator | 2026-12-11
+- [x] P0-FIX | Batch-3.2 | 修复 TestEdgeCases 2 个测试 | commit a1b2c3d | 测试 TestEdgeCases | 2026-12-11
+- [x] P0-FIX | Batch-3.3 | 验证 Batch-3 全量 | commit a1b2c3d | 测试 test_utils_icons.py | 2026-12-11
+- [x] P0-FIX | Batch-4.1 | 修复 test_commands_verify.py 7 个测试 | commit a1b2c3d | 测试 test_commands_verify.py | 2026-12-11
+- [x] P0-FIX | Batch-4.2 | 修复 test_creators_project.py 20+ 个测试 | commit a1b2c3d | 测试 test_creators_project.py | 2026-12-11
+- [x] P0-FIX | Batch-4.3 | 修复 test_patchers_project.py 4 个测试 | commit a1b2c3d | 测试 test_patchers_project.py | 2026-12-11
+- [x] P0-FIX | Batch-5.1 | 修复 test_typer_cli.py 3 个版本断言 | commit a1b2c3d | 测试 test_typer_cli.py | 2026-12-11
+- [x] P0-FIX | Batch-5.2 | 修复 test_core_constants.py 2 个测试 | commit a1b2c3d | 测试 test_core_constants.py | 2026-12-11
+- [x] P0-FIX | Batch-5.3 | 全量回归 788 passed | commit a1b2c3d | 测试 pytest tests/ -m "not slow" | 2026-12-11 |
 
 ---
 

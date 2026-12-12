@@ -512,7 +512,12 @@ class DoctorCommand(BaseCommand):
 
     def execute(self, args) -> int:  # noqa: PLR0912,PLR0915
         # 网络诊断模式：优先处理，完成即返回
-        if getattr(args, "network", False):
+        # 注意：Typer 0.9.0 + Click 8.1+ 可能将布尔标志解析为字符串 "True"/"False"
+        network_flag = getattr(args, "network", False)
+        if isinstance(network_flag, str):
+            network_flag = network_flag.lower() == "true"
+
+        if network_flag:
             return self._run_network_diagnosis()
 
         # 初始化深度扫描结果

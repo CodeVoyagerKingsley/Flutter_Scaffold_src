@@ -17,7 +17,7 @@ __author__ = ""
 # 配置文件路径：~/.flutter_scaffold/config.yaml
 def _get_config_path() -> Path:
     home = Path.home()
-    config_dir = home / ".flutter_scaffold"
+    config_dir = home / ""
     config_dir.mkdir(parents=True, exist_ok=True)
     return config_dir / "config.yaml"
 

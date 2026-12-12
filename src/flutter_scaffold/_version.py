@@ -6,7 +6,7 @@ import pathlib
 
 _VERSION_FILE = pathlib.Path(__file__).parent.parent.parent / "version.txt"
 __version__ = (
-    _VERSION_FILE.read_text(encoding="utf-8").strip() if _VERSION_FILE.exists() else "1.2.0"
+    _VERSION_FILE.read_text(encoding="utf-8").strip() if _VERSION_FILE.exists() else "1.3.0"
 )
 __version_tuple__ = tuple(map(int, __version__.split(".")))
 __version_info__ = (*__version_tuple__, "final", 0)  # PEP 440 兼容

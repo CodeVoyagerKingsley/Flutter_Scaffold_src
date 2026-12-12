@@ -6,6 +6,7 @@
 任何行为回归必须导致测试失败。
 """
 
+import os
 import subprocess
 import sys
 import pytest
@@ -13,11 +14,14 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).parent.parent
-CLI = ["flutter_scaffold"]
+SRC = ROOT / "src"
+CLI = [sys.executable, "-m", "flutter_scaffold"]
 
 
 def run_cli(args: list[str], timeout: int = 30) -> subprocess.CompletedProcess:
     """运行 CLI 并捕获 stdout/stderr"""
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(SRC) + os.pathsep + env.get("PYTHONPATH", "")
     return subprocess.run(
         CLI + args,
         cwd=ROOT,
@@ -27,6 +31,7 @@ def run_cli(args: list[str], timeout: int = 30) -> subprocess.CompletedProcess:
         errors="replace",
         timeout=timeout,
         check=False,
+        env=env,
     )
 
 
@@ -45,15 +50,15 @@ def normalize_output(text: str) -> str:
 # 版本号 - 必须精确匹配
 # ============================================================
 def test_version_exact():
-    result = run_cli(["-v"])
+    result = run_cli(["--version"])
     assert result.returncode == 0, f"stderr: {result.stderr}"
-    assert "flutter_scaffold 1.2.0" in normalize_output(result.stdout).strip()
+    assert "flutter_scaffold 1.3.0" in normalize_output(result.stdout).strip()
 
 
 def test_version_long():
     result = run_cli(["--version"])
     assert result.returncode == 0
-    assert "flutter_scaffold 1.2.0" in normalize_output(result.stdout).strip()
+    assert "flutter_scaffold 1.3.0" in normalize_output(result.stdout).strip()
 
 
 # ============================================================
@@ -289,10 +294,12 @@ def test_create_default_template_is_base_mvvm():
 
 
 def test_version_consistent_across_commands():
-    # create 有 --version 默认值 1.0.0+1
+    # create 有 --app-version 默认值
+    from flutter_scaffold.core.constants import __version__
+
     result = run_cli(["create", "--help"])
     out = normalize_output(result.stdout)
-    assert "1.0.0+1" in out or "1.2.0" in out
+    assert __version__ in out
     # 其他命令无版本默认值，跳过
 
 

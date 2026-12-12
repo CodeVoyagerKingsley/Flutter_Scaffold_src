@@ -133,7 +133,9 @@ class TestDetectSystemLanguage:
             assert _detect_system_language() == "en"
 
     def test_unknown_os_defaults_en(self):
-        with patch("sys.platform", "freebsd"), patch("os.name", "freebsd"):
+        with patch("flutter_scaffold.core.constants.os.name", "freebsd"), patch.dict(
+            "os.environ", {"LANG": ""}, clear=True
+        ):
             assert _detect_system_language() == "en"
 
 
@@ -197,7 +199,7 @@ class TestGetLangDict:
 
 class TestVersionAndAuthor:
     def test_version(self):
-        assert __version__ == "1.2.0"
+        assert __version__ == "1.3.0"
 
     def test_author(self):
         assert isinstance(__author__, str)
