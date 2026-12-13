@@ -33,6 +33,8 @@ dependencies = [
     "cfonts>=1.5.0",
     "typer>=0.9.0",
     "jinja2>=3.0.0",
+    # CLI 按 click 8.0.x 行为开发并验证；8.1+ 的 flag 校验会破坏 --version 等
+    "click>=8.0,<8.1",
 ]
 keywords = ["flutter", "scaffold", "mvvm", "code-generator", "scaffolding"]
 
@@ -87,6 +89,11 @@ extend-exclude = '''
 [tool.ruff]
 line-length = 100
 target-version = "py38"
+
+[tool.ruff.format]
+# 钉死 LF：ruff-format 默认 "auto" 会跟随文件主导行尾，与 mixed-line-ending 钩子
+# (--fix=lf) 形成 CRLF<->LF 无限打架（NEVER-044 的另一半根因）
+line-ending = "lf"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "W", "UP", "B", "C4", "SIM", "T20", "TCH", "PTH", "PL", "TRY", "NPY", "RUF", "PERF", "ARG", "ASYNC", "PIE", "TID", "RET", "ERA", "C", "D", "DTZ", "DJ", "EXE", "ISC", "LOG", "N", "PD", "PT", "RSE", "S", "SLF", "SLOT", "YTT"]

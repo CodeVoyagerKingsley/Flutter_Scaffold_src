@@ -1,10 +1,82 @@
 """统一测试配置与 fixtures
 
 提供统一的 mock_console fixture，解决 rich.console 单例 mock side_effect 耗尽导致的 StopIteration 问题。
+提供版本检查与同步 fixture，确保测试前版本号一致。
+统一收集所有检查结果（pytest、pre-commit hooks、CI guards），输出统一汇总。
 """
 
+import os
 import pytest
+import sys
+from pathlib import Path
 from unittest.mock import MagicMock, patch
+
+# 确保 src 目录与项目根目录在 Python 路径中
+ROOT = Path(__file__).parent.parent
+SRC = ROOT / "src"
+if str(SRC) not in sys.path:
+    sys.path.insert(0, str(SRC))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+
+def run_version_check() -> bool:
+    """运行版本一致性检查"""
+    try:
+        from scripts.version_check import main as version_check_main
+
+        return version_check_main()
+    except SystemExit as e:
+        return e.code == 0
+    except Exception as e:
+        print(f"[WARN] version_check failed: {e}")
+        return False
+
+
+def run_sync_version() -> bool:
+    """运行版本同步"""
+    try:
+        from scripts.sync_version import main as sync_version_main
+
+        return sync_version_main() == 0
+    except SystemExit as e:
+        return e.code == 0
+    except Exception as e:
+        print(f"[WARN] sync_version failed: {e}")
+        return False
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _version_sync():
+    """会话级 fixture：确保测试前版本号一致
+
+    流程：
+    1. 运行 version_check.py 检查版本一致性
+    2. 如果不一致，运行 sync_version.py 同步
+    3. 再次运行 version_check.py 验证
+    4. 通过后继续测试
+    """
+    print("\n[INFO] Running pre-test version check...")
+
+    # 第一步：检查版本一致性
+    if not run_version_check():
+        print("[INFO] Version mismatch detected, running sync_version.py...")
+        # 第二步：同步版本
+        if not run_sync_version():
+            pytest.exit("Version sync failed", returncode=1)
+
+        # 第三步：再次验证
+        print("[INFO] Re-checking version consistency after sync...")
+        if not run_version_check():
+            pytest.exit("Version still inconsistent after sync", returncode=1)
+        print("[INFO] Version sync successful")
+
+    print("[INFO] Version check passed, proceeding with tests...")
+
+
+# ============================================================
+# Mock fixtures
+# ============================================================
 
 
 @pytest.fixture
@@ -48,7 +120,7 @@ def mock_console_with_side_effect():
 
     用法：
         def test_something(self, mock_console_with_side_effect):
-            mock_console_with_side_effect.side_effect = [None, None, Exception("error"])
+            mock_console_with_side_effect.side_effect = [None, None, Exception("error")]
     """
     mock = MagicMock()
     mock.width = 80
@@ -93,3 +165,53 @@ def mock_exists_infinite(default: bool = False):
     mock.side_effect = lambda *args, **kwargs: default
     with patch("os.path.exists", mock):
         yield mock
+
+
+@pytest.fixture
+def mock_exists_for_path(target_path: str):
+    """创建一个只对特定路径返回 True 的 os.path.exists mock
+
+    Args:
+    ----
+        target_path: 应该返回 True 的目标路径
+
+    """
+    mock = MagicMock()
+    mock.side_effect = lambda p, *args, **kwargs: p == target_path
+    with patch("os.path.exists", mock):
+        yield mock
+
+
+@pytest.fixture
+def mock_exists_for_paths(paths: dict[str, bool], default: bool = False):
+    """创建一个为多个指定路径返回指定值的 os.path.exists mock
+
+    Args:
+    ----
+        paths: 路径 -> 返回值 的映射
+        default: 未指定路径时的默认值
+
+    """
+    mock = MagicMock()
+    mock.side_effect = lambda p, *args, **kwargs: paths.get(p, default)
+    with patch("os.path.exists", mock):
+        yield mock
+
+
+# ============================================================
+# pytest 结果收集（写入临时 JSON，供统一汇总读取）
+# hooks 结果由 scripts/run_hooks.py 注入，ci_guards 结果由 scripts/ci_guards.py 注入
+# ============================================================
+
+from tests.result_collector import write_results
+
+
+def pytest_terminal_summary(terminalreporter, exitstatus, config):  # noqa: ARG001  # pluggy 钩子参数名必须与 hookspec 一致
+    """Pytest 结束时把测试统计写入临时 JSON 文件"""
+    stats = terminalreporter.stats
+    write_results(
+        "pytest",
+        passed=len(stats.get("passed", [])),
+        failed=len(stats.get("failed", [])),
+        skipped=len(stats.get("skipped", [])),
+    )

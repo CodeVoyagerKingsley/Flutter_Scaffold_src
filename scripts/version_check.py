@@ -79,7 +79,7 @@ def main():
     checks = [
         {
             "file": ROOT / "pyproject.toml",
-            "getter": lambda f: "1.2.0"
+            "getter": lambda f, c=canonical: c
             if (
                 'dynamic = ["version"]' in f.read_text(encoding="utf-8")
                 and 'file = "version.txt"' in f.read_text(encoding="utf-8")

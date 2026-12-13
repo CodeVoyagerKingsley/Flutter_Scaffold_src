@@ -37,6 +37,11 @@ SRC_ROOT = ROOT / "src" / "flutter_scaffold"
 SPEC_DIR = ROOT / "Spec"
 PLANS_DIR = ROOT / "Spec" / "plans"
 
+# 统一结果收集：各检查结果写入临时 JSON；全局汇总只由最外层入口（run_hooks.py）打印，
+# 内层进程打印汇总必然读到陈旧的 hooks 数据（commit 场景无人写入），故此处只写不读
+sys.path.insert(0, str(ROOT))
+from tests.result_collector import write_results
+
 # ===================== 严格配置：零容忍 =====================
 STRICT_MODE = True  # 零容忍模式：任何违规直接退出码 1
 
@@ -611,30 +616,57 @@ def main() -> int:
     print("CI 守门统一入口 - 严格模式")
     print("=" * 60)
 
+    checks: list[tuple[str, bool]] = []
+
+    def finish() -> int:
+        """把 ci_guards 检查结果写入临时 JSON，供统一汇总读取"""
+        write_results(
+            "ci_guards",
+            passed=sum(1 for _, ok in checks if ok),
+            failed=sum(1 for _, ok in checks if not ok),
+        )
+        return 0 if all(ok for _, ok in checks) else 1
+
     # 1. pytest 测试（可选跳过）
     if not args.skip_tests:
         print("\n=== [0/4] 运行 pytest 测试 ===")
         code, out, err = run_cmd([sys.executable, "-m", "pytest", "tests/", "-m", "not slow", "-q"])
+        checks.append(("pytest", code == 0))
         if code != 0:
             print("[FAIL] pytest 失败")
+            finish()
             return 1
         print("[OK] pytest 通过")
 
     # 1. gen_api_docs + git diff
-    if not check_gen_api_docs():
+    ok = check_gen_api_docs()
+    checks.append(("gen_api_docs", ok))
+    if not ok:
+        finish()
         return 1
 
     # 2. 版本一致性
-    if not check_version_consistency():
+    ok = check_version_consistency()
+    checks.append(("version_consistency", ok))
+    if not ok:
+        finish()
         return 1
 
     # 2. plan_lint
-    if not check_plan_lint():
+    ok = check_plan_lint()
+    checks.append(("plan_lint", ok))
+    if not ok:
+        finish()
         return 1
 
     # 3. 导出符号检查
-    if not check_exports():
+    ok = check_exports()
+    checks.append(("exports", ok))
+    if not ok:
+        finish()
         return 1
+
+    finish()
 
     print("\n" + "=" * 60)
     print("[OK] 所有 CI 守门检查通过")
@@ -646,4 +678,6 @@ if __name__ == "__main__":
     import tomllib
     import re
 
-    sys.exit(main())
+    code = main()
+    # 全局汇总只由最外层入口（run_hooks.py）打印；内层打印必然读到陈旧 hooks 数据
+    sys.exit(code)

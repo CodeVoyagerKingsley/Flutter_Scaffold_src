@@ -1,5 +1,9 @@
 # See https://pre-commit.com for more information
 # See https://pre-commit.com/hooks.html for more hooks
+# MSYS2 python + virtualenv 不兼容（bin/ vs Scripts/ 布局），
+# 远程钩子环境统一用原生 Windows python3.13 构建
+default_language_version:
+    python: python3.13
 repos:
   # 通用代码质量钩子
   - repo: https://github.com/pre-commit/pre-commit-hooks

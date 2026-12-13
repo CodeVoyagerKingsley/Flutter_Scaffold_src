@@ -275,13 +275,20 @@ class TestFindAdb:
 
     def test_find_adb_common_paths(self):
         """常见路径"""
+        expected_path = (
+            Path("/home/user")
+            / "AppData"
+            / "Local"
+            / "Android"
+            / "Sdk"
+            / "platform-tools"
+            / "adb.exe"
+        )
         with patch("shutil.which", return_value=None), patch.dict(
             "os.environ", {}, clear=True
         ), patch("os.path.expanduser", return_value="/home/user"), patch(
             "flutter_scaffold.commands.doctor.os.path.exists",
-            make_exists_mock_for_path(
-                "/home/user/AppData/Local/Android/Sdk/platform-tools/adb.exe"
-            ),
+            make_exists_mock_for_path(str(expected_path)),
         ):
             result = _find_adb()
             assert result is not None

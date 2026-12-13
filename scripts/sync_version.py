@@ -88,7 +88,7 @@ def sync_simple_targets(version: str, check_only: bool = False) -> bool:
                 print(f"[FAIL] {desc} 需要更新: {path}")
                 all_ok = False
             else:
-                path.write_text(new_content, encoding="utf-8")
+                path.write_text(new_content, encoding="utf-8", newline="\n")
                 print(f"[OK] 更新 {desc}: {path}")
         elif check_only:
             print(f"[OK] {desc} 已是最新: {path}")
@@ -163,7 +163,7 @@ def sync_changelog(
             print(f"[FAIL] CHANGELOG.md 需要更新")
             all_ok = False
         else:
-            path.write_text(new_content, encoding="utf-8")
+            path.write_text(new_content, encoding="utf-8", newline="\n")
             print(f"[OK] 更新 CHANGELOG.md")
     elif check_only:
         print(f"[OK] CHANGELOG.md 已是最新")
