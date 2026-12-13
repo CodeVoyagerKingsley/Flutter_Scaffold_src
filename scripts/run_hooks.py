@@ -29,17 +29,28 @@ REQUIRED_FILES = [
     "tests/result_collector.py",
 ]
 
-# L2a 自动修复型钩子：修改文件后首轮必 Failed（files were modified），重跑即绿
-AUTO_FIX_HOOKS = {
-    "trim trailing whitespace",
-    "fix end of files",
-    "mixed line ending",
-    "ruff",
-    "ruff-format",
-}
+# 钩子目录：输出解析得到的是「名称」（可能带中文后缀），复检重跑需要「ID」。
+# 顺序敏感：ruff-format 必须排在 ruff 之前，避免前缀误匹配。
+HOOK_CATALOG = [
+    # (名称前缀, hook_id, 类别)  类别: autofix=改文件后首轮必Failed / artifact=产物再生成 / none
+    ("trim trailing whitespace", "trailing-whitespace", "autofix"),
+    ("fix end of files", "end-of-file-fixer", "autofix"),
+    ("mixed line ending", "mixed-line-ending", "autofix"),
+    ("ruff-format", "ruff-format", "autofix"),
+    ("ruff", "ruff", "autofix"),
+    ("gen_api_docs", "gen-api-docs", "artifact"),
+    ("sync_version", "sync-version", "none"),
+    ("ci_guards", "ci-guards", "none"),
+]
 
-# L2b 产物再生成型钩子：守门对象是生成物（api_index.json），过期则重新生成后复检
-ARTIFACT_HOOKS = {"gen_api_docs"}
+
+def classify_hook(name: str) -> tuple[str | None, str]:
+    """按名称前缀分类钩子，返回 (hook_id, 类别)；未知钩子返回 (None, 'unknown')"""
+    for prefix, hook_id, category in HOOK_CATALOG:
+        if name == prefix or name.startswith(prefix):
+            return hook_id, category
+    return None, "unknown"
+
 
 # L3 人工指引：不可自愈失败 -> 指明下一步
 GUIDANCE = {
@@ -139,13 +150,17 @@ def _remind_untracked() -> None:
 
 
 def _guidance(failed_hooks: list[str]) -> None:
-    """L3 人工指引：不可自愈的失败，给出清晰的下一步"""
+    """L3 人工指引：不可自愈的失败，给出清晰的下一步（按名称前缀匹配指引）"""
     if not failed_hooks:
         return
     print("\n[L3-指引] 以下失败无法自动修复，需要人工处理:")
     for h in failed_hooks:
-        tip = GUIDANCE.get(h, "查看 pre-commit 输出中的文件与行号")
-        print(f"  - {h}:\n    {tip}")
+        tip = None
+        for prefix, text in GUIDANCE.items():
+            if h == prefix or h.startswith(prefix):
+                tip = text
+                break
+        print(f"  - {h}:\n    {tip or '查看 pre-commit 输出中的文件与行号'}")
     print("  参考: Spec/03-NEVER-RETRY.md（禁忌清单）与 Spec/log/ 最新流水账")
 
 
@@ -157,9 +172,9 @@ def main() -> int:
     # L1 钩子全量
     hook_results, _ = _run_pre_commit()
 
-    # L2a 自动修复：格式/行尾失败 -> fix_crlf 兜底 -> 只重跑失败钩子一次
+    # L2a 自动修复：格式/行尾失败 -> fix_crlf 兜底 -> 按钩子 ID 逐个复检一次
     failed_auto = sorted(
-        h for h, s in hook_results.items() if s == "Failed" and h in AUTO_FIX_HOOKS
+        h for h, s in hook_results.items() if s == "Failed" and classify_hook(h)[1] == "autofix"
     )
     if failed_auto:
         print(f"[L2-自愈] {', '.join(failed_auto)} 修改了文件，兜底纠正后复检...")
@@ -168,12 +183,13 @@ def main() -> int:
             cwd=ROOT,
             check=False,
         )
-        rerun, _ = _run_pre_commit(hooks=failed_auto)
+        rerun_ids = [classify_hook(h)[0] for h in failed_auto]
+        rerun, _ = _run_pre_commit(hooks=[i for i in rerun_ids if i])
         hook_results.update(rerun)
 
-    # L2b 产物再生成：gen_api_docs 过期 -> 重新生成 + git add + 复检一次
+    # L2b 产物再生成：gen_api_docs 过期 -> 重新生成 + git add + 按 ID 复检一次
     failed_artifact = sorted(
-        h for h, s in hook_results.items() if s == "Failed" and h in ARTIFACT_HOOKS
+        h for h, s in hook_results.items() if s == "Failed" and classify_hook(h)[1] == "artifact"
     )
     if failed_artifact:
         print(f"[L2-自愈] {', '.join(failed_artifact)} 产物过期，重新生成后复检...")
@@ -183,7 +199,8 @@ def main() -> int:
             check=False,
         )
         subprocess.run(["git", "add", "spec/docs/api_index.json"], cwd=ROOT, check=False)
-        rerun, _ = _run_pre_commit(hooks=failed_artifact)
+        rerun_ids = [classify_hook(h)[0] for h in failed_artifact]
+        rerun, _ = _run_pre_commit(hooks=[i for i in rerun_ids if i])
         hook_results.update(rerun)
 
     # L2c 终检兜底：管线运行期间外部进程（如 IDE 自动保存）可能写入 CRLF，
@@ -200,7 +217,7 @@ def main() -> int:
     if final_fix.stdout and "0 file(s) fixed" not in final_fix.stdout:
         print("[L2-终检] 运行期间检测到外部 CRLF 写入，已自动归一:")
         print(final_fix.stdout.rstrip())
-        rerun, _ = _run_pre_commit(hooks=["mixed line ending"])
+        rerun, _ = _run_pre_commit(hooks=["mixed-line-ending"])
         hook_results.update(rerun)
 
     # 注入 hooks 结果（治愈后的最终态）

@@ -97,7 +97,7 @@ def summarize() -> tuple[str, int]:
         d = read_results(section)
         stale = d["ts"] < SESSION_START
         if not _results_path(section).exists() or stale:
-            parts.append(f"{name}: not run")
+            parts.append(f"{name}: not collected")
             continue
         parts.append(f"{d['passed']} {label}passed")
         if d["failed"]:
@@ -108,12 +108,20 @@ def summarize() -> tuple[str, int]:
     return ", ".join(parts), total_failed
 
 
-def print_summary(stream=None) -> int:
-    """打印统一汇总，返回总失败数（供调用方决定退出码）"""
+def print_summary(stream=sys.stdout) -> int:
+    """打印统一汇总，返回总失败数（供调用方决定退出码）
+
+    默认写 stdout：与钩子自身的日志同缓冲区，保证汇总出现在输出末尾
+    （此前写 stderr 因无缓冲在被捕获时交错到中间）。
+    """
     line, total_failed = summarize()
-    out = stream if stream is not None else sys.stderr
+    out = stream if stream is not None else sys.stdout
     out.write(f"\n{'=' * 60}\nUNIFIED SUMMARY\n{line}\n")
     for section, _label in _SECTIONS:
+        d = read_results(section)
+        # 明细与计数同源同保鲜：陈旧 section 的明细一并跳过
+        if not _results_path(section).exists() or d["ts"] < SESSION_START:
+            continue
         for line_ in read_details(section):
             out.write(line_ + "\n")
     if total_failed > 0:

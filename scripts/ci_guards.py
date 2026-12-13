@@ -40,7 +40,7 @@ PLANS_DIR = ROOT / "Spec" / "plans"
 # 统一结果收集：各检查结果写入临时 JSON；全局汇总只由最外层入口（run_hooks.py）打印，
 # 内层进程打印汇总必然读到陈旧的 hooks 数据（commit 场景无人写入），故此处只写不读
 sys.path.insert(0, str(ROOT))
-from tests.result_collector import write_results
+from tests.result_collector import print_summary, write_results
 
 # ===================== 严格配置：零容忍 =====================
 STRICT_MODE = True  # 零容忍模式：任何违规直接退出码 1
@@ -679,5 +679,9 @@ if __name__ == "__main__":
     import re
 
     code = main()
-    # 全局汇总只由最外层入口（run_hooks.py）打印；内层打印必然读到陈旧 hooks 数据
+    # 末尾打印统一汇总（位置：[OK] 所有 CI 守门检查通过 之后）。
+    # 诚实性由 result_collector 时效戳保证：commit 场景 hooks 段无新鲜数据时
+    # 如实显示 not collected（钩子状态见上方 pre-commit 表），绝不冒充本次结果。
+    # 退出码只由自身检查决定，防止内外层循环投毒。
+    print_summary()
     sys.exit(code)
