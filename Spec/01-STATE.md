@@ -134,7 +134,9 @@
 88. **test_typer_cli 版本断言修复**：工作区 `constants.py` 被改坏（`__tool_name__ = ""`、`config_dir * "config.yaml"`），恢复 `"flutter_scaffold"` 与 `/` 运算符，`--version` 输出恢复 `flutter_scaffold 1.3.0`
 89. **commit 场景汇总诚实性修复**：`hooks_results.json` 仅由 run_hooks.py 入口更新，commit 时内层 ci_guards 打印汇总读到旧数据（实际 Failed 显示全绿）→ result_collector 增加进程级时效戳（SESSION_START + ts），早于会话起点一律显示 `not run`；内层 ci_guards 只写不读，全局汇总唯一出口 = 最外层 run_hooks.py
 90. **ruff 换行战争终结**：ruff-format 默认 `line-ending=auto` 跟随文件主导行尾，与 mixed-line-ending `--fix=lf` 形成 CRLF↔LF 无限打架 → `[tool.ruff.format] line-ending = "lf"` 钉死（字段必须在 format 子段，顶层报 unknown field）；`scripts/fix_crlf.py` 兜底纠正脚本落地
-91. **本地门禁分层化 L0-L4（run_hooks.py 门禁编排器）**：L0 前置检查（必要文件 + py_compile 语法）；L1 钩子全量；L2a 治愈循环（AUTO_FIX_HOOKS 白名单失败 → fix_crlf 兜底 → 逐个重跑）；L2b 产物再生成（gen_api_docs）；L2c 终检兜底（外部 IDE 写入 CRLF 也能自动归一，实时监控取证 12:20:36 翻转点锁定外部写入者）；L3 人工指引（ci_guards → --skip-tests / pytest -x）；L4 untracked 新文件提醒。CRLF 毒源结论：非代码写入，外部进程（IDE 自动保存）整文件重写
+91. **本地门禁分层化 L0-L4（run_hooks.py 门禁编排器）**：L0 前置检查（必要文件 + py_compile 语法）；L1 钩子全量；L2a 治愈循环（AUTO_FIX_HOOKS 白名单失败 → fix_crlf 兜底 → 逐个重跑）；L2b 产物再生成（gen_api_docs）；L2c 终检兜底（管线期间外部写入 CRLF 也能自动归一）；L3 人工指引（ci_guards → --skip-tests / pytest -x）；L4 untracked 新文件提醒。**CRLF 毒源结论更正（2026-12-14）**：经 Process Monitor 实锤，写入者是 `scripts/mutation_test.py`（变异写入与 finally 恢复均无 newline 参数），并非此前推测的 IDE 自动保存——见 #93
+92. **GitHub Actions 依赖冲突清剿 + typer 升级**：`click<8.1` 钉版与 mutmut（`click>=8.4.2`）ResolutionImpossible → 移除钉版，typer 0.9.0 升级 0.17.5（适配 click 8.2+，旧式双旗语法在 8.2+ 校验下非法，崩溃参数 `auto_deps`）；升级唤醒 `tests/test_core_constants.py` 的 `sys.modules["ctypes"]` 会话级污染（typer 0.17 急切 import rich，Windows 控制台探测拿假 ctypes）→ ctypes mock 作用域化（try/finally 还原）。终态：typer 0.17.5 + click 8.5.1 组合全量 782 passed
+93. **CRLF 幽灵写入者实锤与修复（Process Monitor）**：`scripts/mutation_test.py` 的 `test_single_mutation()` 变异写入与 finally 恢复均用无 `newline` 的 `write_text`，每轮恢复把 constants.py 整文件写回 CRLF（202 行），长周期循环造成多日间歇性投毒（此前被误判为 IDE 写入/ruff-format 对抗）。修复：两处 write_text `newline="\n"` + 删除重复写入块 + `run_fast_tests` timeout 60→600（原值低于全量测试 154s+，每个变异都会 TimeoutExpired 误报 SURVIVED）。配套：汇总结论三态化（OK/PARTIAL/FAILED，`not collected` 不再伪装成通过）、pytest 段附带 collected 规模防子集冒充
 
 ## 下一步计划
 

@@ -5,6 +5,7 @@
 统一收集所有检查结果（pytest、pre-commit hooks、CI guards），输出统一汇总。
 """
 
+import contextlib
 import os
 import pytest
 import sys
@@ -18,6 +19,19 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+
+# 会话级 UTF-8 强制：所有测试派生的子进程无论自身代码如何，stdio 均为 UTF-8，
+# 杜绝 GBK 字节混入 pytest 捕获流导致 snap() 解码崩溃（编码统一纪律的最后一环）
+os.environ.setdefault("PYTHONUTF8", "1")
+os.environ.setdefault("PYTHONIOENCODING", "utf-8")
+
+# 父进程自身的 stdio 也必须 UTF-8：pytest fd 捕获只重定向文件描述符，
+# sys.stdout 对象仍是 cp936 包装器——SafeConsole 写中文会产生 GBK 字节进捕获文件，
+# 之后的每次 snap() 按 UTF-8 读取即崩，引发全量 1501+ 连环 error（NEVER-048）
+for _stream in (sys.stdout, sys.stderr, sys.__stdout__, sys.__stderr__):
+    if hasattr(_stream, "reconfigure"):
+        with contextlib.suppress(Exception):
+            _stream.reconfigure(encoding="utf-8")
 
 
 def run_version_check() -> bool:
@@ -207,11 +221,16 @@ from tests.result_collector import write_results
 
 
 def pytest_terminal_summary(terminalreporter, exitstatus, config):  # noqa: ARG001  # pluggy 钩子参数名必须与 hookspec 一致
-    """Pytest 结束时把测试统计写入临时 JSON 文件"""
+    """Pytest 结束时把测试统计写入临时 JSON 文件（含规模 collected，防子集运行冒充全量）"""
     stats = terminalreporter.stats
+    passed = len(stats.get("passed", []))
+    failed = len(stats.get("failed", []))
+    skipped = len(stats.get("skipped", []))
+    errors = len(stats.get("error", []))
     write_results(
         "pytest",
-        passed=len(stats.get("passed", [])),
-        failed=len(stats.get("failed", [])),
-        skipped=len(stats.get("skipped", [])),
+        passed=passed,
+        failed=failed + errors,
+        skipped=skipped,
+        collected=passed + failed + skipped + errors,
     )

@@ -31,10 +31,10 @@ dependencies = [
     "pyyaml>=6.0",
     "pillow>=9.0.0",
     "cfonts>=1.5.0",
-    "typer>=0.9.0",
+    # typer 0.9 与 click>=8.2 不兼容（secondary_opts 校验），0.17+ 已适配；
+    # 钉测试过的版本段，避免解析器漂移到未验证组合
+    "typer>=0.17,<0.18",
     "jinja2>=3.0.0",
-    # CLI 按 click 8.0.x 行为开发并验证；8.1+ 的 flag 校验会破坏 --version 等
-    "click>=8.0,<8.1",
 ]
 keywords = ["flutter", "scaffold", "mvvm", "code-generator", "scaffolding"]
 

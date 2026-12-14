@@ -38,14 +38,15 @@ def _details_path(section: str) -> Path:
     return RESULTS_DIR / f"{section}_details.json"
 
 
-def write_results(
+def write_results(  # noqa: PLR0913  # 参数即各段语义字段，拆成配置对象反而降低可读性（ADR-022 记录式豁免）
     section: str,
     passed: int = 0,
     failed: int = 0,
     skipped: int = 0,
     details: list[str] | None = None,
+    collected: int | None = None,
 ) -> None:
-    """把某类检查结果写入临时 JSON 文件；details 为可选的明细行；附带写入时间戳"""
+    """把某类检查结果写入临时 JSON 文件；details 为可选明细行；collected 为可选运行规模"""
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     payload = {
         "passed": int(passed),
@@ -53,6 +54,8 @@ def write_results(
         "skipped": int(skipped),
         "ts": time.time(),
     }
+    if collected is not None:
+        payload["collected"] = int(collected)
     _results_path(section).write_text(json.dumps(payload), encoding="utf-8")
     if details is not None:
         _details_path(section).write_text(json.dumps(details, ensure_ascii=False), encoding="utf-8")
@@ -67,9 +70,10 @@ def read_results(section: str) -> dict:
             "failed": int(data.get("failed", 0)),
             "skipped": int(data.get("skipped", 0)),
             "ts": float(data.get("ts", 0)),
+            "collected": int(data["collected"]) if "collected" in data else None,
         }
     except Exception:
-        return {"passed": 0, "failed": 0, "skipped": 0, "ts": 0}
+        return {"passed": 0, "failed": 0, "skipped": 0, "ts": 0, "collected": None}
 
 
 def read_details(section: str) -> list[str]:
@@ -99,7 +103,8 @@ def summarize() -> tuple[str, int]:
         if not _results_path(section).exists() or stale:
             parts.append(f"{name}: not collected")
             continue
-        parts.append(f"{d['passed']} {label}passed")
+        scale = f" (of {d['collected']})" if d.get("collected") else ""
+        parts.append(f"{d['passed']} {label}passed{scale}")
         if d["failed"]:
             parts.append(f"{d['failed']} {label}failed")
         if d["skipped"]:
@@ -124,8 +129,20 @@ def print_summary(stream=sys.stdout) -> int:
             continue
         for line_ in read_details(section):
             out.write(line_ + "\n")
+
+    # 结论三态：OK 仅当所有段都已采集且零失败；有段未采集一律 PARTIAL，
+    # 绝不让"不完整"伪装成"全部通过"（not collected 的段可能存在未计入的失败）
+    not_collected = []
+    for section, label in _SECTIONS:
+        d = read_results(section)
+        if not _results_path(section).exists() or d["ts"] < SESSION_START:
+            not_collected.append((label or section).strip())
     if total_failed > 0:
         out.write(f"FAILED - {total_failed} failed item(s)\n")
+    elif not_collected:
+        out.write(
+            f"PARTIAL - not collected: {', '.join(not_collected)}（其状态见对应来源，如上方 pre-commit 钩子表）\n"
+        )
     else:
         out.write("OK - all passed\n")
     out.write("=" * 60 + "\n")

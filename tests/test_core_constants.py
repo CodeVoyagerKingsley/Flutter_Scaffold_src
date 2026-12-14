@@ -13,27 +13,35 @@ from unittest.mock import patch, MagicMock
 
 import pytest
 
-# Mock ctypes.windll BEFORE importing the module to avoid AttributeError on non-Windows
-mock_windll = MagicMock()
-mock_windll.kernel32.GetUserDefaultUILanguage.return_value = 2052
+# Mock ctypes.windll BEFORE importing the module to avoid AttributeError on non-Windows。
+# 关键：mock 仅在 constants import 期间存在，随后立即还原真实 ctypes——
+# 否则整个 pytest 会话共享的 sys.modules 污染会让 rich/typer 的 Windows 探测
+# 拿到 MagicMock，全局 Console 行为劣化并传染后续所有测试（NEVER-047）。
+_real_ctypes = sys.modules.get("ctypes")
 sys.modules["ctypes"] = MagicMock(
     windll=MagicMock(kernel32=MagicMock(GetUserDefaultUILanguage=MagicMock(return_value=2052)))
 )
+try:
+    from flutter_scaffold.core.constants import (
+        __version__,
+        __author__,
+        L,
+        PLATFORM_CHOICES,
+        UAC_LEVELS,
+        DEFAULT_PLATFORMS,
+        _load_config_language,
+        save_language,
+        _detect_system_language,
+        get_current_language,
+        _load_lang_from_yaml,
+        get_lang_dict,
+    )
+finally:
+    if _real_ctypes is not None:
+        sys.modules["ctypes"] = _real_ctypes
+    else:
+        sys.modules.pop("ctypes", None)
 
-from flutter_scaffold.core.constants import (
-    __version__,
-    __author__,
-    L,
-    PLATFORM_CHOICES,
-    UAC_LEVELS,
-    DEFAULT_PLATFORMS,
-    _load_config_language,
-    save_language,
-    _detect_system_language,
-    get_current_language,
-    _load_lang_from_yaml,
-    get_lang_dict,
-)
 import flutter_scaffold.core.constants as constants_mod
 from flutter_scaffold.utils.icons import generate_icons
 

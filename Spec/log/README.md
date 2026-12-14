@@ -2,7 +2,8 @@
 
 | 日期 | 文件 | 里程碑 | 关键产出 |
 |------|------|--------|----------|
-| 2026-12-13 | [2026-12-13.md](2026-12-13.md) | 守门恢复全绿 + 本地门禁分层化 L0-L4：12 hooks + 5 ci_guards + 781 passed | ResultCollector 三进程 JSON 汇总（时效戳防陈旧）、pre-commit 环境根治（python3.13 + click 钉版）、ruff line-ending 钉 LF 终结钩子打架、run_hooks.py 门禁编排器（前置/治愈/指引/完整性四层）、CRLF 毒源取证（外部 IDE 写入） |
+| 2026-12-14 | [2026-12-14.md](2026-12-14.md) | 汇总三态化（OK/PARTIAL/FAILED）+ CRLF 幽灵写入者终局（Process Monitor 实锤 mutation_test.py） | 结论三态化杜绝不完整伪装、collected 规模防子集冒充、mutation_test.py newline 修复 + timeout 600、NEVER-044 更正 / NEVER-045/046/047 |
+| 2026-12-13 | [2026-12-13.md](2026-12-13.md) | 守门恢复全绿 + 门禁分层化 L0-L4 + CI 依赖冲突清剿：782 passed + 12 hooks + 5 ci_guards | ResultCollector 三进程 JSON 汇总（时效戳防陈旧）、pre-commit 环境根治（python3.13）、ruff line-ending 钉 LF 终结换行战争、run_hooks.py 门禁编排器、typer 0.9→0.17.5 升级 + ctypes 会话污染修复（NEVER-047）、ADR-024/025 |
 | 2026-12-10 | [2026-12-10.md](2026-12-10.md) | test_core_constants/test_utils_validation 跨平台修复 + 发现预存失败 69 个 | ctypes.windll mock、40 tests 全通过、lint 全绿、创建 05-PREEXISTING-TEST-FAILURES.md 高危计划 |
 | 2026-12-09 | [2026-12-09.md](2026-12-09.md) | 批次五完成+全覆盖+smoke.yml | dispatcher 测试骨架、全覆盖 mutmut、encoding 跨平台、smoke.yml 三平台冒烟、742 passed |
 | 2026-12-07 | [2026-12-07.md](2026-12-07.md) | CI 全绿+变异门禁恢复+覆盖率批次 1-3b | 变异增量通配符修复、4 个生产 bug、NEVER-038~040、582 passed |

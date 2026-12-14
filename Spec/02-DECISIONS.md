@@ -894,6 +894,13 @@ pytest、pre-commit hooks、ci_guards 是三个独立进程，需要一份统一
 - `E:\Python\Python313` 成为本地开发的隐式依赖（仅钩子环境构建用，CI 不受影响）
 - click 升级需先适配 flag 校验并全量回归，解除 `<8.1` 约束时须更新本 ADR
 
+### 再评估记录（2026-12-13）
+
+- `<8.1` 钉版与 mutmut（`click>=8.4.2`）ResolutionImpossible，CI「Install Python dependencies」失败
+- 依本 ADR 预设条件执行解除：CLI 升级 typer 0.9.0 → 0.17.5（适配 click 8.2+ 校验），`pyproject.toml` 移除 click 钉版、钉 `typer>=0.17,<0.18`
+- 实测组合 typer 0.17.5 + click 8.5.1：CLI 全表面 + test_typer_cli 20/20 + 全量 782 passed
+- 遗留：MSYS2 本地无法安装 typer 0.28+（引入 pydantic-core，编译不过），本地 venv 锁 0.17.5；CI 如解析到更高 typer 需另行验证
+
 ---
 
 

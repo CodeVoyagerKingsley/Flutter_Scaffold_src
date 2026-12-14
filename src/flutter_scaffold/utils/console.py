@@ -17,12 +17,12 @@ from ..core.constants import L, CURRENT_LANG, __tool_name__, __version__, __auth
 
 
 # 全局 Console 实例（支持记录）
-# Windows 上强制使用 GBK-safe 编码避免 Unicode 编码问题
+# Windows 上强制使用 UTF-8 输出，避免 GBK/UTF-8 混编导致的解码错误
 import sys
 import io
 
 if sys.platform == "win32":
-    # Windows 上包装 stdout/stderr 以处理 GBK 编码错误
+    # Windows 上包装 stdout/stderr 以处理编码错误
     class GBKSafeWriter:
         def __init__(self, stream):
             self.stream = stream
@@ -32,13 +32,14 @@ if sys.platform == "win32":
                 try:
                     self.stream.write(text)
                 except UnicodeEncodeError:
-                    # 将无法编码的字符替换为安全字符，直接写入 buffer 避免编码转换问题
+                    # 统一 UTF-8：入口脚本已设 CP65001，pytest/CI 捕获流亦为 UTF-8，
+                    # 写 GBK 字节会让按 UTF-8 解码的读取方崩溃（UnicodeDecodeError）
                     try:
-                        encoded = text.encode("gbk", errors="replace")
+                        encoded = text.encode("utf-8", errors="replace")
                         if hasattr(self.stream, "buffer"):
                             self.stream.buffer.write(encoded)
                         else:
-                            self.stream.write(encoded.decode("gbk", errors="replace"))
+                            self.stream.write(encoded.decode("utf-8", errors="replace"))
                     except Exception:
                         # 最后兜底：替换为 ASCII 安全字符
                         safe_text = text.encode("ascii", errors="replace").decode("ascii")

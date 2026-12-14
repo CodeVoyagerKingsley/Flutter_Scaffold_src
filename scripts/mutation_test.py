@@ -18,6 +18,26 @@ import ast
 import os
 import subprocess
 import sys
+
+# Windows: 进程级强制 UTF-8 控制台代码页，子进程自动继承
+if sys.platform == "win32":
+    try:
+        import ctypes
+
+        kernel32 = ctypes.windll.kernel32
+        kernel32.SetConsoleOutputCP(65001)  # 输出代码页
+        kernel32.SetConsoleCP(65001)  # 输入代码页
+    except Exception:  # noqa: S110
+        pass  # 失败不影响主流程
+
+# 强制当前进程 stdout/stderr 用 UTF-8（修复被管道捕获时的 GBK 乱码）
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stderr.reconfigure(encoding="utf-8")
+    except Exception:  # noqa: S110
+        pass
+
 import tempfile
 import shutil
 from pathlib import Path
@@ -246,17 +266,9 @@ def test_single_mutation(mutation: Mutation) -> MutationResult:
             mutation=mutation, killed=False, test_output="", error="Mutation did not change code"
         )
 
-    # Write mutated code
-    file_path.write_text(mutated_content, encoding="utf-8")
-
-    # If no change, mutation didn't apply
-    if mutated_content == original_content:
-        return MutationResult(
-            mutation=mutation, killed=False, test_output="", error="Mutation did not change code"
-        )
-
-    # Write mutated code
-    file_path.write_text(mutated_content, encoding="utf-8")
+    # Write mutated code（newline="\n"：变异写入与恢复都强制 LF，
+    # 杜绝 Windows 文本模式把整文件写回 CRLF —— NEVER-044 实锤写入者）
+    file_path.write_text(mutated_content, encoding="utf-8", newline="\n")
 
     try:
         # Run tests
@@ -264,8 +276,8 @@ def test_single_mutation(mutation: Mutation) -> MutationResult:
         killed = not passed  # Mutation killed if tests fail
         return MutationResult(mutation=mutation, killed=killed, test_output=output)
     finally:
-        # Restore original code
-        file_path.write_text(original_content, encoding="utf-8")
+        # Restore original code（同样强制 LF）
+        file_path.write_text(original_content, encoding="utf-8", newline="\n")
 
 
 def run_mutation_testing():

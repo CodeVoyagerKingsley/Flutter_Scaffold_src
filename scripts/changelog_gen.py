@@ -13,6 +13,26 @@ import re
 import shutil
 import subprocess
 import sys
+
+# Windows: 进程级强制 UTF-8 控制台代码页，子进程自动继承
+if sys.platform == "win32":
+    try:
+        import ctypes
+
+        kernel32 = ctypes.windll.kernel32
+        kernel32.SetConsoleOutputCP(65001)  # 输出代码页
+        kernel32.SetConsoleCP(65001)  # 输入代码页
+    except Exception:  # noqa: S110
+        pass  # 失败不影响主流程
+
+# 强制当前进程 stdout/stderr 用 UTF-8（修复被管道捕获时的 GBK 乱码）
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stderr.reconfigure(encoding="utf-8")
+    except Exception:  # noqa: S110
+        pass
+
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum

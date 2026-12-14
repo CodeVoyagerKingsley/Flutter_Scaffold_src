@@ -15,6 +15,8 @@ import os
 from pathlib import Path
 import json
 
+import pytest
+
 
 class MutationWatchdog:
     """变异测试看门狗"""
@@ -29,6 +31,8 @@ class MutationWatchdog:
             [sys.executable, str(self.mutation_script)],
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="ignore",
             timeout=300,
             cwd=self.project_root,
             check=False,
@@ -79,6 +83,7 @@ def test_mutation_script_runnable():
     assert result.returncode == 0, f"语法错误: {result.stderr.decode()}"
 
 
+@pytest.mark.slow  # 真实变异循环（每变异至多 30s × 75 变异），常规门禁排除，专项运行: pytest -m slow
 def test_mutation_testing_runs_without_crash():
     """变异测试能完整运行不崩溃"""
     watchdog = MutationWatchdog()
@@ -87,6 +92,7 @@ def test_mutation_testing_runs_without_crash():
     assert result["returncode"] in (0, 1), f"变异测试异常退出: {result['stderr']}"
 
 
+@pytest.mark.slow  # 真实变异循环（每变异至多 30s × 75 变异），常规门禁排除，专项运行: pytest -m slow
 def test_mutation_testing_finds_mutations():
     """变异测试能发现变异点"""
     watchdog = MutationWatchdog()
@@ -97,6 +103,7 @@ def test_mutation_testing_finds_mutations():
     print(f"发现变异点: {summary['total']}")
 
 
+@pytest.mark.slow  # 真实变异循环（每变异至多 30s × 75 变异），常规门禁排除，专项运行: pytest -m slow
 def test_mutation_testing_kills_some_mutations():
     """变异测试运行完成（初期允许 0% kill rate）"""
     watchdog = MutationWatchdog()
@@ -114,6 +121,7 @@ def test_mutation_testing_kills_some_mutations():
 # ============================================================
 
 
+@pytest.mark.slow  # 真实变异循环（每变异至多 30s × 75 变异），常规门禁排除，专项运行: pytest -m slow
 def test_critical_logic_mutations_killed():
     """关键业务逻辑的变异至少被扫描到"""
     watchdog = MutationWatchdog()
@@ -129,6 +137,7 @@ def test_critical_logic_mutations_killed():
 # ============================================================
 
 
+@pytest.mark.slow  # 真实变异循环（每变异至多 30s × 75 变异），常规门禁排除，专项运行: pytest -m slow
 def test_minimum_kill_rate():
     """变异杀死率不低于 0%（基础阈值 - 初期允许 0%）"""
     watchdog = MutationWatchdog()
@@ -147,6 +156,7 @@ def test_minimum_kill_rate():
 # ============================================================
 
 
+@pytest.mark.slow  # 真实变异循环（每变异至多 30s × 75 变异），常规门禁排除，专项运行: pytest -m slow
 def test_mutation_types_covered():
     """主要变异类型都有覆盖（至少有一种）"""
     watchdog = MutationWatchdog()
@@ -171,6 +181,8 @@ def test_no_false_positives_in_watchdog():
         [sys.executable, "-m", "pytest", "tests/test_plan_lint.py", "tests/test_local_ci.py", "-v"],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="ignore",
         timeout=60,
         cwd=Path(__file__).parent.parent,
         check=False,

@@ -25,6 +25,8 @@ def run_local_ci(args, cwd=None, env=None, timeout=120):
         env=env or None,
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="ignore",
         timeout=timeout,
         check=False,
     )
@@ -82,7 +84,14 @@ def test_lint_stage_exits_1_on_lint_failure(tmp_path):
     # Run the modified local_ci.py
     cmd = [sys.executable, str(fake_local_ci), "--stage", "lint"]
     res = subprocess.run(
-        cmd, cwd=fake_root, capture_output=True, text=True, timeout=60, check=False
+        cmd,
+        cwd=fake_root,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="ignore",
+        timeout=60,
+        check=False,
     )
 
     assert (
