@@ -24,6 +24,9 @@ if str(ROOT) not in sys.path:
 # 杜绝 GBK 字节混入 pytest 捕获流导致 snap() 解码崩溃（编码统一纪律的最后一环）
 os.environ.setdefault("PYTHONUTF8", "1")
 os.environ.setdefault("PYTHONIOENCODING", "utf-8")
+# 子进程 coverage：pytest-cov 的 .pth 钩子在子进程启动时读取此变量，
+# 使 typer_cli/main/create 等走子进程的 CLI 测试也计入覆盖率
+os.environ.setdefault("COVERAGE_PROCESS_START", str(ROOT / ".coveragerc"))
 
 # 父进程自身的 stdio 也必须 UTF-8：pytest fd 捕获只重定向文件描述符，
 # sys.stdout 对象仍是 cp936 包装器——SafeConsole 写中文会产生 GBK 字节进捕获文件，
