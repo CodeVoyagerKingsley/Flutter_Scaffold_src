@@ -72,23 +72,50 @@ def _version_sync():
     2. 如果不一致，运行 sync_version.py 同步
     3. 再次运行 version_check.py 验证
     4. 通过后继续测试
+
+    自诊断：检查/同步的完整输出（[OK]/[MISMATCH]/[FAIL] 行与异常）在失败时
+    原样带入 pytest.exit 消息——CI 上失败原因一目了然，无需二次翻日志。
     """
+    import io
+    from contextlib import redirect_stderr, redirect_stdout
+
     print("\n[INFO] Running pre-test version check...")
 
-    # 第一步：检查版本一致性
-    if not run_version_check():
-        print("[INFO] Version mismatch detected, running sync_version.py...")
-        # 第二步：同步版本
-        if not run_sync_version():
-            pytest.exit("Version sync failed", returncode=1)
+    def _capture(fn):
+        """运行 fn 并捕获其 stdout/stderr，返回 (是否成功, 输出文本)"""
+        buf = io.StringIO()
+        ok = False
+        try:
+            with redirect_stdout(buf), redirect_stderr(buf):
+                ok = bool(fn())
+        except Exception as e:
+            buf.write(f"[EXC] {type(e).__name__}: {e}")
+        return ok, buf.getvalue().strip()
 
-        # 第三步：再次验证
-        print("[INFO] Re-checking version consistency after sync...")
-        if not run_version_check():
-            pytest.exit("Version still inconsistent after sync", returncode=1)
-        print("[INFO] Version sync successful")
+    ok, out_check = _capture(run_version_check)
+    print(f"[INFO] version check: {'passed' if ok else 'failed'}")
+    if ok:
+        print("[INFO] Version check passed, proceeding with tests...")
+        yield
+        return
 
-    print("[INFO] Version check passed, proceeding with tests...")
+    print("[INFO] Version mismatch detected, running sync_version.py...")
+    ok_sync, out_sync = _capture(run_sync_version)
+    if not ok_sync:
+        detail = (out_check + "\n" + out_sync).strip()[-2000:]
+        pytest.exit(
+            f"Version sync failed\n--- version_check / sync 输出（诊断） ---\n{detail}",
+            returncode=1,
+        )
+
+    print("[INFO] Re-checking version consistency after sync...")
+    ok_recheck, out_recheck = _capture(run_version_check)
+    if not ok_recheck:
+        detail = (out_sync + "\n" + out_recheck).strip()[-2000:]
+        pytest.exit(
+            f"Version still inconsistent after sync\n--- 输出（诊断） ---\n{detail}", returncode=1
+        )
+    print("[INFO] Version sync successful")
 
 
 # ============================================================

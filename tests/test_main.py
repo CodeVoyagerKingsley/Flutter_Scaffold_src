@@ -28,7 +28,9 @@ class TestEnableVtProcessing:
         mock_kernel32.GetStdHandle.return_value = 7  # 真句柄
         mock_kernel32.GetConsoleMode.return_value = 1  # 成功 → SetConsoleMode 被调
 
-        with patch("sys.platform", "linux"), patch("ctypes.windll") as mock_windll:
+        with patch("sys.platform", "linux"), patch(
+            "ctypes.windll", create=True
+        ) as mock_windll:  # Linux 无 windll 属性，create=True 允许补建
             mock_windll.kernel32 = mock_kernel32
             _enable_windows_vt_processing()
 
@@ -40,7 +42,9 @@ class TestEnableVtProcessing:
         mock_kernel32 = MagicMock()
         mock_kernel32.GetStdHandle.return_value = 0  # 空句柄
 
-        with patch("sys.platform", "linux"), patch("ctypes.windll") as mock_windll:
+        with patch("sys.platform", "linux"), patch(
+            "ctypes.windll", create=True
+        ) as mock_windll:  # Linux 无 windll 属性，create=True 允许补建
             mock_windll.kernel32 = mock_kernel32
             _enable_windows_vt_processing()
 
@@ -52,7 +56,9 @@ class TestEnableVtProcessing:
         mock_kernel32.GetStdHandle.return_value = 7
         mock_kernel32.GetConsoleMode.return_value = 0
 
-        with patch("sys.platform", "linux"), patch("ctypes.windll") as mock_windll:
+        with patch("sys.platform", "linux"), patch(
+            "ctypes.windll", create=True
+        ) as mock_windll:  # Linux 无 windll 属性，create=True 允许补建
             mock_windll.kernel32 = mock_kernel32
             _enable_windows_vt_processing()
 
