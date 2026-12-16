@@ -4,9 +4,15 @@
 import json
 import os
 import sys
-import winreg
 from pathlib import Path
 from typing import Dict, List, Optional
+
+if sys.platform == "win32":
+    import winreg as _winreg
+else:
+    # POSIX 无 winreg；本模块的高权限扫描仅在 Windows 子进程中运行，
+    # 此处仅保证 Linux/macOS 上可被安全导入（测试/CI 需要）
+    _winreg = None
 
 # 添加项目根目录到 sys.path，确保能导入 flutter_scaffold 模块
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
@@ -31,14 +37,16 @@ except ImportError:
 
 def get_system_path_from_registry() -> str:
     """从 HKLM 读取系统 PATH（需要管理员权限）"""
+    if _winreg is None:
+        return "ERROR: winreg 仅在 Windows 上可用"
     try:
-        with winreg.OpenKey(
-            winreg.HKEY_LOCAL_MACHINE,
+        with _winreg.OpenKey(
+            _winreg.HKEY_LOCAL_MACHINE,
             r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment",
             0,
-            winreg.KEY_READ,
+            _winreg.KEY_READ,
         ) as key:
-            path_value, _ = winreg.QueryValueEx(key, "Path")
+            path_value, _ = _winreg.QueryValueEx(key, "Path")
             return path_value
     except Exception as e:
         return f"ERROR: {e}"

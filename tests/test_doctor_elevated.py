@@ -12,21 +12,32 @@ from flutter_scaffold.commands import doctor_elevated as de
 
 
 class TestGetSystemPathFromRegistry:
-    """HKLM 系统 PATH 读取"""
+    """HKLM 系统 PATH 读取（patch 模块本地的 winreg，跨平台可跑）"""
+
+    def _fake_winreg(self):
+        fake = MagicMock()
+        fake.OpenKey.return_value = MagicMock()  # 上下文管理器
+        fake.QueryValueEx.return_value = ("C:\\SystemTools\\Path", 2)
+        return fake
 
     def test_success(self):
-        fake_key = MagicMock()
-        with patch("winreg.OpenKey", return_value=fake_key), patch(
-            "winreg.QueryValueEx", return_value=("C:\\SystemTools\\Path", 2)
-        ):
+        with patch.object(de, "_winreg", self._fake_winreg()):
             result = de.get_system_path_from_registry()
         assert result == "C:\\SystemTools\\Path"
 
     def test_failure_returns_error_string(self):
-        with patch("winreg.OpenKey", side_effect=OSError("拒绝访问")):
+        fake = MagicMock()
+        fake.OpenKey.side_effect = OSError("拒绝访问")
+        with patch.object(de, "_winreg", fake):
             result = de.get_system_path_from_registry()
         assert result.startswith("ERROR:")
         assert "拒绝访问" in result
+
+    def test_posix_guard(self):
+        """Winreg 不可用（POSIX）→ 返回 ERROR 而非崩溃（NEVER-047 污染教训的作用域化）"""
+        with patch.object(de, "_winreg", None):
+            result = de.get_system_path_from_registry()
+        assert result.startswith("ERROR:")
 
 
 class TestScanSystemTools:

@@ -13,7 +13,6 @@ import pytest
 
 from flutter_scaffold.utils import console as console_mod
 from flutter_scaffold.utils.console import (
-    GBKSafeWriter,
     print_banner,
     print_error,
     print_info,
@@ -21,11 +20,15 @@ from flutter_scaffold.utils.console import (
     print_warning,
 )
 
+if sys.platform == "win32":
+    from flutter_scaffold.utils.console import GBKSafeWriter
+
 
 def make_error(exc=UnicodeEncodeError("gbk", "t", 0, 1, "bad")):
     return exc
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="GBKSafeWriter 仅在 win32 分支定义")
 class TestGBKSafeWriter:
     def _writer(self, stream):
         return GBKSafeWriter(stream)
