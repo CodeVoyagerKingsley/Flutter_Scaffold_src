@@ -1,5 +1,14 @@
-# 高权限环境扫描子进程
-# 以管理员权限运行，读取 HKLM 系统环境变量、扫描系统级安装
+"""高权限环境扫描子进程
+
+以管理员权限运行，读取 HKLM 系统环境变量、扫描系统级安装。
+
+平台行为说明：
+- Windows（win32）：`import winreg as _winreg` 提供注册表访问。
+- POSIX（Linux/macOS）：winreg 不存在，`_winreg = None`，
+  `get_system_path_from_registry()` 返回 `"ERROR: winreg 仅在 Windows 上可用"`，
+  不会抛异常（本模块只作为高权限子进程在 Windows 上启动，其他平台仅做
+  安全导入（测试/CI 需要），扫描逻辑不会被实际执行）。
+"""
 
 import json
 import os
@@ -10,9 +19,7 @@ from typing import Dict, List, Optional
 if sys.platform == "win32":
     import winreg as _winreg
 else:
-    # POSIX 无 winreg；本模块的高权限扫描仅在 Windows 子进程中运行，
-    # 此处仅保证 Linux/macOS 上可被安全导入（测试/CI 需要）
-    _winreg = None
+    _winreg = None  # POSIX 无 winreg；统一命名，测试 patch 目标一致
 
 # 添加项目根目录到 sys.path，确保能导入 flutter_scaffold 模块
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
