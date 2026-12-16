@@ -7,6 +7,7 @@
 
 import contextlib
 import os
+import subprocess
 import pytest
 import sys
 from pathlib import Path
@@ -37,30 +38,50 @@ for _stream in (sys.stdout, sys.stderr, sys.__stdout__, sys.__stderr__):
             _stream.reconfigure(encoding="utf-8")
 
 
-def run_version_check() -> bool:
-    """运行版本一致性检查"""
+def run_version_check() -> tuple[bool, str]:
+    """运行版本一致性检查（cwd 锚定子进程，不依赖 sys.path 找到 scripts 包）
+
+    直接以子进程跑 scripts/version_check.py（cwd=ROOT），在 CI/mutmut 沙箱等
+    任何环境下都能工作（此前 from scripts.version_check import main 在 Linux CI /
+    mutants/ 沙箱中因 scripts 包不存在报 No module named 'scripts'）。
+    返回 (是否通过, 输出尾部文本，供诊断)。
+    """
     try:
-        from scripts.version_check import main as version_check_main
-
-        return version_check_main()
-    except SystemExit as e:
-        return e.code == 0
+        result = subprocess.run(
+            [sys.executable, "scripts/version_check.py"],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="ignore",
+            timeout=120,
+            check=False,
+        )
+        tail = (result.stdout + result.stderr).strip()[-1500:]
     except Exception as e:
-        print(f"[WARN] version_check failed: {e}")
-        return False
+        return False, f"[EXC] {type(e).__name__}: {e}"
+    else:
+        return result.returncode == 0, tail
 
 
-def run_sync_version() -> bool:
-    """运行版本同步"""
+def run_sync_version() -> tuple[bool, str]:
+    """运行版本同步（cwd 锚定子进程，语义同 run_version_check）"""
     try:
-        from scripts.sync_version import main as sync_version_main
-
-        return sync_version_main() == 0
-    except SystemExit as e:
-        return e.code == 0
+        result = subprocess.run(
+            [sys.executable, "scripts/sync_version.py"],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="ignore",
+            timeout=120,
+            check=False,
+        )
+        tail = (result.stdout + result.stderr).strip()[-1500:]
     except Exception as e:
-        print(f"[WARN] sync_version failed: {e}")
-        return False
+        return False, f"[EXC] {type(e).__name__}: {e}"
+    else:
+        return result.returncode == 0, tail
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -76,23 +97,9 @@ def _version_sync():
     自诊断：检查/同步的完整输出（[OK]/[MISMATCH]/[FAIL] 行与异常）在失败时
     原样带入 pytest.exit 消息——CI 上失败原因一目了然，无需二次翻日志。
     """
-    import io
-    from contextlib import redirect_stderr, redirect_stdout
-
-    print("\n[INFO] Running pre-test version check...")
-
-    def _capture(fn):
-        """运行 fn 并捕获其 stdout/stderr，返回 (是否成功, 输出文本)"""
-        buf = io.StringIO()
-        ok = False
-        try:
-            with redirect_stdout(buf), redirect_stderr(buf):
-                ok = bool(fn())
-        except Exception as e:
-            buf.write(f"[EXC] {type(e).__name__}: {e}")
-        return ok, buf.getvalue().strip()
-
-    ok, out_check = _capture(run_version_check)
+    # run_version_check / run_sync_version 已是 cwd 锚定子进程，返回 (ok, 输出尾部)。
+    # 自诊断：失败时把输出尾部（含 [OK]/[MISMATCH]/[FAIL] 行与异常）带入 pytest.exit 消息。
+    ok, out_check = run_version_check()
     print(f"[INFO] version check: {'passed' if ok else 'failed'}")
     if ok:
         print("[INFO] Version check passed, proceeding with tests...")
@@ -100,7 +107,7 @@ def _version_sync():
         return
 
     print("[INFO] Version mismatch detected, running sync_version.py...")
-    ok_sync, out_sync = _capture(run_sync_version)
+    ok_sync, out_sync = run_sync_version()
     if not ok_sync:
         detail = (out_check + "\n" + out_sync).strip()[-2000:]
         pytest.exit(
@@ -109,7 +116,7 @@ def _version_sync():
         )
 
     print("[INFO] Re-checking version consistency after sync...")
-    ok_recheck, out_recheck = _capture(run_version_check)
+    ok_recheck, out_recheck = run_version_check()
     if not ok_recheck:
         detail = (out_sync + "\n" + out_recheck).strip()[-2000:]
         pytest.exit(
