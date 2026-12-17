@@ -1,0 +1,11 @@
+fix: version_check via cwd-anchored subprocess (CI/mutmut sandbox compatible)
+
+- conftest.py: run_version_check/run_sync_version now use subprocess.run(
+  [sys.executable, scripts/version_check.py], cwd=str(ROOT)) instead of
+  importing scripts.version_check directly. In mutmut sandbox, scripts/
+  package is not on sys.path, so importing failed with 'No module named
+  scripts'. Subprocess execution with cwd=ROOT works regardless of sys.path.
+- pyproject.toml: already added scripts/, README.md, README.en.md to
+  also_copy so the sandbox contains the scripts and README files needed
+  by version_check.
+- Verified locally: 866 passed, 5 skipped, 0 failed (full suite, not slow)

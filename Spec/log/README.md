@@ -2,6 +2,7 @@
 
 | 日期 | 文件 | 里程碑 | 关键产出 |
 |------|------|--------|----------|
+| 2026-12-17 | [2026-12-17.md](2026-12-17.md) | VT 测试在 Linux 上因 ctypes.windll 缺失崩溃 | test_main.py 三处 patch 加 create=True；全量 866 passed, 5 skipped, 0 failed |
 | 2026-12-16 | [2026-12-16.md](2026-12-16.md) | CI Linux 曝光清剿：VT create=True + 版本 fixture 自诊断 + scripts 包导入失败终局 | ctypes.windll 修复（create=True）、fixture 自诊断（Exit 带输出）、run_version_check/sync 改 cwd 锚定子进程（根治 No module named 'scripts'）、mutmut also_copy 补 scripts/；终态 866 passed + 门禁 EXIT=0 |
 | 2026-12-15 | [2026-12-15.md](2026-12-15.md) | 覆盖率专项：8 模块补齐（0%/21%/25%/28%/40%/57%/69%/68% → 88-100%）+ 子进程 coverage 生效 + winreg 残留清零 | doctor_elevated/main/create/loader/console/exceptions/template_engine/pubget 新测试 80 个；COVERAGE_PROCESS_START 子进程统计；源码切片 exec 测遮蔽双实现；终态 866 passed + 门禁 EXIT=0；剩余 dispatcher 专项 |
 | 2026-12-14 | [2026-12-14.md](2026-12-14.md) | 汇总三态化 + CRLF 幽灵写入者终局 + 可执行位守卫：775 passed + 12 hooks + 5 ci_guards | 结论三态化（OK/PARTIAL/FAILED）杜绝不完整伪装、collected 规模防子集冒充、mutation_test.py newline 修复 + timeout 600、conftest stdio UTF-8 根除 1501 连环 error、test_exec_bit.py 可执行位守卫（NEVER-044 更正 / NEVER-045/046/047/048/049） |
