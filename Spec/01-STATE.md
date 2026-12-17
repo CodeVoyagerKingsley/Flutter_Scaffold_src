@@ -142,6 +142,8 @@
 96. **覆盖率专项第一批完成（2026-12-15，按基线升序补齐 8 模块）**：doctor_elevated 0%→88%（12 tests）、main 21%→100%（9）、create.py 28%→100%（11）、loader 40%→100%（3）、console 57%→99%（13）、exceptions 69%→100%（20）、template_engine 68%→100%（9）、pubget_parser 68%→99%（15，源码切片 exec 测被遮蔽的 dataclass 版）。配置：`.coveragerc`（parallel）+ conftest `COVERAGE_PROCESS_START`（子进程 coverage 生效，CLI 子进程测试计入统计）。**剩余唯一大项：cli/dispatcher.py 20%（425 行 miss）**，需 InquirerPy 深度 mock 专项（详见 Spec/log/2026-12-15.md 关键技术点）
 97. **CI Linux 首批曝光清剿（2026-12-16）**：① test_main.py VT 测试在 Linux 崩溃——`patch("ctypes.windll")` 对 Linux ctypes（无 windll 属性）→ 三处加 `create=True`；② 版本 fixture 失败原因不可见 → 改造为自诊断版：`_capture()` 捕获 version_check/sync 完整输出，失败时原样带入 pytest.exit 消息（下次 CI 失败原因自明）。独立 job "Version Consistency Check" 同提交通过，证明 7 项版本检查本身无恙，问题在 pytest 会话内环境（待诊断输出实锤）
 
+98. **mutmut 沙箱与 coverage 跨平台收尾（2026-12-17）**：`conftest.py` 向上定位同时含 `version.txt`/`pyproject.toml` 的项目根；当前 mutants 沙箱两者齐全，`SRC` 保持指向沙箱源码。`also_copy` 补 `README.md`/`README.en.md` 供版本检查读取；`.coveragerc` 删除 Windows 绝对 `data_file`，恢复默认数据文件位置；移除误提交的临时 `commit_msg.txt`。
+
 ## 下一步计划
 
 - `gen_api_docs.py` 自动化钩子（pre-commit/PR check）✅ 已完成（见第 68 条）
