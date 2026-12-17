@@ -14,7 +14,16 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 # 确保 src 目录与项目根目录在 Python 路径中
+# 在 mutmut 沙箱中，conftest.py 可能被复制到 mutants/tests/ 下，
+# 此时 Path(__file__).parent.parent 是 mutants/ 而不是项目根目录。
+# 向上查找直到找到包含 version.txt 和 pyproject.toml 的目录。
 ROOT = Path(__file__).parent.parent
+_search_root = ROOT
+while _search_root != _search_root.parent:
+    if (_search_root / "version.txt").exists() and (_search_root / "pyproject.toml").exists():
+        ROOT = _search_root
+        break
+    _search_root = _search_root.parent
 SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
