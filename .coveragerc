@@ -1,4 +1,5 @@
 [run]
+data_file = D:/msys64/tmp/flutter_scaffold_coverage/.coverage
 source = flutter_scaffold
 parallel = true
 concurrency = thread
@@ -9,3 +10,6 @@ exclude_lines =
     pragma: no cover
     if __name__ == .__main__.:
     raise NotImplementedError
+
+# parallel=true 每进程产出一个数据文件；已重定向到系统临时目录，
+# 不再在仓库根目录生成 .coverage.<host>.<pid>.* 文件（NEVER-050）

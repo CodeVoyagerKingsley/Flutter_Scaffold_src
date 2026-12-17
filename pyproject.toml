@@ -141,6 +141,6 @@ pytest_add_cli_args_test_selection = [
     "tests/test_pubget_parser_coverage.py",
 ]
 mutate_only_covered_lines = true
-also_copy = ["templates/", "version.txt", "scripts/"]  # scripts/ 含 version_check/sync_version，沙箱内版本 fixture 需要
+also_copy = ["templates/", "version.txt", "scripts/", "README.md", "README.en.md"]  # scripts/ 含 version_check/sync_version，README.md/* 含版本校验文本，沙箱内版本 fixture 需要
 timeout_multiplier = 2.0
 timeout_constant = 30.0
