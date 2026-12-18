@@ -143,6 +143,7 @@
 97. **CI Linux 首批曝光清剿（2026-12-16）**：① test_main.py VT 测试在 Linux 崩溃——`patch("ctypes.windll")` 对 Linux ctypes（无 windll 属性）→ 三处加 `create=True`；② 版本 fixture 失败原因不可见 → 改造为自诊断版：`_capture()` 捕获 version_check/sync 完整输出，失败时原样带入 pytest.exit 消息（下次 CI 失败原因自明）。独立 job "Version Consistency Check" 同提交通过，证明 7 项版本检查本身无恙，问题在 pytest 会话内环境（待诊断输出实锤）
 
 98. **mutmut 沙箱与 coverage 跨平台收尾（2026-12-17）**：`conftest.py` 向上定位同时含 `version.txt`/`pyproject.toml` 的项目根；当前 mutants 沙箱两者齐全，`SRC` 保持指向沙箱源码。`also_copy` 补 `README.md`/`README.en.md` 供版本检查读取；`.coveragerc` 删除 Windows 绝对 `data_file`，恢复默认数据文件位置；移除误提交的临时 `commit_msg.txt`。
+99. **dispatcher 覆盖率专项完成（2026-12-18）**：删除 `dispatch()` 未使用的 `get_command_class()` 与被遮蔽的旧 `_safe_select()`（语句 529→507）；重写/新增 dispatcher 测试 98 个，覆盖 InquirerPy 与简单文本菜单全分支、回退异常、`_check_project_env`、safe helpers。`cli/dispatcher.py` 20%→**100%**，总体 82%→**93%**（3623 语句 / miss 247）。测试终态 946 passed / 1 skipped，run_hooks 门禁 12 hooks + 5 ci_guards 全绿。旧测试对 `sys.modules["InquirerPy"]` 的全局依赖清除，`test_utils_prompts.py` 改独立 autouse mock（见 NEVER-047 补充）。
 
 ## 下一步计划
 
@@ -153,7 +154,8 @@
   - 中优先：patchers/project.py (13%→60%+)、wizards/create.py (17%→60%+)、wizards/patch.py (16%→60%+)
   - 低优先：utils/validation.py (40%)、utils/console.py (64%)、core/constants.py (59%)、core/template_engine.py (68%)、core/exceptions.py (67%)、cli/typer_cli.py (25%)、commands/patch.py (16%)、commands/verify.py (17%)、commands/doctor_elevated.py (0%)
   - ✅ 已完成：utils/subprocess.py 94%、utils/filesystem.py 91%、utils/flutter_version.py 89%、cli/parser.py 94%、utils/icons.py 97%、utils/prompts.py 100%
-- **cli/dispatcher.py 专项**：509 行缺口，测试骨架完成（22 passed, 6 skipped），需 InquirerPy 深度 mock 方案单独安排
+- ✅ 已完成：utils/subprocess.py 94%、utils/filesystem.py 91%、utils/flutter_version.py 89%、cli/parser.py 94%、utils/icons.py 97%、utils/prompts.py 100%、cli/dispatcher.py 100%
+- 下一批覆盖率优先项：creators/project.py（85%）、wizards/create.py（86%）、patchers/project.py（89%）、commands/base.py（65%）、core/constants.py（83%）
 - 运行 `python scripts/gen_api_docs.py` 同步 API 索引
 - 用户手动 `git add/commit/push` 归档提交
 

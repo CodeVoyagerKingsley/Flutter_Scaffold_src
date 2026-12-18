@@ -1,17 +1,15 @@
 # 命令分发器
 
+import argparse
+import contextlib
 import os
 import sys
-import argparse
 from pathlib import Path
-from typing import Any
 
 from rich.prompt import Prompt
 
+from ..core.constants import get_current_lang, save_language
 from ..utils.console import console
-from ..core.exceptions import UserCancelledError, ScaffoldError
-from ..core.constants import save_language, get_current_lang
-import contextlib
 
 
 def _clear_screen():
@@ -24,27 +22,6 @@ def _clear_screen():
 
 def dispatch(args) -> int:
     """分发命令执行"""
-
-    # 惰性导入命令类，避免循环导入
-    def get_command_class(name: str):
-        if name == "create":
-            from ..commands.create import CreateCommand
-
-            return CreateCommand
-        if name == "patch":
-            from ..commands.patch import PatchCommand
-
-            return PatchCommand
-        if name == "verify":
-            from ..commands.verify import VerifyCommand
-
-            return VerifyCommand
-        if name == "doctor":
-            from ..commands.doctor import DoctorCommand
-
-            return DoctorCommand
-        return None
-
     if not hasattr(args, "command") or args.command is None:
         # 无子命令 -> 交互模式
         return run_interactive_mode()
@@ -655,22 +632,6 @@ def run_interactive_mode() -> int:  # noqa: PLR0915
             return run_simple_menu()
         # 其他错误重新抛出
         raise
-
-
-def _safe_select(message: str, choices, default=None):
-    """安全的选择器，捕获 KeyboardInterrupt"""
-    from InquirerPy import inquirer
-    from InquirerPy.base.control import Choice
-
-    try:
-        return inquirer.select(
-            message=message,
-            choices=choices,
-            default=default,
-        ).execute()
-    except KeyboardInterrupt:
-        console.print("\n[yellow]已取消[/yellow]")
-        return None
 
 
 def _safe_prompt(message: str, default: str = "") -> str:

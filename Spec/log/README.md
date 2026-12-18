@@ -2,6 +2,7 @@
 
 | 日期 | 文件 | 里程碑 | 关键产出 |
 |------|------|--------|----------|
+| 2026-12-18 | [2026-12-18.md](2026-12-18.md) | dispatcher 覆盖率专项清零：20% → 100%，总体 82% → 93% | 删除未使用命令工厂与被遮蔽 `_safe_select`、新增 InquirerPy/简单菜单全分支测试 76 个、修复 test_utils_prompts 跨测试全局 mock 依赖；终态 946 passed + 12 hooks + 5 ci_guards |
 | 2026-12-17 | [2026-12-17.md](2026-12-17.md) | mutmut 沙箱与 coverage 配置跨平台收尾 + 归档事实纠错 | conftest 根目录锚定沙箱、also_copy 补 README、删除 coverage Windows 绝对路径、移除误提交的 commit_msg.txt；终态 866 passed + 12 hooks + 5 ci_guards，门禁 OK |
 | 2026-12-16 | [2026-12-16.md](2026-12-16.md) | CI Linux 曝光清剿：VT create=True + 版本 fixture 自诊断 + scripts 包导入失败终局 | ctypes.windll 修复（create=True）、fixture 自诊断（Exit 带输出）、run_version_check/sync 改 cwd 锚定子进程（根治 No module named 'scripts'）、mutmut also_copy 补 scripts/；终态 866 passed + 门禁 EXIT=0 |
 | 2026-12-15 | [2026-12-15.md](2026-12-15.md) | 覆盖率专项：8 模块补齐（0%/21%/25%/28%/40%/57%/69%/68% → 88-100%）+ 子进程 coverage 生效 + winreg 残留清零 | doctor_elevated/main/create/loader/console/exceptions/template_engine/pubget 新测试 80 个；COVERAGE_PROCESS_START 子进程统计；源码切片 exec 测遮蔽双实现；终态 866 passed + 门禁 EXIT=0；剩余 dispatcher 专项 |

@@ -482,6 +482,8 @@
 
 **根因**：2026-12-13 typer 0.9.0 → 0.17.5 升级后全量 69 失败，二分定位 test_core_constants.py 模块级 ctypes 劫持；typer 0.9 不急切 import rich 故长期潜伏未爆。
 
+**补充案例（2026-12-18）**：`test_cli_dispatcher.py` 曾在 import 期把 `InquirerPy` 替换进 `sys.modules` 且不还原；`test_utils_prompts.py` 又直接读取该全局 mock。删除源污染后，后者 20 个用例 setup 才暴露 `AttributeError`。修复原则：测试不得读取其他测试留下的全局状态；mock 必须通过 autouse fixture patch 被测模块命名空间（如 `flutter_scaffold.utils.prompts.inquirer`）。
+
 ---
 
 ### NEVER-048: 测试会话必须将父进程 stdio reconfigure 为 UTF-8

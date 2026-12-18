@@ -5,13 +5,8 @@
 prompt_confirm、prompt_path、prompt_file、confirm_overwrite。
 """
 
-import sys
 import os
-from pathlib import Path
 from unittest.mock import MagicMock, patch
-
-# 从 conftest 获取 mock
-mock_inquirer = sys.modules["InquirerPy"].inquirer
 
 import pytest
 
@@ -25,6 +20,16 @@ from flutter_scaffold.utils.prompts import (
     prompt_file,
     confirm_overwrite,
 )
+
+mock_inquirer = MagicMock()
+
+
+@pytest.fixture(autouse=True)
+def _isolate_inquirer():
+    """每个用例使用独立 mock，不依赖其他测试模块污染 sys.modules。"""
+    with patch("flutter_scaffold.utils.prompts.inquirer") as mock:
+        globals()["mock_inquirer"] = mock
+        yield
 
 
 def _make_mock_execute(return_value):
@@ -45,9 +50,6 @@ def _setup_text_side_effect(values):
 
 
 class TestPromptInput:
-    def setup_method(self):
-        mock_inquirer.reset_mock()
-
     def test_prompt_input_basic(self):
         _setup_text_mock("test_value")
         result = prompt_input("Enter value:")
@@ -80,9 +82,6 @@ class TestPromptInput:
 
 
 class TestPromptPassword:
-    def setup_method(self):
-        mock_inquirer.reset_mock()
-
     def test_prompt_password_basic(self):
         mock_inquirer.secret.return_value = _make_mock_execute("secret123")
         result = prompt_password("Enter password:")
@@ -90,9 +89,6 @@ class TestPromptPassword:
 
 
 class TestPromptSelect:
-    def setup_method(self):
-        mock_inquirer.reset_mock()
-
     def test_prompt_select_basic(self):
         mock_inquirer.select.return_value = _make_mock_execute("a")
         choices = [("a", "Option A"), ("b", "Option B")]
@@ -119,9 +115,6 @@ class TestPromptSelect:
 
 
 class TestPromptCheckbox:
-    def setup_method(self):
-        mock_inquirer.reset_mock()
-
     def test_prompt_checkbox_basic(self):
         mock_inquirer.checkbox.return_value = _make_mock_execute(["a", "b"])
         choices = [("a", "Option A"), ("b", "Option B")]
@@ -142,9 +135,6 @@ class TestPromptCheckbox:
 
 
 class TestPromptConfirm:
-    def setup_method(self):
-        mock_inquirer.reset_mock()
-
     def test_prompt_confirm_default_true(self):
         mock_inquirer.confirm.return_value = _make_mock_execute(True)
         result = prompt_confirm("Confirm?")
@@ -157,9 +147,6 @@ class TestPromptConfirm:
 
 
 class TestPromptPath:
-    def setup_method(self):
-        mock_inquirer.reset_mock()
-
     def test_prompt_path_gui_selection(self):
         _setup_text_side_effect(["g", "/some/path"])
         with patch("flutter_scaffold.utils.filesystem.pick_folder_gui") as mock_pick, patch(

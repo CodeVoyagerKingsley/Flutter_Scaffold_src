@@ -1,312 +1,203 @@
 #!/usr/bin/env python3
-"""cli/dispatcher.py 覆盖率提升测试 - 目标 60%+
+"""Unit tests for command dispatch, project checks, and safe prompt helpers."""
 
-覆盖：dispatch 分发、_show_full_help、run_interactive_mode 回退逻辑、
-_check_project_env、_safe_select、_safe_prompt、_clear_screen、_safe_select/_safe_prompt 统一函数。
-"""
-
-import sys
-import contextlib
-from argparse import Namespace
 import argparse
-import importlib
+from argparse import Namespace
 from pathlib import Path
-from unittest.mock import MagicMock, patch, call
+from unittest.mock import MagicMock, patch
 
 import pytest
 
-# 必须在导入前 mock InquirerPy
-for mod in list(sys.modules.keys()):
-    if "InquirerPy" in mod:
-        del sys.modules[mod]
-
-mock_inquirer = MagicMock()
-mock_inquirer.text = MagicMock()
-mock_inquirer.secret = MagicMock()
-mock_inquirer.select = MagicMock()
-mock_inquirer.checkbox = MagicMock()
-mock_inquirer.confirm = MagicMock()
-
-mock_base = MagicMock()
-mock_base.control = MagicMock()
-mock_base.control.Choice = MagicMock()
-
-mock_validator = MagicMock()
-mock_validator.PathValidator = MagicMock()
-
-inquirer_pkg = type(sys)("InquirerPy")
-inquirer_pkg.inquirer = mock_inquirer
-inquirer_pkg.base = mock_base
-inquirer_pkg.validator = mock_validator
-
-sys.modules["InquirerPy"] = inquirer_pkg
-sys.modules["InquirerPy.base"] = mock_base
-sys.modules["InquirerPy.base.control"] = mock_base.control
-sys.modules["InquirerPy.validator"] = mock_validator
+from flutter_scaffold.cli import dispatcher
 
 
-from flutter_scaffold.cli.dispatcher import (
-    dispatch,
-    _show_full_help,
-    run_interactive_mode,
-    _check_project_env,
-    _safe_select,
-    _safe_prompt,
-    _clear_screen,
-    build_parser,
-    build_parser_v2,
-)
+def _selection(value=None, error=None):
+    prompt = MagicMock()
+    if error is not None:
+        prompt.execute.side_effect = error
+    else:
+        prompt.execute.return_value = value
+    return prompt
 
 
 class TestDispatch:
-    """dispatch 分发测试"""
+    @patch.object(dispatcher, "run_interactive_mode", return_value=0)
+    def test_no_command_enters_interactive_mode(self, interactive):
+        assert dispatcher.dispatch(Namespace(command=None)) == 0
+        interactive.assert_called_once_with()
 
-    @patch("flutter_scaffold.cli.dispatcher.run_interactive_mode", return_value=0)
-    def test_dispatch_no_command(self, mock_interactive):
-        """无子命令时进入交互模式"""
-        args = Namespace(command=None)
-        result = dispatch(args)
-        assert result == 0
-        mock_interactive.assert_called_once()
+    @patch.object(dispatcher, "run_interactive_mode", return_value=0)
+    def test_missing_command_enters_interactive_mode(self, interactive):
+        assert dispatcher.dispatch(Namespace()) == 0
+        interactive.assert_called_once_with()
 
-    @patch("flutter_scaffold.cli.dispatcher._show_full_help")
-    def test_dispatch_help(self, mock_help):
-        """Help 子命令显示完整帮助"""
-        args = Namespace(command="help")
-        result = dispatch(args)
-        assert result == 0
-        mock_help.assert_called_once()
+    @patch.object(dispatcher, "_show_full_help")
+    def test_help(self, show_help):
+        assert dispatcher.dispatch(Namespace(command="help")) == 0
+        show_help.assert_called_once_with()
 
-    @patch("flutter_scaffold.commands.create.CreateCommand")
-    def test_dispatch_create(self, mock_cmd_class):
-        """Create 子命令分发"""
-        mock_cmd = MagicMock()
-        mock_cmd.run.return_value = 0
-        mock_cmd_class.return_value = mock_cmd
-        args = Namespace(command="create")
-        result = dispatch(args)
-        assert result == 0
-        mock_cmd.run.assert_called_once()
+    @pytest.mark.parametrize(
+        ("command", "target"),
+        [
+            ("create", "flutter_scaffold.commands.create.CreateCommand"),
+            ("patch", "flutter_scaffold.commands.patch.PatchCommand"),
+            ("verify", "flutter_scaffold.commands.verify.VerifyCommand"),
+            ("doctor", "flutter_scaffold.commands.doctor.DoctorCommand"),
+        ],
+    )
+    def test_command_classes(self, command, target):
+        with patch(target) as command_class, patch.object(
+            dispatcher.sys, "argv", ["fsc", command, "--flag"]
+        ):
+            command_class.return_value.run.return_value = 7
+            assert dispatcher.dispatch(Namespace(command=command)) == 7
+            command_class.return_value.run.assert_called_once_with(["--flag"])
 
-    @patch("flutter_scaffold.commands.patch.PatchCommand")
-    def test_dispatch_patch(self, mock_cmd_class):
-        """Patch 子命令分发"""
-        mock_cmd = MagicMock()
-        mock_cmd.run.return_value = 0
-        mock_cmd_class.return_value = mock_cmd
-        args = Namespace(command="patch")
-        result = dispatch(args)
-        assert result == 0
-
-    @patch("flutter_scaffold.commands.verify.VerifyCommand")
-    def test_dispatch_verify(self, mock_cmd_class):
-        """Verify 子命令分发"""
-        mock_cmd = MagicMock()
-        mock_cmd.run.return_value = 0
-        mock_cmd_class.return_value = mock_cmd
-        args = Namespace(command="verify")
-        result = dispatch(args)
-        assert result == 0
-
-    @patch("flutter_scaffold.commands.doctor.DoctorCommand")
-    def test_dispatch_doctor(self, mock_cmd_class):
-        """Doctor 子命令分发"""
-        mock_cmd = MagicMock()
-        mock_cmd.run.return_value = 0
-        mock_cmd_class.return_value = mock_cmd
-        args = Namespace(command="doctor")
-        result = dispatch(args)
-        assert result == 0
-
-    def test_dispatch_unknown_command(self):
-        """未知命令返回 1"""
-        args = Namespace(command="unknown")
-        result = dispatch(args)
-        assert result == 1
+    def test_unknown_command(self, capsys):
+        assert dispatcher.dispatch(Namespace(command="unknown")) == 1
+        assert "未知命令: unknown" in capsys.readouterr().out
 
     @patch("flutter_scaffold.commands.create.CreateCommand")
-    def test_dispatch_keyboard_interrupt(self, mock_cmd_class):
-        """KeyboardInterrupt 返回 0"""
-        mock_cmd = MagicMock()
-        mock_cmd.run.side_effect = KeyboardInterrupt
-        mock_cmd_class.return_value = mock_cmd
-        args = Namespace(command="create")
-        result = dispatch(args)
-        assert result == 0
+    def test_keyboard_interrupt(self, command_class):
+        command_class.return_value.run.side_effect = KeyboardInterrupt
+        assert dispatcher.dispatch(Namespace(command="create")) == 0
 
     @patch("flutter_scaffold.commands.create.CreateCommand")
-    def test_dispatch_exception(self, mock_cmd_class):
-        """异常返回 1"""
-        mock_cmd = MagicMock()
-        mock_cmd.run.side_effect = Exception("test error")
-        mock_cmd_class.return_value = mock_cmd
-        args = Namespace(command="create")
-        result = dispatch(args)
-        assert result == 1
+    def test_exception_without_verbose(self, command_class):
+        command_class.return_value.run.side_effect = RuntimeError("boom")
+        with patch("flutter_scaffold.utils.console.console") as console, patch.object(
+            dispatcher.sys, "argv", ["fsc", "create"]
+        ):
+            assert dispatcher.dispatch(Namespace(command="create")) == 1
+        console.print.assert_called_with("[red]错误: boom[/red]")
+
+    @patch("flutter_scaffold.commands.create.CreateCommand")
+    @patch("traceback.print_exc")
+    def test_exception_with_verbose(self, print_exc, command_class):
+        command_class.return_value.run.side_effect = RuntimeError("boom")
+        with patch.object(dispatcher.sys, "argv", ["fsc", "create", "--verbose"]):
+            assert dispatcher.dispatch(Namespace(command="create")) == 1
+        print_exc.assert_called_once_with()
 
 
 class TestShowFullHelp:
-    """_show_full_help 测试"""
+    def test_prints_main_subcommand_and_examples(self, capsys):
+        parser = argparse.ArgumentParser(prog="fsc")
+        subparsers = parser.add_subparsers(dest="command")
+        subparsers.add_parser("demo", description="demo description")
 
-    @patch("flutter_scaffold.cli.parser.build_parser_v2")
-    @patch("flutter_scaffold.cli.dispatcher.console")
-    @patch("flutter_scaffold.core.constants.get_current_language", return_value="zh")
-    @patch("sys.stdout")
-    @patch("sys.stderr")
-    def test_show_full_help_basic(
-        self, mock_stderr, mock_stdout, mock_lang, mock_console, mock_parser
-    ):
-        """基本帮助显示"""
-        mock_parser_instance = MagicMock()
-        # _show_full_help 内部本地导入并调用两次 build_parser_v2
-        mock_parser.side_effect = [mock_parser_instance, mock_parser_instance]
+        with patch("flutter_scaffold.cli.parser.build_parser_v2", return_value=parser), patch(
+            "flutter_scaffold.core.constants.get_current_language", return_value="zh"
+        ), patch.object(dispatcher, "console") as console:
+            dispatcher._show_full_help()
 
-        _show_full_help()
-
-        mock_console.print.assert_called()
-        assert mock_stdout.flush.call_count >= 2
-        assert mock_stderr.flush.call_count >= 2
-        mock_parser_instance.print_help.assert_called()
+        output = capsys.readouterr().out
+        assert "usage: fsc" in output
+        assert "demo description" in output
+        assert console.print.call_count >= 10
 
 
 class TestClearScreen:
-    """_clear_screen 测试"""
-
-    @patch("os.system")
-    def test_clear_screen_windows(self, mock_system):
-        """Windows 平台 cls"""
-        import importlib
-        import flutter_scaffold.cli.dispatcher as disp
-
-        with patch("sys.platform", "win32"):
-            importlib.reload(disp)
-            disp._clear_screen()
-            mock_system.assert_called_with("cls")
-
-    @patch("os.system")
-    def test_clear_screen_unix(self, mock_system):
-        """Unix 平台 clear"""
-        import flutter_scaffold.cli.dispatcher as disp
-
-        with patch("sys.platform", "linux"):
-            importlib.reload(disp)
-            disp._clear_screen()
-            mock_system.assert_called_with("clear")
+    @pytest.mark.parametrize(("platform", "command"), [("win32", "cls"), ("linux", "clear")])
+    def test_clear_screen(self, platform, command):
+        with patch.object(dispatcher.sys, "platform", platform), patch.object(
+            dispatcher.os, "system"
+        ) as system:
+            dispatcher._clear_screen()
+        system.assert_called_once_with(command)
 
 
 class TestSafeSelectPrompt:
-    """_safe_select / _safe_prompt 测试"""
-
     def test_safe_select_success(self):
-        """正常选择"""
-        mock_inquirer = MagicMock()
-        mock_select = MagicMock()
-        mock_select.execute.return_value = "test_choice"
-        mock_inquirer.select.return_value = mock_select
-
-        with patch("InquirerPy.inquirer", mock_inquirer), patch(
-            "flutter_scaffold.cli.dispatcher.console"
-        ):
-            result = _safe_select("Choose:", ["a", "b"], default="a")
-            assert result == "test_choice"
+        with patch("InquirerPy.inquirer.select", return_value=_selection("chosen")) as select:
+            assert dispatcher._safe_select("Choose:", ["a", "b"], default="a") == "chosen"
+        select.assert_called_once_with(message="Choose:", choices=["a", "b"], default="a")
 
     def test_safe_select_keyboard_interrupt(self):
-        """KeyboardInterrupt 返回 None"""
-        mock_inquirer = MagicMock()
-        mock_inquirer.select.side_effect = KeyboardInterrupt
+        with patch("InquirerPy.inquirer.select", side_effect=KeyboardInterrupt), patch.object(
+            dispatcher, "console"
+        ) as console:
+            assert dispatcher._safe_select("Choose:", ["a"]) is None
+        console.print.assert_called_with("\n[yellow]已取消[/yellow]")
 
-        with patch("InquirerPy.inquirer", mock_inquirer), patch(
-            "flutter_scaffold.cli.dispatcher.console"
-        ) as mock_console:
-            result = _safe_select("Choose:", ["a", "b"])
-            assert result is None
-            mock_console.print.assert_called_with("\n[yellow]已取消[/yellow]")
-
-    def test_safe_prompt_success(self):
-        """正常输入"""
-        mock_prompt_class = MagicMock()
-        mock_prompt_class.ask.return_value = "test input"
-
-        with patch("flutter_scaffold.cli.dispatcher.Prompt", mock_prompt_class):
-            result = _safe_prompt("Enter:", "default")
-            assert result == "test input"
+    def test_safe_prompt_strips_whitespace(self):
+        with patch.object(dispatcher.Prompt, "ask", return_value="  value  ") as ask:
+            assert dispatcher._safe_prompt("Enter:", "default") == "value"
+        ask.assert_called_once_with("Enter:", default="default")
 
     def test_safe_prompt_keyboard_interrupt(self):
-        """KeyboardInterrupt 返回空字符串"""
-        mock_prompt_class = MagicMock()
-        mock_prompt_class.ask.side_effect = KeyboardInterrupt
-
-        with patch("flutter_scaffold.cli.dispatcher.Prompt", mock_prompt_class), patch(
-            "flutter_scaffold.cli.dispatcher.console"
-        ) as mock_console:
-            result = _safe_prompt("Enter:", "default")
-            assert result == ""
-            mock_console.print.assert_called_with("\n[yellow]已取消[/yellow]")
+        with patch.object(dispatcher.Prompt, "ask", side_effect=KeyboardInterrupt), patch.object(
+            dispatcher, "console"
+        ) as console:
+            assert dispatcher._safe_prompt("Enter:") == ""
+        console.print.assert_called_with("\n[yellow]已取消[/yellow]")
 
 
 class TestCheckProjectEnv:
-    """_check_project_env 测试 - 暂时跳过，mock 复杂需后续完善"""
+    def _run(self, action, prompt_answer=None, gui_path=None, console=None):
+        with patch("InquirerPy.inquirer.select", return_value=_selection(action)), patch(
+            "rich.prompt.Prompt.ask", return_value=prompt_answer
+        ), patch("flutter_scaffold.utils.filesystem.pick_folder_gui", return_value=gui_path):
+            return dispatcher._check_project_env(console or MagicMock())
 
-    @pytest.mark.skip(reason="mock 复杂，后续完善")
-    @patch("flutter_scaffold.cli.dispatcher.inquirer")
-    @patch("flutter_scaffold.cli.dispatcher.pick_folder_gui")
-    @patch("flutter_scaffold.cli.dispatcher.Prompt")
-    @patch("flutter_scaffold.cli.dispatcher.console")
-    @patch("flutter_scaffold.cli.dispatcher.Path")
-    @patch("builtins.open", new_callable=MagicMock)
-    @patch("yaml.safe_load", return_value={"dev_dependencies": {"ffigen": "^1.0"}})
-    def test_check_project_env_manual_valid(  # noqa: PLR0913
-        self, mock_yaml, mock_open, mock_path, mock_console, mock_prompt, mock_inquirer, mock_pick
-    ):
-        """手动输入有效 Flutter 项目"""
+    @pytest.mark.parametrize("action", [None, "back"])
+    def test_back(self, action):
+        assert self._run(action) == "doctor_menu"
 
-    @pytest.mark.skip(reason="mock 复杂，后续完善")
-    @patch("flutter_scaffold.cli.dispatcher.inquirer")
-    @patch("flutter_scaffold.cli.dispatcher.console")
-    def test_check_project_env_back(self, mock_console, mock_inquirer):
-        """返回上一步"""
+    def test_main_menu(self):
+        assert self._run("main") == "main_menu"
 
-    @pytest.mark.skip(reason="mock 复杂，后续完善")
-    @patch("flutter_scaffold.cli.dispatcher.inquirer")
-    @patch("flutter_scaffold.cli.dispatcher.console")
-    def test_check_project_env_main(self, mock_console, mock_inquirer):
-        """返回主菜单"""
+    def test_unknown_path_action(self):
+        assert self._run("unknown") == "doctor_menu"
 
+    def test_gui_cancel(self):
+        assert self._run("gui", gui_path=None) == "doctor_menu"
 
-class TestRunInteractiveMode:
-    """run_interactive_mode 回退测试"""
+    def test_manual_missing_pubspec(self, tmp_path):
+        console = MagicMock()
+        assert self._run("manual", str(tmp_path), console=console) == "doctor_menu"
+        console.clear.assert_called_once_with()
+        assert console.print.call_count == 3
 
-    @pytest.mark.skip(reason="mock 设置复杂，后续完善")
-    def test_run_interactive_mode_fallback(self):
-        """InquirerPy 失败时回退到简单菜单"""
-        with patch(
-            "InquirerPy.inquirer.select", side_effect=Exception("NoConsoleScreenBufferError")
-        ), patch(
-            "flutter_scaffold.cli.dispatcher.run_simple_menu", return_value=0
-        ) as mock_simple, patch("flutter_scaffold.cli.dispatcher.console") as mock_console:
-            result = run_interactive_mode()
-            assert result == 0
-            mock_simple.assert_called_once()
-            mock_console.print.assert_called_with(
-                "[yellow]检测到当前终端不支持交互菜单，回退到简单文本菜单...[/yellow]"
-            )
+    def test_manual_blank_uses_cwd(self, tmp_path):
+        with patch.object(Path, "cwd", return_value=tmp_path):
+            assert self._run("manual", "   ") == "doctor_menu"
+
+    def test_gui_valid_project_with_ffigen_and_main(self, tmp_path):
+        (tmp_path / "lib").mkdir()
+        (tmp_path / "lib" / "main.dart").write_text("void main() {}", encoding="utf-8")
+        (tmp_path / "pubspec.yaml").write_text(
+            "dev_dependencies:\n  ffigen: ^1.0.0\n", encoding="utf-8"
+        )
+        console = MagicMock()
+        assert self._run("gui", gui_path=str(tmp_path), console=console) == "doctor_menu"
+        assert console.print.call_count == 2
+
+    def test_yaml_fallback_finds_ffigen(self, tmp_path):
+        (tmp_path / "pubspec.yaml").write_text(
+            "dev_dependencies:\n  ffigen: ^1.0.0\n", encoding="utf-8"
+        )
+        with patch("yaml.safe_load", side_effect=ValueError("invalid yaml")):
+            assert self._run("manual", str(tmp_path)) == "doctor_menu"
+
+    def test_yaml_fallback_stops_at_next_top_level_key(self, tmp_path):
+        (tmp_path / "pubspec.yaml").write_text(
+            "dev_dependencies:\n  flutter_test:\n    sdk: flutter\n"
+            "dependencies:\n  ffigen: ^1.0.0\n",
+            encoding="utf-8",
+        )
+        with patch("yaml.safe_load", side_effect=ValueError("invalid yaml")):
+            assert self._run("manual", str(tmp_path)) == "doctor_menu"
+
+    def test_pubspec_read_error(self, tmp_path):
+        (tmp_path / "pubspec.yaml").write_text("name: demo\n", encoding="utf-8")
+        with patch.object(Path, "read_text", side_effect=OSError("denied")):
+            assert self._run("manual", str(tmp_path)) == "doctor_menu"
 
 
 class TestBuildParser:
-    """build_parser / build_parser_v2 测试"""
-
     def test_build_parser(self):
-        """build_parser 返回解析器"""
-        parser = build_parser()
-        assert parser is not None
-        assert hasattr(parser, "parse_args")
+        assert isinstance(dispatcher.build_parser(), argparse.ArgumentParser)
 
     def test_build_parser_v2(self):
-        """build_parser_v2 返回解析器"""
-        parser = build_parser_v2()
-        assert parser is not None
-        assert hasattr(parser, "parse_args")
-
-
-if __name__ == "__main__":
-    pytest.main([__file__, "-v"])
+        assert isinstance(dispatcher.build_parser_v2(), argparse.ArgumentParser)
