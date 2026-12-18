@@ -522,3 +522,111 @@ class TestPatchIntegration:
 
     def test_empty_updates_success(self, patcher):
         assert patcher.patch({}) is True
+
+
+# ---------------------------------------------------------------------------
+# Coverage batch: exception branches, os detection, degraded paths, deps
+# ---------------------------------------------------------------------------
+
+
+class TestJudgmentExceptions:
+    def test_invalid_pubspec_yaml_returns_false(self, patcher):
+        (patcher.project_path / "pubspec.yaml").write_text("name: [unclosed\n", encoding="utf-8")
+        with patch("yaml.safe_load", side_effect=RuntimeError("bad yaml")):
+            assert patcher.is_flutter_project() is False
+
+
+class TestCurrentOsDetection:
+    @pytest.mark.parametrize(
+        ("system", "expected"),
+        [("Windows", "windows"), ("Darwin", "macos"), ("Linux", "linux"), ("FreeBSD", "unknown")],
+    )
+    def test_current_os(self, system, expected):
+        with patch("flutter_scaffold.patchers.project.pf.system", return_value=system):
+            assert ProjectPatcher._current_os() == expected
+
+
+class TestOrganizationInferenceExceptions:
+    def test_gradle_read_error_falls_back_to_default(self, patcher, flutter_project):
+        (flutter_project / "ios" / "Runner.xcodeproj" / "project.pbxproj").unlink(missing_ok=True)
+        with patch.object(Path, "read_text", side_effect=OSError("denied")):
+            assert patcher._infer_organization() == "com.example"
+
+    def test_pbxproj_read_error_falls_back_to_default(self, patcher, flutter_project):
+        gradle = flutter_project / "android" / "app" / "build.gradle"
+        gradle.unlink()
+        with patch.object(Path, "read_text", side_effect=OSError("denied")):
+            assert patcher._infer_organization() == "com.example"
+
+
+class TestMetadataReadExceptions:
+    def test_runner_rc_read_error_is_ignored(self, patcher, flutter_project):
+        meta = {}
+        with patch.object(Path, "read_text", side_effect=OSError("denied")):
+            patcher._read_windows_rc(meta)
+        assert meta == {}
+
+    def test_manifest_read_error_is_ignored(self, patcher, flutter_project):
+        manifest = flutter_project / "windows" / "runner" / "runner.exe.manifest"
+        manifest.parent.mkdir(parents=True, exist_ok=True)
+        manifest.write_text('<requestedExecutionLevel level="asInvoker" />', encoding="utf-8")
+        meta = {}
+        with patch.object(Path, "read_text", side_effect=OSError("denied")):
+            patcher._read_manifest(meta)
+        assert meta == {}
+
+
+class TestPatchDepsAndDegraded:
+    def test_add_and_remove_deps(self, patcher):
+        with patch.object(patcher, "_patch_deps", return_value=True) as deps:
+            assert patcher.patch({"add_deps": ["dio"], "remove_deps": ["http"]}) is True
+        assert deps.call_args_list[0].args == (["dio"], "add")
+        assert deps.call_args_list[1].args == (["http"], "remove")
+
+    def test_patch_failure_reports_error(self, patcher):
+        with patch.object(patcher, "_patch_version", return_value=False), patch(
+            "flutter_scaffold.patchers.project.print_error"
+        ) as print_error:
+            assert patcher.patch({"version": "2.0.0+1"}) is False
+        print_error.assert_called_once()
+
+    def test_icon_degraded_warning(self, patcher):
+        with patch.object(patcher, "_patch_icon", return_value=True) as icon, patch.object(
+            ProjectPatcher, "can_compile", return_value=False
+        ), patch("flutter_scaffold.patchers.project.print_warning") as warn:
+            assert patcher.patch({"icon_path": "icon.png"}) is True
+        icon.assert_called_once_with("icon.png")
+        warn.assert_called_once()
+
+    def test_uac_degraded_warning(self, patcher):
+        with patch.object(patcher, "_patch_uac_level", return_value=True), patch.object(
+            ProjectPatcher, "can_compile", return_value=False
+        ), patch("flutter_scaffold.patchers.project.print_warning") as warn:
+            assert patcher.patch({"uac_level": "highestAvailable"}) is True
+        warn.assert_called_once()
+
+    def test_copyright_degraded_warning(self, patcher):
+        with patch.object(patcher, "_patch_windows_rc", return_value=True), patch.object(
+            ProjectPatcher, "can_compile", return_value=False
+        ), patch("flutter_scaffold.patchers.project.print_warning") as warn:
+            assert patcher.patch({"windows_legal_copyright": "2026 Acme"}) is True
+        warn.assert_called_once()
+
+
+class TestPatchUacLevelAppendAndError:
+    def test_append_block_when_file_without_trailing_newline(self, patcher):
+        cmake = patcher.project_path / "windows" / "runner" / "CMakeLists.txt"
+        cmake.write_text("cmake_minimum_required(VERSION 3.14)", encoding="utf-8")
+        assert patcher._patch_uac_level("highestAvailable") is True
+        content = cmake.read_text(encoding="utf-8")
+        assert content.startswith("cmake_minimum_required(VERSION 3.14)\n")
+        assert "highestAvailable" in content
+
+    def test_write_error_returns_false(self, patcher):
+        cmake = patcher.project_path / "windows" / "runner" / "CMakeLists.txt"
+        cmake.write_text("cmake_minimum_required(VERSION 3.14)\n", encoding="utf-8")
+        with patch.object(Path, "write_text", side_effect=OSError("denied")), patch(
+            "flutter_scaffold.patchers.project.print_error"
+        ) as print_error:
+            assert patcher._patch_uac_level("highestAvailable") is False
+        print_error.assert_called_once()

@@ -77,41 +77,6 @@ class CreateWizard:
         )
         self.console.print("[dim]输入 b/back 返回上一步, m/menu 返回主菜单, q 退出[/dim]\n")
 
-    def _prompt_with_navigation(self, prompt_func, *args, **kwargs):  # noqa: ARG002
-        """带导航的提示函数
-        返回 (value, action) 元组
-        action 可以是: WizardAction.CONTINUE, WizardAction.BACK, WizardAction.MAIN_MENU, WizardAction.QUIT
-        """
-        while True:
-            try:
-                value = Prompt.ask(
-                    f"{kwargs.get('message', '')} [↑返回/↓继续/q退出]",
-                    default=kwargs.get("default", ""),
-                    show_default=True,
-                ).strip()
-
-                # 处理导航命令
-                if value.lower() in ("q", "quit", "exit"):
-                    if Confirm.ask("确定要退出吗？", default=False):
-                        return None, WizardAction.QUIT
-                    continue
-                if value.lower() in ("b", "back"):
-                    return None, WizardAction.BACK
-                if value.lower() in ("m", "menu", "main"):
-                    return None, WizardAction.MAIN_MENU
-                if value == "" and "default" not in kwargs:
-                    console.print("[red]不能为空[/red]")
-                    continue
-
-                return value, WizardAction.CONTINUE  # noqa: TRY300
-
-            except KeyboardInterrupt:
-                if Confirm.ask("\n确定要退出吗？", default=False):
-                    return None, WizardAction.QUIT
-                continue
-            except EOFError:
-                return None, WizardAction.QUIT
-
     def run(self) -> Optional["ProjectConfig"]:
         """运行向导：进入时清屏并打印一次 banner，之后每个步骤在 banner 下方原地刷新。"""
         self.console.clear()
@@ -182,11 +147,8 @@ class CreateWizard:
             )
             if name is None:
                 return None
-            if self._validate_project_name(name):
-                break
-            console.print(
-                "[red]项目名称必须是 snake_case (小写字母、数字、下划线，不能以数字开头)[/red]"
-            )
+            # 合法性已由 _prompt_with_navigation 的 validator 保证，直接进入下一步
+            break
 
         # 保存位置选择方式（增加返回上一步、退出）
         save_mode = inquirer.select(

@@ -29,12 +29,13 @@ class WizardCase:
             "flutter_scaffold.wizards.create.Prompt"
         ) as prompt, patch("flutter_scaffold.wizards.create.Confirm") as confirm, patch(
             "flutter_scaffold.wizards.create.console"
-        ), patch("flutter_scaffold.wizards.create.print_banner"), patch(
+        ) as console, patch("flutter_scaffold.wizards.create.print_banner"), patch(
             "flutter_scaffold.wizards.create.prompt_file", return_value="C:/icon.png"
         ):
             self.inquirer = inquirer
             self.prompt = prompt
             self.confirm = confirm
+            self.console = console
             self.confirm.ask.return_value = True
             yield
 
@@ -405,3 +406,115 @@ class TestValidators(WizardCase):
         assert w._validate_reverse_domain("com.example") is True
         assert w._validate_reverse_domain("com") is False
         assert w._validate_reverse_domain("Com.Example") is False
+
+
+# =====================================================================
+# Coverage batch: navigation prompt, run interruptions, basic-info branches
+# =====================================================================
+
+from pathlib import Path
+
+
+class TestPromptNavigation(WizardCase):
+    def _nav(self, asks, confirm=True):
+        self.prompt.ask.side_effect = list(asks)
+        self.confirm.ask.return_value = confirm
+        return self._wizard()._prompt_with_navigation("提示")
+
+    def test_valid_value(self):
+        assert self._nav(["hello"]) == ("hello", WizardAction.CONTINUE)
+
+    def test_quit_confirmed(self):
+        assert self._nav(["q"], confirm=True) == (None, WizardAction.QUIT)
+
+    def test_quit_cancelled_then_value(self):
+        assert self._nav(["q", "real"], confirm=False) == ("real", WizardAction.CONTINUE)
+
+    def test_back(self):
+        assert self._nav(["b"]) == (None, WizardAction.BACK)
+
+    def test_menu(self):
+        assert self._nav(["m"]) == (None, WizardAction.MAIN_MENU)
+
+    def test_empty_reprompts_until_value(self):
+        assert self._nav(["", "val"]) == ("val", WizardAction.CONTINUE)
+        self.console.print.assert_called_with("[red]不能为空[/red]")
+
+    def test_validator_failure_reprompts(self):
+        w = self._wizard()
+        self.prompt.ask.side_effect = ["bad", "my_app"]
+        self.confirm.ask.return_value = True
+        value, action = w._prompt_with_navigation(
+            "项目名称", validator=lambda x: x == "my_app", error_msg="名称无效"
+        )
+        assert (value, action) == ("my_app", WizardAction.CONTINUE)
+        self.console.print.assert_called_with("[red]名称无效[/red]")
+
+    def test_keyboard_interrupt_confirmed(self):
+        assert self._nav([KeyboardInterrupt()], confirm=True) == (None, WizardAction.QUIT)
+
+    def test_keyboard_interrupt_cancelled_then_value(self):
+        assert self._nav([KeyboardInterrupt(), "val"], confirm=False) == (
+            "val",
+            WizardAction.CONTINUE,
+        )
+
+    def test_eof_quits(self):
+        assert self._nav([EOFError()]) == (None, WizardAction.QUIT)
+
+
+class TestRunInterruptions(WizardCase):
+    def test_keyboard_interrupt_confirmed_exits(self):
+        w = self._wizard()
+        self.confirm.ask.return_value = True
+        with patch.object(w, "_step_basic_info", side_effect=KeyboardInterrupt):
+            assert w.run() is None
+
+    def test_keyboard_interrupt_declined_continues_then_exits(self):
+        w = self._wizard()
+        self.confirm.ask.side_effect = [False, True]
+        with patch.object(
+            w, "_step_basic_info", side_effect=[KeyboardInterrupt, KeyboardInterrupt]
+        ):
+            assert w.run() is None
+
+    def test_step_eof_exits(self):
+        w = self._wizard()
+        with patch.object(w, "_step_basic_info", side_effect=EOFError):
+            assert w.run() is None
+
+
+class TestStepBasicInfoBranches(WizardCase):
+    def _input_mode(self):
+        self.inquirer.select.return_value.execute.return_value = "input"
+
+    def test_quit_at_name_returns_none(self):
+        w = self._wizard()
+        self.prompt.ask.side_effect = ["q"]
+        self.confirm.ask.return_value = True
+        assert w._step_basic_info() is None
+
+    def test_invalid_name_reprompts(self):
+        w = self._wizard()
+        self._input_mode()
+        self.prompt.ask.side_effect = ["1bad", "my_app", "C:/dev", "com.example", "", "1.0.0+1"]
+        result = w._step_basic_info()
+        assert result["name"] == "my_app"
+        assert "项目名称必须是 snake_case" in self.console.print.call_args[0][0]
+
+    def test_empty_path_falls_back_to_cwd(self):
+        w = self._wizard()
+        self._input_mode()
+        self.prompt.ask.side_effect = ["my_app", "", "com.example", "", "1.0.0+1"]
+        result = w._step_basic_info()
+        assert result["path"] == str(Path.cwd())
+
+    def test_invalid_org_confirm_continue(self):
+        w = self._wizard()
+        self._input_mode()
+        self.prompt.ask.side_effect = ["my_app", "C:/dev", "bad org", "", "1.0.0+1"]
+        self.confirm.ask.return_value = True
+        result = w._step_basic_info()
+        assert result["org"] == "bad org"
+        self.confirm.ask.assert_called_once()
+        assert any("反向域名" in str(c.args[0]) for c in self.console.print.call_args_list)

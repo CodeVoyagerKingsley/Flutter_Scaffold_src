@@ -236,3 +236,97 @@ class TestConstantsExports:
     def test_default_platforms(self):
         assert isinstance(DEFAULT_PLATFORMS, list)
         assert len(DEFAULT_PLATFORMS) > 0
+
+
+# =====================================================================
+# Test config path defect regression & persistence branches
+# =====================================================================
+
+import yaml
+
+
+class TestGetConfigPathLocation:
+    def test_config_lives_under_flutter_scaffold_dir(self, tmp_path):
+        with patch.object(Path, "home", return_value=tmp_path):
+            config_path = constants_mod._get_config_path()
+        assert config_path == tmp_path / ".flutter_scaffold" / "config.yaml"
+        assert (tmp_path / ".flutter_scaffold").is_dir()
+
+
+class TestSaveLanguagePersistence:
+    def test_existing_config_preserves_other_keys(self, tmp_path):
+        config_path = tmp_path / ".flutter_scaffold" / "config.yaml"
+        config_path.parent.mkdir(parents=True)
+        config_path.write_text("theme: dark\n", encoding="utf-8")
+        with patch.object(Path, "home", return_value=tmp_path):
+            assert save_language("zh") is True
+        data = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+        assert data == {"theme": "dark", "language": "zh"}
+
+    def test_invalid_lang_rejected(self):
+        assert save_language("fr") is False
+
+    def test_write_failure_returns_false(self, tmp_path):
+        with patch.object(Path, "home", return_value=tmp_path), patch(
+            "yaml.safe_dump", side_effect=OSError("disk full")
+        ):
+            assert save_language("zh") is False
+
+
+class TestDetectSystemLanguageBranches:
+    def test_windows_ctypes_failure_falls_back_to_en(self):
+        with patch(
+            "ctypes.windll.kernel32.GetUserDefaultUILanguage", side_effect=OSError, create=True
+        ):
+            assert _detect_system_language() == "en"
+
+    def test_posix_lang_zh(self):
+        with patch("os.name", "posix"), patch.dict(os.environ, {"LANG": "zh_CN.UTF-8"}):
+            assert _detect_system_language() == "zh"
+
+    def test_posix_lang_other_falls_back_to_en(self):
+        with patch("os.name", "posix"), patch.dict(os.environ, {"LANG": "en_US.UTF-8"}):
+            assert _detect_system_language() == "en"
+
+
+class TestLangProxyDunders:
+    def test_contains_iter_keys_values_items_match_lang_dict(self):
+        lang_dict = get_lang_dict()
+        assert lang_dict
+        first_key = next(iter(lang_dict))
+        assert first_key in L
+        assert list(iter(L)) == list(lang_dict)
+        assert list(L.keys()) == list(lang_dict)
+        assert list(L.values()) == list(lang_dict.values())
+        assert list(L.items()) == list(lang_dict.items())
+
+
+class TestCurrentLangProxyDunders:
+    def test_str_repr_eq(self):
+        current = get_current_language()
+        assert str(constants_mod.CURRENT_LANG) == current
+        assert repr(constants_mod.CURRENT_LANG).startswith("CURRENT_LANG(")
+        assert (current == constants_mod.CURRENT_LANG) is True
+        assert (constants_mod.CURRENT_LANG == "xx") is False
+
+
+class TestLoadLangYamlFailure:
+    def test_broken_yaml_returns_empty_and_not_cached(self, tmp_path):
+        broken = tmp_path / "zz.yaml"
+        broken.write_text("language: [unclosed\n", encoding="utf-8")
+        with patch.object(constants_mod, "_LOCALES_DIR", tmp_path), patch(
+            "yaml.safe_load", side_effect=RuntimeError("bad yaml")
+        ):
+            assert _load_lang_from_yaml("zz") == {}
+        assert "zz" not in constants_mod._LANG_CACHE
+
+
+class TestLangProxyGetDefault:
+    def test_get_missing_key_returns_default(self):
+        assert L.get("definitely_missing_key", "fallback") == "fallback"
+        assert L.get("definitely_missing_key") is None
+
+
+class TestGetCurrentLangAlias:
+    def test_matches_current_language(self):
+        assert constants_mod.get_current_lang() == get_current_language()

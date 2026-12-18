@@ -852,12 +852,7 @@ class TestRenderTemplatesFallback:
             assert result is True
 
 
-class TestRenderTemplatesSkelSuffix:
-    """_render_templates .skel 后缀处理测试 - 跳过，控制台 mock 问题"""
-
-    # 此测试因控制台 mock 问题跳过，.skel 后缀处理属于边界情况，不影响核心功能
-    # def test_render_templates_removes_skel_suffix(self):
-    #     pass
+# .skel 后缀处理已由文末 TestRenderSkelSuffix 真实覆盖（原占位类已移除）
 
 
 class TestWritePubspecNoDepsFile:
@@ -919,6 +914,290 @@ class TestShowDryRunTree:
             creator._show_dry_run_tree()
             mock_tree.assert_called_once()
             mock_print.assert_called()
+
+
+# =====================================================================
+# Coverage batch 2: flow branches, pubspec merge, UAC blocks, env scan
+# =====================================================================
+
+import yaml
+from types import SimpleNamespace
+
+
+def _flow_creator(tmp_path, **overrides):
+    defaults = {
+        "name": "demo_app",
+        "organization": "com.demo",
+        "path": str(tmp_path),
+        "dry_run": False,
+        "network_probe": False,
+        "auto_deps": False,
+        "verify_analyze": False,
+        "icon_path": "",
+    }
+    defaults.update(overrides)
+    return ProjectCreator(ProjectConfig(**defaults), MagicMock())
+
+
+class TestFindFlutterEnvScan:
+    def _creator(self):
+        return ProjectCreator(ProjectConfig(name="t", organization="c"))
+
+    def test_find_flutter_from_path_env_bat(self):
+        with patch("shutil.which", return_value=None), patch(
+            "os.path.exists",
+            side_effect=lambda p: "custom" in str(p) and str(p).endswith("flutter.bat"),
+        ), patch.dict(os.environ, {"PATH": os.pathsep + str(Path("custom") / "bin")}):
+            result = self._creator()._find_flutter()
+        assert result is not None
+        assert "custom" in result
+        assert result.endswith("flutter.bat")
+
+    def test_find_flutter_from_path_env_plain(self):
+        with patch("shutil.which", return_value=None), patch(
+            "os.path.exists",
+            side_effect=lambda p: "custom" in str(p) and str(p).endswith("flutter"),
+        ), patch.dict(os.environ, {"PATH": os.pathsep + str(Path("custom") / "bin")}):
+            result = self._creator()._find_flutter()
+        assert result is not None
+        assert result.endswith("flutter")
+
+
+class TestCreateFlowBranches:
+    def test_existing_target_cancelled(self, tmp_path):
+        creator = _flow_creator(tmp_path)
+        Path(creator.config.project_root).mkdir(parents=True)
+        with patch("flutter_scaffold.utils.prompts.confirm_overwrite", return_value=False):
+            assert creator.create() is False
+        creator.console.print.assert_called_with("[yellow]已取消[/yellow]")
+
+    def test_render_templates_failure(self, tmp_path):
+        creator = _flow_creator(tmp_path)
+        with patch.object(ProjectCreator, "_run_flutter_create", return_value=True), patch.object(
+            ProjectCreator, "_render_templates", return_value=False
+        ):
+            assert creator.create() is False
+
+    def test_apply_uac_failure(self, tmp_path):
+        creator = _flow_creator(tmp_path)
+        with patch.object(ProjectCreator, "_run_flutter_create", return_value=True), patch.object(
+            ProjectCreator, "_render_templates", return_value=True
+        ), patch.object(ProjectCreator, "_apply_uac_level", return_value=False):
+            assert creator.create() is False
+
+    def test_icon_generated_when_icon_path_set(self, tmp_path):
+        creator = _flow_creator(tmp_path, icon_path="icon.png")
+        with patch.object(ProjectCreator, "_run_flutter_create", return_value=True), patch.object(
+            ProjectCreator, "_render_templates", return_value=True
+        ), patch.object(ProjectCreator, "_apply_uac_level", return_value=True), patch.object(
+            creator.icon_generator, "generate"
+        ) as generate, patch(
+            "flutter_scaffold.utils.get_flutter_dependency_versions", return_value={}
+        ):
+            assert creator.create() is True
+        generate.assert_called_once_with("icon.png", Path(creator.config.project_root), "demo_app")
+
+    def test_pub_get_failure(self, tmp_path):
+        creator = _flow_creator(tmp_path, auto_deps=True)
+        with patch.object(ProjectCreator, "_run_flutter_create", return_value=True), patch.object(
+            ProjectCreator, "_render_templates", return_value=True
+        ), patch.object(ProjectCreator, "_apply_uac_level", return_value=True), patch.object(
+            ProjectCreator, "_flutter_pub_get", return_value=False
+        ), patch("flutter_scaffold.utils.get_flutter_dependency_versions", return_value={}):
+            assert creator.create() is False
+
+    def test_analyze_failure(self, tmp_path):
+        creator = _flow_creator(tmp_path, verify_analyze=True)
+        with patch.object(ProjectCreator, "_run_flutter_create", return_value=True), patch.object(
+            ProjectCreator, "_render_templates", return_value=True
+        ), patch.object(ProjectCreator, "_apply_uac_level", return_value=True), patch.object(
+            ProjectCreator, "_flutter_analyze", return_value=False
+        ), patch("flutter_scaffold.utils.get_flutter_dependency_versions", return_value={}):
+            assert creator.create() is False
+
+    def test_probe_success_sets_missing_env(self, tmp_path):
+        creator = _flow_creator(tmp_path, network_probe=True)
+        probe = SimpleNamespace(
+            success=True, user_friendly_error=None, source_used="mirror", latency_ms=12
+        )
+        env_key = "FSC_COV_TEST_KEY_2026"
+        os.environ.pop(env_key, None)
+        try:
+            with patch("asyncio.run", return_value=probe), patch(
+                "flutter_scaffold.utils.network.ProbeCache"
+            ), patch(
+                "flutter_scaffold.creators.project.setup_network_env",
+                return_value={env_key: "value"},
+            ), patch.object(ProjectCreator, "_run_flutter_create", return_value=True), patch.object(
+                ProjectCreator, "_render_templates", return_value=True
+            ), patch.object(ProjectCreator, "_apply_uac_level", return_value=True), patch(
+                "flutter_scaffold.utils.get_flutter_dependency_versions", return_value={}
+            ):
+                assert creator.create() is True
+            assert os.environ[env_key] == "value"
+        finally:
+            os.environ.pop(env_key, None)
+
+
+class TestWritePubspecMerge:
+    def _creator(self, tmp_path):
+        (tmp_path / "tpl").mkdir(parents=True, exist_ok=True)
+        return ProjectCreator(
+            ProjectConfig(name="proj", path=str(tmp_path), template=str(tmp_path / "tpl")),
+            MagicMock(),
+        )
+
+    def test_missing_deps_file_is_noop(self, tmp_path):
+        creator = self._creator(tmp_path)
+        creator._write_pubspec()
+        assert not (Path(creator.config.project_root) / "pubspec.yaml").exists()
+
+    def test_merge_replaces_material_ui_and_injects_versions(self, tmp_path):
+        creator = self._creator(tmp_path)
+        (tmp_path / "tpl" / "pubspec_deps.yaml").write_text(
+            "dependencies:\n  intl:\n  dio: auto\n  custom_pkg: ^2.0.0\n"
+            "dev_dependencies:\n  build_runner: ^2.0.0\n",
+            encoding="utf-8",
+        )
+        project_root = Path(creator.config.project_root)
+        project_root.mkdir(parents=True)
+        (project_root / "pubspec.yaml").write_text(
+            "dependencies:\n  material_ui: ^1.0.0\n  flutter:\n    sdk: flutter\n",
+            encoding="utf-8",
+        )
+        with patch(
+            "flutter_scaffold.utils.get_flutter_dependency_versions",
+            return_value={"intl": "^0.19.0", "dio": "^5.0.0", "provider": "^6.0.0"},
+        ):
+            creator._write_pubspec()
+        data = yaml.safe_load((project_root / "pubspec.yaml").read_text(encoding="utf-8"))
+        assert "material_ui" not in data["dependencies"]
+        assert data["dependencies"]["intl"] == "^0.19.0"
+        assert data["dependencies"]["dio"] == "^5.0.0"
+        assert data["dependencies"]["custom_pkg"] == "^2.0.0"
+        assert data["dependencies"]["provider"] == "^6.0.0"
+        assert data["dependencies"]["flutter"] == {"sdk": "flutter"}
+        assert data["dev_dependencies"]["build_runner"] == "^2.0.0"
+
+    def test_no_existing_pubspec_creates_one(self, tmp_path):
+        creator = self._creator(tmp_path)
+        (tmp_path / "tpl" / "pubspec_deps.yaml").write_text(
+            "dependencies:\n  intl:\n", encoding="utf-8"
+        )
+        Path(creator.config.project_root).mkdir(parents=True)
+        with patch(
+            "flutter_scaffold.utils.get_flutter_dependency_versions",
+            return_value={"intl": "^0.19.0"},
+        ):
+            creator._write_pubspec()
+        data = yaml.safe_load(
+            (Path(creator.config.project_root) / "pubspec.yaml").read_text(encoding="utf-8")
+        )
+        assert data["dependencies"]["intl"] == "^0.19.0"
+
+
+class TestFlutterPubGetDiagnostics:
+    def test_unparsed_failure_prints_stderr(self, tmp_path):
+        creator = _flow_creator(tmp_path)
+        with patch.object(creator, "_find_flutter", return_value="flutter"), patch(
+            "flutter_scaffold.creators.project.subprocess.run",
+            return_value=SimpleNamespace(returncode=1, stdout="", stderr="raw boom"),
+        ), patch("flutter_scaffold.creators.project.parse_pubget_output", return_value=[]), patch(
+            "flutter_scaffold.creators.project.console"
+        ) as global_console:
+            assert creator._flutter_pub_get() is False
+        global_console.print.assert_called_with("raw boom")
+
+
+class TestRunFlutterCreateNonWindows:
+    def test_non_windows_failure_prints_stderr(self, tmp_path):
+        creator = _flow_creator(tmp_path)
+        with patch.object(sys, "platform", "linux"), patch.object(
+            creator, "_find_flutter", return_value="flutter"
+        ), patch(
+            "flutter_scaffold.creators.project.subprocess.run",
+            return_value=SimpleNamespace(returncode=1, stdout="", stderr="nix boom"),
+        ), patch("flutter_scaffold.creators.project.console") as global_console:
+            assert creator._run_flutter_create() is False
+        global_console.print.assert_called_with("nix boom")
+
+
+class TestApplyUacLevelBranches:
+    def _creator_with_cmake(self, tmp_path, content):
+        creator = _flow_creator(tmp_path, uac_level="highestAvailable")
+        cmake = Path(creator.config.project_root) / "windows" / "runner" / "CMakeLists.txt"
+        cmake.parent.mkdir(parents=True)
+        cmake.write_text(content, encoding="utf-8")
+        return creator, cmake
+
+    def test_commented_block_is_activated_and_link_flags_replaced(self, tmp_path):
+        content = (
+            "#set_target_properties(${BINARY_NAME} PROPERTIES\n"
+            "#    LINK_FLAGS \"/MANIFESTUAC:\\\"level='asInvoker' uiAccess='false'\\\"\"\n"
+            ")\n"
+        )
+        creator, cmake = self._creator_with_cmake(tmp_path, content)
+        assert creator._apply_uac_level() is True
+        new_content = cmake.read_text(encoding="utf-8")
+        assert "highestAvailable" in new_content
+        assert "#set_target_properties" not in new_content
+
+    def test_commented_block_without_link_flags_drops_close_paren(self, tmp_path):
+        creator, cmake = self._creator_with_cmake(
+            tmp_path, "#set_target_properties(${BINARY_NAME} PROPERTIES\n#)\n"
+        )
+        assert creator._apply_uac_level() is True
+        assert "#)" not in cmake.read_text(encoding="utf-8")
+
+    def test_active_block_link_flags_updated(self, tmp_path):
+        content = (
+            "set_target_properties(${BINARY_NAME} PROPERTIES\n"
+            "    LINK_FLAGS \"/MANIFESTUAC:\\\"level='asInvoker' uiAccess='false'\\\"\"\n"
+            ")\n"
+        )
+        creator, cmake = self._creator_with_cmake(tmp_path, content)
+        assert creator._apply_uac_level() is True
+        new_content = cmake.read_text(encoding="utf-8")
+        assert "highestAvailable" in new_content
+        assert "asInvoker" not in new_content
+
+    def test_read_error_returns_false(self, tmp_path):
+        creator, _cmake = self._creator_with_cmake(tmp_path, "set_target_properties(x)\n")
+        with patch.object(Path, "read_text", side_effect=OSError("denied")), patch(
+            "flutter_scaffold.creators.project.print_error"
+        ) as print_error:
+            assert creator._apply_uac_level() is False
+        print_error.assert_called_once()
+
+
+class TestRenderSkelSuffix:
+    def test_skel_suffix_removed_and_content_rendered(self, tmp_path):
+        tpl = tmp_path / "tpl"
+        skel = tpl / "skel"
+        skel.mkdir(parents=True)
+        (skel / "main.dart.skel").write_text("void main() {}\n", encoding="utf-8")
+        config = ProjectConfig(
+            name="demo_app",
+            organization="com.demo",
+            path=str(tmp_path / "parent"),
+            template=str(tpl),
+        )
+        creator = ProjectCreator(config, MagicMock())
+        with patch("flutter_scaffold.creators.project.TemplateManager") as tm:
+            tm.return_value.get_template.return_value = None
+            assert creator._render_templates() is True
+        written = (Path(config.project_root) / "main.dart").read_text(encoding="utf-8")
+        assert written == "void main() {}\n"
+        assert creator.stats["files"] == 1
+
+
+class TestShowDryRunTreeWithFiles:
+    def test_lists_skel_files_when_template_exists(self):
+        config = ProjectConfig(name="demo_app", organization="com.demo", template="base_mvvm")
+        creator = ProjectCreator(config, MagicMock())
+        with patch("flutter_scaffold.creators.project.console") as global_console:
+            creator._show_dry_run_tree()
+        assert global_console.print.call_count == 2
 
 
 if __name__ == "__main__":

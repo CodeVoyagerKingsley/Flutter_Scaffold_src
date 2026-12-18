@@ -144,6 +144,7 @@
 
 98. **mutmut 沙箱与 coverage 跨平台收尾（2026-12-17）**：`conftest.py` 向上定位同时含 `version.txt`/`pyproject.toml` 的项目根；当前 mutants 沙箱两者齐全，`SRC` 保持指向沙箱源码。`also_copy` 补 `README.md`/`README.en.md` 供版本检查读取；`.coveragerc` 删除 Windows 绝对 `data_file`，恢复默认数据文件位置；移除误提交的临时 `commit_msg.txt`。
 99. **dispatcher 覆盖率专项完成（2026-12-18）**：删除 `dispatch()` 未使用的 `get_command_class()` 与被遮蔽的旧 `_safe_select()`（语句 529→507）；重写/新增 dispatcher 测试 98 个，覆盖 InquirerPy 与简单文本菜单全分支、回退异常、`_check_project_env`、safe helpers。`cli/dispatcher.py` 20%→**100%**，总体 82%→**93%**（3623 语句 / miss 247）。测试终态 946 passed / 1 skipped，run_hooks 门禁 12 hooks + 5 ci_guards 全绿。旧测试对 `sys.modules["InquirerPy"]` 的全局依赖清除，`test_utils_prompts.py` 改独立 autouse mock（见 NEVER-047 补充）。
+100. **覆盖率第二批 + mutmut 沙箱修复（2026-12-18）**：CI 自诊断实锤沙箱缺 `.coveragerc`（COVERAGE_PROCESS_START 子进程炸）/`setup.py`/`CHANGELOG.md`（sync_version 被动目标）→ `also_copy` 三文件补齐。5 模块清零：base 65→100、constants 83→100、creators 85→100、wizards/create 86→100、patchers 89→100；总体 **93%→97%**（3594 语句 / miss 103），测试 1016 passed / 1 skipped。真实缺陷修复：① `_get_config_path` 的 `home / ""` 把 config.yaml 写到家目录根 → `home / ".flutter_scaffold"`；② wizards/create.py `_prompt_with_navigation` 类内重复定义（后遮前，35 语句死代码）→ 删前份；③ creators `_apply_uac_level` 的 `has_active_block` 不可达 → 删除冗余；④ Python 3.8 import 回退加 pragma。
 
 ## 下一步计划
 
@@ -154,8 +155,8 @@
   - 中优先：patchers/project.py (13%→60%+)、wizards/create.py (17%→60%+)、wizards/patch.py (16%→60%+)
   - 低优先：utils/validation.py (40%)、utils/console.py (64%)、core/constants.py (59%)、core/template_engine.py (68%)、core/exceptions.py (67%)、cli/typer_cli.py (25%)、commands/patch.py (16%)、commands/verify.py (17%)、commands/doctor_elevated.py (0%)
   - ✅ 已完成：utils/subprocess.py 94%、utils/filesystem.py 91%、utils/flutter_version.py 89%、cli/parser.py 94%、utils/icons.py 97%、utils/prompts.py 100%
-- ✅ 已完成：utils/subprocess.py 94%、utils/filesystem.py 91%、utils/flutter_version.py 89%、cli/parser.py 94%、utils/icons.py 97%、utils/prompts.py 100%、cli/dispatcher.py 100%
-- 下一批覆盖率优先项：creators/project.py（85%）、wizards/create.py（86%）、patchers/project.py（89%）、commands/base.py（65%）、core/constants.py（83%）
+- ✅ 已完成：utils/subprocess.py 94%、utils/filesystem.py 91%、utils/flutter_version.py 89%、cli/parser.py 94%、utils/icons.py 97%、utils/prompts.py 100%、cli/dispatcher.py 100%、commands/base.py 100%、core/constants.py 100%、creators/project.py 100%、wizards/create.py 100%、patchers/project.py 100%
+- 剩余缺口（103 行）：commands/doctor.py 95%、wizards/patch.py 87%、commands/patch.py 87%、utils/flutter_version.py 91%、commands/doctor_elevated.py 87%、utils/network.py 97%、utils/filesystem.py 91%、cli/parser.py 94%、core/config.py 94%、utils/subprocess.py 94%、commands/verify.py 97%、utils/validation.py 93%、cli/typer_cli.py 98%、templates/manager.py 96%、utils/console.py 99%、utils/icons.py 98%
 - 运行 `python scripts/gen_api_docs.py` 同步 API 索引
 - 用户手动 `git add/commit/push` 归档提交
 

@@ -12,7 +12,7 @@ from typing import Dict, Any, Optional
 try:
     # Python 3.9+
     import importlib.resources as pkg_resources
-except ImportError:
+except ImportError:  # pragma: no cover - Python 3.8 回退分支，3.9+ 永不执行
     # Python 3.7-3.8
     import importlib_resources as pkg_resources
 
@@ -358,7 +358,6 @@ class ProjectCreator:
             lines = content.splitlines(keepends=True)
             new_lines = []
             in_commented_block = False
-            has_active_block = False
 
             for line in lines:
                 stripped = line.strip()
@@ -381,13 +380,10 @@ class ProjectCreator:
                 if in_commented_block and core.startswith(")"):
                     in_commented_block = False
                     continue
-                # 检测已激活的 set_target_properties 块
-                if stripped.startswith("set_target_properties(${BINARY_NAME} PROPERTIES"):
-                    has_active_block = True
                 new_lines.append(line)
 
-            # 如果既没有激活块也没有被注释块，在文件末尾添加新块
-            if not has_active_block and not any(
+            # 如果没有任何 set_target_properties 块，在文件末尾添加新块
+            if not any(
                 l.strip().startswith("set_target_properties(${BINARY_NAME} PROPERTIES")
                 for l in new_lines
             ):
