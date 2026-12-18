@@ -275,9 +275,10 @@ class TestSaveLanguagePersistence:
 
 class TestDetectSystemLanguageBranches:
     def test_windows_ctypes_failure_falls_back_to_en(self):
-        with patch(
-            "ctypes.windll.kernel32.GetUserDefaultUILanguage", side_effect=OSError, create=True
-        ):
+        # 跨平台写法：patch 目标必须是 "ctypes.windll"（create=True 才能补建 Linux 缺失的属性），
+        # 嵌套路径 "ctypes.windll.kernel32.X" 在 Linux 解析即炸（create 只豁免最后一个属性，NEVER-050）。
+        with patch("os.name", "nt"), patch("ctypes.windll", create=True) as mock_windll:
+            mock_windll.kernel32.GetUserDefaultUILanguage.side_effect = OSError("no UI lang")
             assert _detect_system_language() == "en"
 
     def test_posix_lang_zh(self):

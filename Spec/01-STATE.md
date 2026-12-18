@@ -145,6 +145,7 @@
 98. **mutmut 沙箱与 coverage 跨平台收尾（2026-12-17）**：`conftest.py` 向上定位同时含 `version.txt`/`pyproject.toml` 的项目根；当前 mutants 沙箱两者齐全，`SRC` 保持指向沙箱源码。`also_copy` 补 `README.md`/`README.en.md` 供版本检查读取；`.coveragerc` 删除 Windows 绝对 `data_file`，恢复默认数据文件位置；移除误提交的临时 `commit_msg.txt`。
 99. **dispatcher 覆盖率专项完成（2026-12-18）**：删除 `dispatch()` 未使用的 `get_command_class()` 与被遮蔽的旧 `_safe_select()`（语句 529→507）；重写/新增 dispatcher 测试 98 个，覆盖 InquirerPy 与简单文本菜单全分支、回退异常、`_check_project_env`、safe helpers。`cli/dispatcher.py` 20%→**100%**，总体 82%→**93%**（3623 语句 / miss 247）。测试终态 946 passed / 1 skipped，run_hooks 门禁 12 hooks + 5 ci_guards 全绿。旧测试对 `sys.modules["InquirerPy"]` 的全局依赖清除，`test_utils_prompts.py` 改独立 autouse mock（见 NEVER-047 补充）。
 100. **覆盖率第二批 + mutmut 沙箱修复（2026-12-18）**：CI 自诊断实锤沙箱缺 `.coveragerc`（COVERAGE_PROCESS_START 子进程炸）/`setup.py`/`CHANGELOG.md`（sync_version 被动目标）→ `also_copy` 三文件补齐。5 模块清零：base 65→100、constants 83→100、creators 85→100、wizards/create 86→100、patchers 89→100；总体 **93%→97%**（3594 语句 / miss 103），测试 1016 passed / 1 skipped。真实缺陷修复：① `_get_config_path` 的 `home / ""` 把 config.yaml 写到家目录根 → `home / ".flutter_scaffold"`；② wizards/create.py `_prompt_with_navigation` 类内重复定义（后遮前，35 语句死代码）→ 删前份；③ creators `_apply_uac_level` 的 `has_active_block` 不可达 → 删除冗余；④ Python 3.8 import 回退加 pragma。
+101. **NEVER-050 落地（2026-12-18 CI）**：`patch("ctypes.windll.kernel32.X", create=True)` 在 Linux patch 解析阶段炸（create 只豁免最后一个属性）→ 修正为 `patch("ctypes.windll", create=True)` + `patch("os.name", "nt")`；Windows 本地全量 1016 passed 原理性无法预警，跨平台 mock 模式只能靠 NEVER-050 约定前置拦截。
 
 ## 下一步计划
 
